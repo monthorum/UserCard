@@ -1,3 +1,4 @@
+import CopySkills from './CopySkills.jsx';
 import ExternalLink from './ExternalLink.jsx';
 
 export function Hero({ profile }) {
@@ -23,14 +24,20 @@ export function Hero({ profile }) {
   );
 }
 
-export function Skills({ skills }) {
+export function Skills({ profile }) {
   return (
     <section aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
+      <div className="section-head">
+        <h2 id="skills-title">Skills</h2>
+        <CopySkills profile={profile} />
+      </div>
       <div className="skill-grid">
-        {skills.map((group) => (
+        {profile.skills.map((group) => (
           <article className="card" key={group.category} data-testid="skill-group">
-            <h3>{group.category}</h3>
+            <div className="card-head">
+              <h3>{group.category}</h3>
+              <CopySkills profile={profile} category={group.category} className="copy-mini" label="Copiar" />
+            </div>
             <ul className="chips">
               {group.items.map((item) => (
                 <li key={item}>{item}</li>

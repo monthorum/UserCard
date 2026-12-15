@@ -82,7 +82,7 @@ describe('Secciones del perfil', () => {
   });
 
   it('Skills crea una tarjeta por categoría con todas sus skills', () => {
-    render(<Skills skills={profile.skills} />);
+    render(<Skills profile={profile} />);
     const groups = screen.getAllByTestId('skill-group');
     expect(groups).toHaveLength(profile.skills.length);
     profile.skills.forEach((group, i) => {
