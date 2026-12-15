@@ -20,7 +20,11 @@ const SMOOTH_PASSES = 6;
 
 // Card-local centre of the ring's top bar (from the GLB: the ring spans y 1.32–1.57, depth z -0.12–0.02).
 // The strap's sewn end hinges around this bar, like a real lanyard loop.
-export const BAR_CENTER = new Vector3(0, 1.53, -0.05);
+// Measured from the GLB's ring: the top bar's centre line is at y 1.553, its tube is 0.013 thick, and the
+// bar is turned 21° around the card's up axis (its ends sit at z -0.025 and -0.073).
+export const BAR_CENTER = new Vector3(0, 1.553, -0.049);
+export const BAR_RADIUS = 0.013;
+export const BAR_YAW = Math.atan2(0.073 - 0.025, 0.125);
 // How far the sewn loop may swing around the bar (toward the front or the back of the card), and how
 // far it may lean sideways in the ring. Past these the free strap bends the rest of the way.
 const MAX_PITCH = (100 * Math.PI) / 180;
@@ -34,18 +38,22 @@ const HINGE_FAR = 0.45;
  * together above it and a box-X stitch sews them flat, so the tail never stands apart.
  */
 export const LOOP = {
-  radius: 0.085,
+  // The loop hugs the bar: the card's weight pulls the bar down onto the strap (bar + fabric thickness).
+  radius: BAR_RADIUS + 0.006,
   // Height above the bar where the two layers meet.
-  meet: 0.16,
+  meet: 0.06,
   // Half the gap between the sewn layers (fabric thickness).
   gap: 0.006,
   // The stitched patch: from just above where the layers meet up to seamTop.
-  seamBottom: 0.175,
-  seamTop: 0.37,
+  seamBottom: 0.07,
+  seamTop: 0.27,
   // The tail's cut end is hidden under the top row of stitches.
-  tailEnd: 0.36,
+  tailEnd: 0.26,
   // The front layer runs a bit past the seam before the free strap starts.
-  top: 0.42,
+  top: 0.32,
+  // Around the bar the strap is gathered to fit inside the ring (its opening is ~0.16 wide there),
+  // and it opens back to its full width where the layers are sewn.
+  gathered: 0.72,
 };
 const MEET_STEPS = 6;
 const ARC_STEPS = 10;
@@ -72,24 +80,27 @@ function sewnLoop() {
   const points = [];
   const ease = (t) => (1 - Math.cos(Math.PI * t)) / 2;
   // Tail (back layer), from its cut end down to where the layers part.
-  points.push({ p: new Vector3(0, tailEnd, -gap), ao: 0.8 });
+  const { gathered, seamBottom } = LOOP;
+  points.push({ p: new Vector3(0, tailEnd, -gap), ao: 0.8, w: 1 });
+  points.push({ p: new Vector3(0, seamBottom, -gap), ao: 0.78, w: 1 });
   for (let i = 0; i < MEET_STEPS; i += 1) {
     const t = i / MEET_STEPS;
     // From the meeting point down to the bar's height, opening from the gap to the loop's radius.
-    points.push({ p: new Vector3(0, meet * (1 - t), -(gap + (radius - gap) * ease(t))), ao: 0.78 });
+    points.push({ p: new Vector3(0, meet * (1 - t), -(gap + (radius - gap) * ease(t))), ao: 0.74, w: 1 + (gathered - 1) * ease(t) });
   }
-  // Under the bar, from back to front.
+  // Under the bar, from back to front, pressed against it.
   for (let i = 0; i <= ARC_STEPS; i += 1) {
     const angle = (Math.PI * i) / ARC_STEPS;
-    points.push({ p: new Vector3(0, -radius * Math.sin(angle), -radius * Math.cos(angle)), ao: 0.62 + 0.16 * Math.abs(Math.cos(angle)) });
+    points.push({ p: new Vector3(0, -radius * Math.sin(angle), -radius * Math.cos(angle)), ao: 0.6 + 0.12 * Math.abs(Math.cos(angle)), w: gathered });
   }
   for (let i = 1; i <= MEET_STEPS; i += 1) {
     const t = i / MEET_STEPS;
-    points.push({ p: new Vector3(0, meet * t, gap + (radius - gap) * (1 - ease(t))), ao: 0.8 });
+    points.push({ p: new Vector3(0, meet * t, gap + (radius - gap) * (1 - ease(t))), ao: 0.78, w: gathered + (1 - gathered) * ease(t) });
   }
   // Front layer, over the seam and up to the top of the loop.
-  points.push({ p: new Vector3(0, (meet + top) / 2, gap), ao: 0.86 });
-  points.push({ p: new Vector3(0, top, gap), ao: 0.9 });
+  points.push({ p: new Vector3(0, seamBottom, gap), ao: 0.84, w: 1 });
+  points.push({ p: new Vector3(0, (seamBottom + top) / 2, gap), ao: 0.86, w: 1 });
+  points.push({ p: new Vector3(0, top, gap), ao: 0.9, w: 1 });
   return points;
 }
 
@@ -168,11 +179,16 @@ export function hingeLoop(path, cardPosition, cardQuaternion, next) {
   const clamp = (value, max) => Math.max(-max, Math.min(max, value));
   // A joint right next to the bar gives no reliable direction: the hinge fades in with distance.
   const weight = Math.max(0, Math.min(1, (tmp.local.length() - HINGE_NEAR) / (HINGE_FAR - HINGE_NEAR)));
+  // Measured in the bar's own frame (it is turned BAR_YAW around the card's up axis): x along the bar.
+  tmp.turn.setFromAxisAngle(CARD_UP, -BAR_YAW);
+  tmp.local.applyQuaternion(tmp.turn);
   const lean = weight * clamp(Math.atan2(-tmp.local.x, Math.hypot(tmp.local.y, tmp.local.z)), MAX_LEAN);
   const pitch = weight * clamp(Math.atan2(tmp.local.z, tmp.local.y), MAX_PITCH);
-  // Pitch around the bar (x), then the lean within the card's plane (around z).
+  // Pitched around the bar (x), leaned along it (around z), then turned like the bar (around y).
   loop.quaternion.setFromAxisAngle(CARD_SIDE, pitch);
   tmp.turn.setFromAxisAngle(CARD_FRONT, lean);
+  loop.quaternion.premultiply(tmp.turn);
+  tmp.turn.setFromAxisAngle(CARD_UP, BAR_YAW);
   loop.quaternion.premultiply(tmp.turn);
   loop.side.copy(CARD_SIDE).applyQuaternion(loop.quaternion);
   loop.up.copy(CARD_UP).applyQuaternion(loop.quaternion);
@@ -200,6 +216,7 @@ export function updateStrapPath(path, variant, { cardPosition, cardQuaternion, j
     points[n].copy(item.p).applyQuaternion(loop.quaternion).add(BAR_CENTER).applyQuaternion(cardQuaternion).add(cardPosition);
     sides[n].copy(tmp.cardSide);
     ao[n] = item.ao;
+    path.widths[n] = item.w ?? 1;
     us[n] = item.u;
     n += 1;
   }
@@ -264,6 +281,7 @@ export function updateStrapPath(path, variant, { cardPosition, cardQuaternion, j
     // Contact shading near the ring, plus a soft crease where the strap is twisting.
     const crease = 1 - 0.22 * twistAmount * 4 * u * (1 - u);
     ao[k] = Math.min(1, ao[k - 1] + 0.03) * crease;
+    path.widths[k] = 1;
   }
 
   // Where the strap bends sharply (a slack loop when the card is pushed up), turn it so it bends

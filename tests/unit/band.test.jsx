@@ -115,7 +115,7 @@ describe('Band (cinta y tarjeta 3D)', () => {
     await renderer.advanceFrames(1, 1 / 60);
     const group = seams[0].instance.parent;
     const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
-    const bar = new Vector3(0, 1.53, -0.05).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    const bar = new Vector3(0, 1.553, -0.049).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
     expect(group.position.distanceTo(bar)).toBeLessThan(1e-6);
   });
 
@@ -158,7 +158,7 @@ describe('Band (cinta y tarjeta 3D)', () => {
     // The end of the strap is the midpoint of its first two vertices: just behind the ring's bar.
     const end = new Vector3((pos[0] + pos[3]) / 2, (pos[1] + pos[4]) / 2, (pos[2] + pos[5]) / 2);
     const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
-    const bar = new Vector3(0, 1.53, -0.05).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    const bar = new Vector3(0, 1.553, -0.049).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
     // (The loop hinges around the bar, so only the distance is fixed; the mocked quaternion isn't unit.)
     expect(end.distanceTo(bar)).toBeGreaterThan(0.09);
     expect(end.distanceTo(bar)).toBeLessThan(0.15);

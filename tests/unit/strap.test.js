@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CanvasTexture, DataTexture, Euler, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { DEFAULT_STRAP_VARIANT, parseStrapVariant, STRAP_VARIANTS } from '../../src/components/badge/strapVariant.js';
-import { BAR_CENTER, createStrapPath, hingeLoop, leadOut, LOOP, STRAP_WIDTH, TILE_LENGTH, updateStrapPath } from '../../src/components/badge/strapPath.js';
+import { BAR_CENTER, BAR_YAW, createStrapPath, hingeLoop, leadOut, LOOP, STRAP_WIDTH, TILE_LENGTH, updateStrapPath } from '../../src/components/badge/strapPath.js';
 import { strapStats } from '../../src/components/badge/strapStats.js';
 import { createRibbonGeometry, updateRibbonGeometry } from '../../src/components/badge/ribbonGeometry.js';
 import {
@@ -82,10 +82,17 @@ describe('updateStrapPath', () => {
     for (const p of sewn) expect(Math.abs(p.z)).toBeCloseTo(LOOP.gap, 9);
     expect(sewn.some((p) => p.z < 0)).toBe(true);
     expect(sewn.some((p) => p.z > 0)).toBe(true);
-    // The tail's cut end is under the stitched patch, and the tail is as wide as the strap.
+    // The tail's cut end is under the stitched patch; both sewn layers are as wide as the strap, and
+    // around the bar it is gathered to fit inside the ring.
     expect(local[0].y).toBeGreaterThan(LOOP.seamBottom);
     expect(local[0].y).toBeLessThan(LOOP.seamTop);
-    expect(Array.from(path.widths.subarray(0, path.count)).every((w) => w === 1)).toBe(true);
+    const loop = path.local[variant].length;
+    for (let i = 0; i < loop; i += 1) {
+      const y = local[i].y;
+      if (y >= LOOP.seamBottom - 1e-9) expect(path.widths[i]).toBe(1);
+      if (y <= 0) expect(path.widths[i]).toBeCloseTo(LOOP.gathered, 6);
+    }
+    expect(Array.from(path.widths.subarray(loop, path.count)).every((w) => w === 1)).toBe(true);
   });
 
   it('variantes a y c: el lazo cae en el hueco sin etiqueta de la textura y la etiqueta sigue sin salto', () => {
@@ -125,16 +132,18 @@ describe('updateStrapPath: giro de la tarjeta', () => {
 
   it('con la tarjeta de espaldas, la cinta se tuerce media vuelta: arriba al derecho y abajo al revés', () => {
     const path = createStrapPath();
+    const rest = updateStrapPath(createStrapPath(), 'b', bodies()).twist;
     for (let yaw = 0; yaw <= Math.PI + 1e-9; yaw += Math.PI / 30) updateStrapPath(path, 'b', bodies(yawQuat(yaw)));
-    // About half a turn (the strap also leans a little toward the next joint, which is off to one side).
-    expect(Math.abs(Math.abs(path.twist) - Math.PI)).toBeLessThan(0.25);
-    expect(path.sides[0].x).toBeLessThan(-0.98); // card end turned
+    // About half a turn more than at rest (at rest it already turns a little: the bar is at 21°, and
+    // the strap leans toward the next joint, which is off to one side).
+    expect(Math.abs(path.twist - rest - Math.PI)).toBeLessThan(0.45);
+    expect(path.sides[0].x).toBeLessThan(-0.9); // card end turned (along the bar, which is at 21°)
     expect(path.sides[path.count - 1].x).toBeGreaterThan(0.97); // top stays facing the viewer (the strap there is slightly slanted)
   });
 
   it('la torsión es continua entre cuadros (no salta de +π a -π)', () => {
     const path = createStrapPath();
-    let previous = 0;
+    let previous = updateStrapPath(createStrapPath(), 'c', bodies()).twist;
     for (let yaw = 0; yaw <= 2 * Math.PI; yaw += Math.PI / 40) {
       updateStrapPath(path, 'c', bodies(yawQuat(yaw)));
       expect(Math.abs(path.twist - previous)).toBeLessThan(0.3);
@@ -144,11 +153,12 @@ describe('updateStrapPath: giro de la tarjeta', () => {
 
   it('con la pista del giro de la tarjeta, nunca queda una vuelta entera de más en reposo', () => {
     const path = createStrapPath();
+    const rest = updateStrapPath(createStrapPath(), 'b', bodies()).twist;
     path.twist = -2 * Math.PI; // as if the card had spun once during the first fall
     updateStrapPath(path, 'b', { ...bodies(yawQuat(0.05)), yawHint: 0.05 });
-    expect(Math.abs(path.twist - 0.05)).toBeLessThan(0.25);
+    expect(Math.abs(path.twist - rest - 0.05)).toBeLessThan(0.25);
     updateStrapPath(path, 'b', { ...bodies(yawQuat(Math.PI)), yawHint: Math.PI });
-    expect(Math.abs(path.twist - Math.PI)).toBeLessThan(0.25);
+    expect(Math.abs(path.twist - rest - Math.PI)).toBeLessThan(0.45);
   });
 
   it('la torsión forma un pliegue: la mitad de la cinta queda más sombreada', () => {
@@ -166,28 +176,36 @@ describe('hingeLoop: el lazo cosido gira alrededor de la barra hacia la cinta', 
   const card = new Vector3(0, 0, 0);
   const at = (x, y, z) => new Vector3(x, y, z).add(BAR_CENTER);
   const loopOf = (next) => hingeLoop(createStrapPath(), card, new Quaternion(), next);
+  const barAxis = new Vector3(Math.cos(BAR_YAW), 0, -Math.sin(BAR_YAW));
 
-  it('con la cinta hacia arriba, el lazo queda derecho', () => {
+  it('con la cinta hacia arriba, el lazo queda derecho y a lo largo de la barra (girada 21°)', () => {
     const loop = loopOf(at(0, 1, 0));
+    expect(BAR_YAW).toBeCloseTo((21 * Math.PI) / 180, 1);
     expect(loop.up.distanceTo(new Vector3(0, 1, 0))).toBeLessThan(1e-9);
-    expect(loop.side.distanceTo(new Vector3(1, 0, 0))).toBeLessThan(1e-9);
+    expect(loop.side.distanceTo(barAxis)).toBeLessThan(1e-9);
   });
 
   it('con la cinta hacia adelante, el lazo se inclina hacia adelante sobre la barra', () => {
-    const loop = loopOf(at(0, 1, 1));
-    expect(loop.up.z).toBeCloseTo(Math.SQRT1_2, 6);
-    expect(loop.side.distanceTo(new Vector3(1, 0, 0))).toBeLessThan(1e-9);
+    const loop = loopOf(at(Math.sin(BAR_YAW), 1, Math.cos(BAR_YAW)));
+    expect(loop.up.z).toBeGreaterThan(0.6);
+    expect(loop.up.y).toBeGreaterThan(0.6);
+    expect(loop.side.distanceTo(barAxis)).toBeLessThan(1e-9); // it turns around the bar itself
   });
 
   it('con la tarjeta empujada sobre la cinta, el lazo gira hasta 100° y no más', () => {
     const loop = loopOf(at(0, -1, 0.01));
-    expect(loop.up.angleTo(new Vector3(0, 1, 0))).toBeCloseTo((100 * Math.PI) / 180, 6);
+    expect(loop.up.angleTo(new Vector3(0, 1, 0))).toBeCloseTo((100 * Math.PI) / 180, 3);
   });
 
-  it('hacia un lado, el lazo se ladea hasta 70° dentro de la argolla', () => {
-    const loop = loopOf(at(5, 0.01, 0));
+  it('hacia un lado (a lo largo de la barra), el lazo se ladea hasta 70°', () => {
+    const loop = loopOf(barAxis.clone().multiplyScalar(5).add(new Vector3(0, 0.01, 0)).add(BAR_CENTER));
     expect(loop.up.angleTo(new Vector3(0, 1, 0))).toBeCloseTo((70 * Math.PI) / 180, 6);
-    expect(loop.up.x).toBeGreaterThan(0);
+    expect(loop.up.dot(barAxis)).toBeGreaterThan(0.9);
+  });
+
+  it('una unión pegada a la barra no lo mueve', () => {
+    const loop = loopOf(at(0.05, -0.02, 0.03));
+    expect(loop.up.distanceTo(new Vector3(0, 1, 0))).toBeLessThan(1e-9);
   });
 
   it('usa el marco de la tarjeta', () => {
