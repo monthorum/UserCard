@@ -107,6 +107,9 @@ test.describe('Casos positivos', () => {
 
 test.describe('Dar vuelta la tarjeta', () => {
   test('el botón muestra el reverso y el QR del render 3D lleva al LinkedIn del perfil', async ({ page }) => {
+    // Each full-resolution screenshot of a software-rendered canvas takes seconds on CI (no GPU, 2 cores):
+    // 12 scans did not fit in the default 30 s on the mobile project.
+    test.setTimeout(90_000);
     const problems = watchPage(page);
     await page.goto('./');
     const canvas = page.locator('[data-testid="badge-canvas"] canvas');
