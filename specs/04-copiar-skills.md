@@ -1,6 +1,7 @@
 # SPEC 04 — Botón "Copiar skills" con medición y enlace rastreable
 
-> **Estado:** Borrador
+> **Estado:** Implementado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 03 (para medir); funciona sin él
 > **Fecha:** 2026-12-15
 > **Objetivo:** Que un reclutador copie con un toque las skills de Manuel Mendoza Tapia, en un texto limpio listo para pegar en un ATS, un correo o una planilla, y que cada copia quede medida y traiga visitas atribuibles de vuelta al portafolio.
@@ -55,6 +56,13 @@ La persona quiere además medir ese botón (spec 03) y aprovecharlo para el SEO 
 - Copiar la experiencia o los proyectos (puede ser otro spec).
 
 ---
+
+## Implementación (2026-12-15)
+
+- `src/lib/skillsText.js` arma el texto desde `profile.json`; `src/lib/site.js` tiene la URL canónica y `trackedUrl()` con los UTM. Spec 02 reutiliza los dos.
+- `src/lib/clipboard.js`: `copyText()` nunca lanza. Si falla, `CopySkills` muestra el texto seleccionado y con foco.
+- `src/lib/track.js` solo anuncia el evento en la página (`CustomEvent('analitica')`). Lo envía a GA4 el módulo del spec 03, y solo con consentimiento.
+- Preguntas abiertas: van **los dos botones** (el general y uno por categoría), como dice el alcance, y el texto **no** incluye el correo. Se puede cambiar en una spec nueva.
 
 ## Criterios de aceptación
 

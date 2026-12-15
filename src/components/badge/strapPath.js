@@ -91,7 +91,11 @@ function sewnLoop() {
   // Under the bar, from back to front, pressed against it.
   for (let i = 0; i <= ARC_STEPS; i += 1) {
     const angle = (Math.PI * i) / ARC_STEPS;
-    points.push({ p: new Vector3(0, -radius * Math.sin(angle), -radius * Math.cos(angle)), ao: 0.6 + 0.12 * Math.abs(Math.cos(angle)), w: gathered });
+    points.push({
+      p: new Vector3(0, -radius * Math.sin(angle), -radius * Math.cos(angle)),
+      ao: 0.6 + 0.12 * Math.abs(Math.cos(angle)),
+      w: gathered,
+    });
   }
   for (let i = 1; i <= MEET_STEPS; i += 1) {
     const t = i / MEET_STEPS;
@@ -222,7 +226,10 @@ export function updateStrapPath(path, variant, { cardPosition, cardQuaternion, j
   }
 
   curve.points[0].copy(points[n - 1]);
-  curve.points[1].copy(tmp.cardUp).multiplyScalar(leadOut(points[n - 1], tmp.cardUp, j2, tmp.side)).add(points[n - 1]);
+  curve.points[1]
+    .copy(tmp.cardUp)
+    .multiplyScalar(leadOut(points[n - 1], tmp.cardUp, j2, tmp.side))
+    .add(points[n - 1]);
   curve.points[2].copy(j2);
   curve.points[3].copy(j1);
   curve.points[4].copy(fixed);
@@ -294,7 +301,10 @@ export function updateStrapPath(path, variant, { cardPosition, cardQuaternion, j
     for (let k = first; k < last; k += 1) {
       // 2·own + both neighbours: it can only cancel out if both neighbours point exactly against this
       // side (two full flips in a row), which the side vectors above never do.
-      sides[k].multiplyScalar(2).add(sides[k - 1]).add(sides[k + 1]);
+      sides[k]
+        .multiplyScalar(2)
+        .add(sides[k - 1])
+        .add(sides[k + 1]);
       orthonormalize(sides[k], tangents[k]);
     }
   }
@@ -344,5 +354,8 @@ function limitInPlaneBend(path, k, halfWidth) {
   if (Math.abs(inPlane) <= limit) return;
   const sin = Math.sign(inPlane) * limit;
   // Rebuilt from the bend plane: the in-plane part at its limit, the rest flat-wise.
-  sides[k].copy(tmp.binormal).multiplyScalar(Math.sqrt(1 - sin * sin)).addScaledVector(tmp.bend, sin);
+  sides[k]
+    .copy(tmp.binormal)
+    .multiplyScalar(Math.sqrt(1 - sin * sin))
+    .addScaledVector(tmp.bend, sin);
 }

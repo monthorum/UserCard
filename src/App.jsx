@@ -62,7 +62,7 @@ export default function App() {
 
       <main className="content">
         <Hero profile={profile} />
-        <Skills skills={profile.skills} />
+        <Skills profile={profile} />
         <Projects projects={profile.projects} />
         <Experience experience={profile.experience} />
         <Certifications certifications={profile.certifications} />

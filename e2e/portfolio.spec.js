@@ -120,6 +120,65 @@ test.describe('Casos positivos', () => {
   });
 });
 
+// Spec 04: a recruiter copies the skills in one tap, as plain text ready for an ATS.
+test.describe('Copiar skills', () => {
+  const portfolio = 'https://monthorum.github.io/UserCard/?utm_source=copiar_skills&utm_medium=referral&utm_campaign=portafolio';
+
+  test('el botón copia todas las skills en orden, con LinkedIn y el enlace rastreable', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('./');
+    const button = page.getByTestId('copy-skills');
+    await button.click();
+    await expect(button).toHaveText('Copiado ✓');
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    const lines = text.split('\n');
+    expect(lines[0]).toBe(`${profile.name} — ${profile.title}`);
+    profile.skills.forEach((group, i) => expect(lines[i + 1]).toBe(`${group.category}: ${group.items.join(', ')}`));
+    expect(lines.at(-2)).toBe(`LinkedIn: ${profile.contact.linkedin}`);
+    expect(lines.at(-1)).toBe(`Portafolio: ${portfolio}`);
+    await expect(button).toHaveText('Copiar skills', { timeout: 4000 });
+  });
+
+  test('con teclado (Enter y Espacio) y por categoría', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.goto('./');
+    const button = page.getByTestId('copy-skills');
+    await button.focus();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveText('Copiado ✓');
+    const group = profile.skills[2];
+    const mini = page.getByRole('button', { name: `Copiar skills de ${group.category}` });
+    await mini.focus();
+    await page.keyboard.press(' ');
+    await expect(mini).toHaveText('Copiado ✓');
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    expect(text).toBe(
+      [`${profile.name} — ${profile.title}`, `${group.category}: ${group.items.join(', ')}`, `Portafolio: ${portfolio}`].join('\n'),
+    );
+  });
+
+  test('si el navegador rechaza el portapapeles, muestra el texto para copiarlo a mano', async ({ page }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('denegado')) } });
+    });
+    await page.goto('./');
+    await page.getByTestId('copy-skills').click();
+    const box = page.getByTestId('copy-fallback');
+    await expect(box).toBeVisible();
+    expect(await box.inputValue()).toContain(`Portafolio: ${portfolio}`);
+    await expect(box).toBeFocused();
+  });
+
+  test('los botones caben en la pantalla sin scroll horizontal', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('copy-skills').scrollIntoViewIfNeeded();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    const box = await page.getByTestId('copy-skills').boundingBox();
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+});
+
 test.describe('Dar vuelta la tarjeta', () => {
   test('el botón muestra el reverso y el QR del render 3D lleva al LinkedIn del perfil', async ({ page }) => {
     // Each full-resolution screenshot of a software-rendered canvas takes seconds on CI (no GPU, 2 cores):
@@ -168,11 +227,31 @@ test.describe('Estilos de cinta (?cinta=a|b|c)', () => {
 // folding back sideways (reversed) are what looked like loose polygons.
 test.describe('Cinta llevada al extremo (?debug=cinta)', () => {
   const drags = {
-    'empujar la tarjeta hacia arriba': [[0.5, 0.35], [0.5, 0.15], [0.5, 0.08]],
-    'arriba y a los lados': [[0.15, 0.2], [0.85, 0.2], [0.15, 0.25]],
-    'latigazos laterales': [[0.02, 0.6], [0.98, 0.6], [0.02, 0.6], [0.98, 0.6]],
-    'círculos rápidos': Array.from({ length: 16 }, (_, i) => [0.5 + 0.35 * Math.cos((i * Math.PI) / 4), 0.45 + 0.3 * Math.sin((i * Math.PI) / 4)]),
-    'estirar hacia abajo': [[0.5, 0.98], [0.2, 0.98], [0.8, 0.98]],
+    'empujar la tarjeta hacia arriba': [
+      [0.5, 0.35],
+      [0.5, 0.15],
+      [0.5, 0.08],
+    ],
+    'arriba y a los lados': [
+      [0.15, 0.2],
+      [0.85, 0.2],
+      [0.15, 0.25],
+    ],
+    'latigazos laterales': [
+      [0.02, 0.6],
+      [0.98, 0.6],
+      [0.02, 0.6],
+      [0.98, 0.6],
+    ],
+    'círculos rápidos': Array.from({ length: 16 }, (_, i) => [
+      0.5 + 0.35 * Math.cos((i * Math.PI) / 4),
+      0.45 + 0.3 * Math.sin((i * Math.PI) / 4),
+    ]),
+    'estirar hacia abajo': [
+      [0.5, 0.98],
+      [0.2, 0.98],
+      [0.8, 0.98],
+    ],
   };
   for (const variant of ['a', 'c']) {
     test(`?cinta=${variant}: sin cuadros torcidos ni bordes doblados al arrastrar fuerte`, async ({ page }) => {

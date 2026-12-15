@@ -9,7 +9,7 @@ async function cardTextureComponents() {
   const binStart = 20 + jsonLength + 8;
   const view = gltf.bufferViews[gltf.images[0].bufferView];
   const jpeg = glb.subarray(binStart + (view.byteOffset ?? 0), binStart + (view.byteOffset ?? 0) + view.byteLength);
-  for (let i = 2; i < jpeg.length; ) {
+  for (let i = 2; i < jpeg.length;) {
     const marker = jpeg[i + 1];
     const length = jpeg.readUInt16BE(i + 2);
     if (marker >= 0xc0 && marker <= 0xc2) return jpeg[i + 9]; // SOF0-2: byte 9 = number of components
@@ -24,12 +24,7 @@ const isGray = (hex) => {
   return r === g && g === b;
 };
 
-const COLOR_FILES = [
-  'src/styles.css',
-  'src/components/badge/fabricTexture.js',
-  'src/components/badge/BadgeScene.jsx',
-  'index.html',
-];
+const COLOR_FILES = ['src/styles.css', 'src/components/badge/fabricTexture.js', 'src/components/badge/BadgeScene.jsx', 'index.html'];
 
 describe('Diseño en blanco y negro', () => {
   it.each(COLOR_FILES)('%s solo usa grises (sin celeste ni rosado)', async (file) => {

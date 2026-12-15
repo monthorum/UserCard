@@ -4,6 +4,8 @@ version: 2
 updates:
   - package-ecosystem: npm
     directory: /
+    # Spec 01: todo entra por qa; main solo recibe qa → main.
+    target-branch: qa
     schedule:
       interval: weekly
       day: monday
@@ -17,6 +19,7 @@ updates:
         dependency-type: development
   - package-ecosystem: github-actions
     directory: /
+    target-branch: qa
     schedule:
       interval: weekly
       day: monday
