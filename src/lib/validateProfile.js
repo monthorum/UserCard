@@ -5,8 +5,8 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const isText = (value, max = MAX_TEXT) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
-function checkTextList(list, path, errors, { allowEmpty = false } = {}) {
-  if (!Array.isArray(list) || (!allowEmpty && list.length === 0)) {
+function checkTextList(list, path, errors) {
+  if (!Array.isArray(list) || list.length === 0) {
     errors.push(`${path} debe ser una lista con al menos un elemento`);
     return;
   }
@@ -115,10 +115,4 @@ export function validateProfile(profile) {
   }
 
   return errors;
-}
-
-export function assertValidProfile(profile) {
-  const errors = validateProfile(profile);
-  if (errors.length > 0) throw new Error(`profile.json no es válido:\n- ${errors.join('\n- ')}`);
-  return profile;
 }

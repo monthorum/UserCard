@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
-import { assertValidProfile, validateProfile } from '../../src/lib/validateProfile.js';
+import { validateProfile } from '../../src/lib/validateProfile.js';
 
 const clone = () => structuredClone(profile);
 
@@ -100,10 +100,10 @@ describe('validateProfile: casos negativos', () => {
     expect(validateProfile(data)).toContain('certifications[0].year debe tener 4 dígitos');
   });
 
-  it('assertValidProfile lanza un error legible', () => {
+  it('rechaza un GitHub que no es https', () => {
     const data = clone();
     data.contact.github = 'ftp://github.com';
-    expect(() => assertValidProfile(data)).toThrow(/contact\.github debe ser un enlace https/);
+    expect(validateProfile(data)).toContain('contact.github debe ser un enlace https:// válido');
   });
 });
 
@@ -124,5 +124,78 @@ describe('validateProfile: nombres repetidos (claves de React)', () => {
     const data = clone();
     data.certifications.push({ ...data.certifications[0] });
     expect(validateProfile(data).some((e) => e.includes('.name está repetido'))).toBe(true);
+  });
+});
+
+describe('validateProfile: estructuras incompletas o corruptas', () => {
+  it('no se cae con elementos null ni campos faltantes', () => {
+    const errors = validateProfile({
+      skills: [null],
+      projects: [null],
+      experience: [null],
+      certifications: [null],
+    });
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        'updatedAt debe tener el formato AAAA-MM-DD',
+        'name es obligatorio',
+        'contact.email debe ser un correo válido',
+        'contact.linkedin debe ser un enlace https:// válido',
+        'skills[0].category es obligatorio',
+        'skills[0].items debe ser una lista con al menos un elemento',
+        'projects[0].name es obligatorio',
+        'projects[0].tech debe ser una lista con al menos un elemento',
+        'experience[0].company es obligatorio',
+        'experience[0].highlights debe tener al menos un logro',
+        'certifications[0].name es obligatorio',
+        'certifications[0].issuer es obligatorio',
+      ]),
+    );
+  });
+
+  it('rechaza experience y certifications que no son listas', () => {
+    const data = clone();
+    data.experience = 'KI';
+    data.certifications = null;
+    const errors = validateProfile(data);
+    expect(errors).toContain('experience debe ser una lista');
+    expect(errors).toContain('certifications debe ser una lista');
+  });
+
+  it('rechaza un logro vacío y un trabajo sin logros', () => {
+    const data = clone();
+    data.experience[0].highlights = ['   '];
+    data.experience[1].highlights = [];
+    const errors = validateProfile(data);
+    expect(errors).toContain('experience[0].highlights[0] debe ser un texto de 1 a 600 caracteres');
+    expect(errors).toContain('experience[1].highlights debe tener al menos un logro');
+  });
+
+  it('detecta el mismo trabajo repetido (misma empresa y periodo)', () => {
+    const data = clone();
+    data.experience.push(structuredClone(data.experience[0]));
+    expect(validateProfile(data).some((e) => e.startsWith(`experience[${data.experience.length - 1}].key está repetido`))).toBe(true);
+  });
+
+  it('rechaza un enlace de certificación inseguro', () => {
+    const data = clone();
+    data.certifications[0].url = 'data:text/html,<b>x</b>';
+    expect(validateProfile(data)).toContain('certifications[0].url debe ser un enlace https:// válido');
+  });
+
+  it('acepta proyectos y certificaciones sin enlace ni año (campos opcionales)', () => {
+    const data = clone();
+    delete data.projects[0].url;
+    delete data.certifications[0].year;
+    delete data.certifications[0].url;
+    expect(validateProfile(data)).toEqual([]);
+  });
+});
+
+describe('validateProfile: tipos dentro de las listas', () => {
+  it('rechaza una skill que no es texto', () => {
+    const data = clone();
+    data.skills[0].items = ['Playwright', 42];
+    expect(validateProfile(data)).toContain('skills[0].items[1] debe ser un texto de 1 a 120 caracteres');
   });
 });

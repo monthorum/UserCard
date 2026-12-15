@@ -12,7 +12,14 @@ export default defineConfig({
     chunkSizeWarningLimit: 3500,
   },
   test: {
-    include: ['tests/unit/**/*.test.js'],
+    include: ['tests/unit/**/*.test.{js,jsx}'],
     environment: 'node',
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{js,jsx}', 'scripts/**/*.js'],
+      reporter: ['text', 'html', 'json-summary'],
+      // Every line, branch and function of the app must be exercised by a test.
+      thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
+    },
   },
 });
