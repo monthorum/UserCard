@@ -1,58 +1,45 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CatmullRomCurve3, Color, Quaternion, Vector3 } from 'three';
-import { extend, useFrame, useThree } from '@react-three/fiber';
+import { Quaternion, Vector3 } from 'three';
+import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { BallCollider, CuboidCollider, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
-import { MeshLineGeometry, MeshLineMaterial } from 'meshline';
 import cardModelUrl from '../../assets/card.glb?url';
-import { createBandTexture } from './bandTexture.js';
+import { createFabricMap, createWeaveNormalMap } from './fabricTexture.js';
 import { lerpFactor } from './lerpFactor.js';
-
-extend({ MeshLineGeometry, MeshLineMaterial });
+import { createStrapPath, updateStrapPath } from './strapPath.js';
+import { createYawTracker, yawSpring } from './cardFlip.js';
+import { DEFAULT_STRAP_VARIANT } from './strapVariant.js';
+import { Strap } from './Strap.jsx';
 
 const SEGMENT_PROPS = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 2, linearDamping: 2 };
 const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
-// Positive repeat: a negative one (-3) flipped the texture but put a wrap seam at the end of the
-// strap, where the GPU picked a blurry mip level and drew a dark diagonal wedge over the ring.
-// The text is mirrored in the canvas instead (bandTexture.js), so it still reads correctly.
-const BAND_REPEAT = [3, 1];
 // Card-local point of the ring where the strap is attached (same anchor as the spherical joint).
 const RING_ANCHOR = [0, 1.45, 0];
-// The strap is drawn from the ring itself, not from the joint body: when the card is pulled fast the
-// joint lags a few frames behind and the strap's end came loose from the ring or was cut diagonally.
-// The end sits just behind the ring (whose depth spans z -0.12 to 0.02), so the ring covers the cut end
-// without intersecting it, and the strap leaves along the card's own up axis.
-const STRAP_END = new Vector3(0, 1.45, -0.14);
-const STRAP_EXIT = new Vector3(0, 1.75, -0.08);
-const CURVE_POINTS = 32;
-// Must be a THREE.Color: with React Three Fiber 9 a color string reaches MeshLineMaterial as a number,
-// the vec3 uniform receives an invalid value and the strap renders black (invisible on the dark background).
-const BAND_COLOR = new Color('white');
 
 /** Lanyard + physical card. Based on the open-source React Three Fiber lanyard example. */
-export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
-  const band = useRef();
+export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT, flipped = false }) {
+  const strap = useRef();
   const fixed = useRef();
   const j1 = useRef();
   const j2 = useRef();
   const j3 = useRef();
   const card = useRef();
 
-  // Reused every frame: allocating vectors inside useFrame would create garbage at 60 fps.
+  // Reused every frame: allocating inside useFrame would create garbage at 60 fps.
   const vectors = useMemo(
-    () => ({ vec: new Vector3(), ang: new Vector3(), rot: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
+    () => ({ vec: new Vector3(), ang: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
     [],
   );
-  const curve = useMemo(() => {
-    const c = new CatmullRomCurve3([new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()]);
-    c.curveType = 'chordal';
-    return c;
-  }, []);
-  const bandTexture = useMemo(() => createBandTexture(BAND_LABEL), []);
-  useEffect(() => () => bandTexture.dispose(), [bandTexture]);
+  const path = useMemo(() => createStrapPath(), []);
+  const yaw = useMemo(() => createYawTracker(), []);
+  const fabric = useMemo(() => createFabricMap(BAND_LABEL), []);
+  const fabricBack = useMemo(() => createFabricMap(BAND_LABEL, undefined, { mirror: true }), []);
+  const weave = useMemo(() => createWeaveNormalMap(), []);
+  useEffect(() => () => fabric.dispose(), [fabric]);
+  useEffect(() => () => fabricBack.dispose(), [fabricBack]);
+  useEffect(() => () => weave.dispose(), [weave]);
 
   const { nodes, materials } = useGLTF(cardModelUrl);
-  const { width, height } = useThree((state) => state.size);
   const [dragged, setDragged] = useState(false);
   const [hovered, setHovered] = useState(false);
 
@@ -70,7 +57,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
   }, [hovered, dragged]);
 
   useFrame((state, delta) => {
-    const { vec, ang, rot, dir, quat } = vectors;
+    const { vec, ang, dir, quat } = vectors;
     if (dragged) {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
@@ -78,25 +65,30 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
       [card, j1, j2, j3, fixed].forEach((ref) => ref.current?.wakeUp());
       card.current?.setNextKinematicTranslation({ x: vec.x - dragged.x, y: vec.y - dragged.y, z: vec.z - dragged.z });
     }
-    if (!fixed.current || !band.current) return;
+    if (!fixed.current || !strap.current) return;
 
     [j1, j2].forEach((ref) => {
       if (!ref.current.lerped) ref.current.lerped = new Vector3().copy(ref.current.translation());
       const target = ref.current.translation();
       ref.current.lerped.lerp(target, lerpFactor(delta, ref.current.lerped.distanceTo(target), minSpeed, maxSpeed));
     });
-    const cardPosition = card.current.translation();
+    // The strap starts at the card's ring (moved and rotated with the card), never at the joint body,
+    // which lags behind when the card is pulled fast.
     quat.copy(card.current.rotation());
-    curve.points[0].copy(STRAP_END).applyQuaternion(quat).add(cardPosition);
-    curve.points[1].copy(STRAP_EXIT).applyQuaternion(quat).add(cardPosition);
-    curve.points[2].copy(j2.current.lerped);
-    curve.points[3].copy(j1.current.lerped);
-    curve.points[4].copy(fixed.current.translation());
-    // Evenly spaced along the length: with getPoints the short ring segment stretched the texture.
-    band.current.geometry.setPoints(curve.getSpacedPoints(CURVE_POINTS));
+    updateStrapPath(path, variant, {
+      cardPosition: card.current.translation(),
+      cardQuaternion: quat,
+      j2: j2.current.lerped,
+      j1: j1.current.lerped,
+      fixed: fixed.current.translation(),
+      yawHint: yaw.yaw,
+    });
+    strap.current.update(path);
+
+    // Turn toward the front, or toward the back (QR) when flipped. The card is woken up so the
+    // turn also starts when the physics had put it to sleep.
     ang.copy(card.current.angvel());
-    rot.copy(card.current.rotation());
-    card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+    card.current.setAngvel({ x: ang.x, y: ang.y + yawSpring(yaw, quat, flipped), z: ang.z }, true);
   });
 
   const startDrag = (event) => {
@@ -150,17 +142,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
           </group>
         </RigidBody>
       </group>
-      <mesh ref={band}>
-        <meshLineGeometry />
-        <meshLineMaterial
-          color={BAND_COLOR}
-          resolution={[width, height]}
-          useMap
-          map={bandTexture}
-          repeat={BAND_REPEAT}
-          lineWidth={1}
-        />
-      </mesh>
+      <Strap ref={strap} map={fabric} backMap={fabricBack} normalMap={weave} maxPoints={path.points.length} lit={variant !== 'a'} />
     </>
   );
 }

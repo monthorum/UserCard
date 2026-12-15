@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import profile from '../../src/data/profile.json';
 
 const sceneMode = vi.hoisted(() => ({ value: 'ok' }));
@@ -8,9 +8,9 @@ const webgl = vi.hoisted(() => ({ value: true }));
 
 vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
-  default: function BadgeSceneMock() {
+  default: function BadgeSceneMock({ strapVariant, flipped }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
-    return <canvas data-testid="badge-canvas" />;
+    return <canvas data-testid="badge-canvas" data-variant={strapVariant} data-flipped={String(flipped)} />;
   },
 }));
 
@@ -36,11 +36,42 @@ describe('App', () => {
     expect(screen.getByText(/Actualizado el/).querySelector('time').getAttribute('datetime')).toBe(profile.updatedAt);
   });
 
+  it.each([
+    ['?cinta=a', 'a'],
+    ['?cinta=b', 'b'],
+    ['?cinta=xyz', 'c'],
+    ['', 'c'],
+  ])('con "%s" usa la cinta %s', async (search, expected) => {
+    window.history.replaceState(null, '', `/${search}`);
+    render(<App />);
+    expect((await screen.findByTestId('badge-canvas')).dataset.variant).toBe(expected);
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('el botón da vuelta la tarjeta para mostrar el QR y la vuelve al frente', async () => {
+    render(<App />);
+    const canvas = await screen.findByTestId('badge-canvas');
+    const button = screen.getByTestId('flip-button');
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    expect(canvas.dataset.flipped).toBe('false');
+
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(button.textContent).toBe('Ver frente');
+    expect(screen.getByTestId('badge-canvas').dataset.flipped).toBe('true');
+    expect(screen.getByText('Escanea el QR para abrir mi LinkedIn')).toBeTruthy();
+
+    fireEvent.click(button);
+    expect(button.textContent).toBe('Dar vuelta y ver QR');
+    expect(screen.getByTestId('badge-canvas').dataset.flipped).toBe('false');
+  });
+
   it('sin WebGL no intenta cargar el 3D y explica por qué', () => {
     webgl.value = false;
     render(<App />);
     expect(screen.getByTestId('badge-fallback').textContent).toMatch(/no tiene WebGL/);
     expect(screen.queryByTestId('badge-canvas')).toBeNull();
+    expect(screen.queryByTestId('flip-button')).toBeNull();
     expect(screen.getAllByTestId('skill-group')).toHaveLength(profile.skills.length);
   });
 
