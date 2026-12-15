@@ -20,7 +20,7 @@ describe('profile.json real', () => {
   });
 
   it('el QR y el perfil apuntan al LinkedIn actual, no al perdido', () => {
-    expect(profile.contact.linkedin).toBe('https://www.linkedin.com/in/manuel-mendoza-208823455');
+    expect(profile.contact.linkedin).toBe('https://www.linkedin.com/in/manuel-mendoza-tapia-208823455');
   });
 });
 

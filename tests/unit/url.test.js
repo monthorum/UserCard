@@ -4,7 +4,7 @@ import { isSafeHttpsUrl, isValidEmail } from '../../src/lib/url.js';
 describe('isSafeHttpsUrl', () => {
   it.each([
     'https://github.com/p8751771-hue/arcade-vault',
-    'https://www.linkedin.com/in/manuel-mendoza-208823455',
+    'https://www.linkedin.com/in/manuel-mendoza-tapia-208823455',
     'https://academy.claude.com/verify/1e327409d4f9f2fe833956abddf45bc1',
   ])('acepta enlaces https: %s', (url) => {
     expect(isSafeHttpsUrl(url)).toBe(true);
