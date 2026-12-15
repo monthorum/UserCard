@@ -14,14 +14,14 @@ export function createBandTexture(label, doc = globalThis.document) {
   const ctx = canvas.getContext('2d');
 
   const gradient = ctx.createLinearGradient(0, 0, BAND_WIDTH, 0);
-  gradient.addColorStop(0, '#14d4e6');
-  gradient.addColorStop(0.5, '#ff1493');
-  gradient.addColorStop(1, '#14d4e6');
+  gradient.addColorStop(0, '#ffffff');
+  gradient.addColorStop(0.5, '#9a9a9a');
+  gradient.addColorStop(1, '#ffffff');
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, BAND_WIDTH, BAND_HEIGHT);
 
-  ctx.fillStyle = '#050605';
-  ctx.font = 'bold 54px system-ui, sans-serif';
+  ctx.fillStyle = '#050505';
+  ctx.font = 'bold 46px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
   ctx.fillText(label, 24, BAND_HEIGHT / 2);
 
