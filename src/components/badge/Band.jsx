@@ -7,6 +7,7 @@ import cardModelUrl from '../../assets/card.glb?url';
 import { createFabricMap, createWeaveNormalMap } from './fabricTexture.js';
 import { lerpFactor } from './lerpFactor.js';
 import { createStrapPath, updateStrapPath } from './strapPath.js';
+import { createYawTracker, yawSpring } from './cardFlip.js';
 import { DEFAULT_STRAP_VARIANT } from './strapVariant.js';
 import { Strap } from './Strap.jsx';
 
@@ -16,7 +17,7 @@ const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
 const RING_ANCHOR = [0, 1.45, 0];
 
 /** Lanyard + physical card. Based on the open-source React Three Fiber lanyard example. */
-export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT }) {
+export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT, flipped = false }) {
   const strap = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -26,13 +27,16 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
 
   // Reused every frame: allocating inside useFrame would create garbage at 60 fps.
   const vectors = useMemo(
-    () => ({ vec: new Vector3(), ang: new Vector3(), rot: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
+    () => ({ vec: new Vector3(), ang: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
     [],
   );
   const path = useMemo(() => createStrapPath(), []);
+  const yaw = useMemo(() => createYawTracker(), []);
   const fabric = useMemo(() => createFabricMap(BAND_LABEL), []);
+  const fabricBack = useMemo(() => createFabricMap(BAND_LABEL, undefined, { mirror: true }), []);
   const weave = useMemo(() => createWeaveNormalMap(), []);
   useEffect(() => () => fabric.dispose(), [fabric]);
+  useEffect(() => () => fabricBack.dispose(), [fabricBack]);
   useEffect(() => () => weave.dispose(), [weave]);
 
   const { nodes, materials } = useGLTF(cardModelUrl);
@@ -53,7 +57,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
   }, [hovered, dragged]);
 
   useFrame((state, delta) => {
-    const { vec, ang, rot, dir, quat } = vectors;
+    const { vec, ang, dir, quat } = vectors;
     if (dragged) {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
@@ -77,12 +81,14 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
       j2: j2.current.lerped,
       j1: j1.current.lerped,
       fixed: fixed.current.translation(),
+      yawHint: yaw.yaw,
     });
     strap.current.update(path);
 
+    // Turn toward the front, or toward the back (QR) when flipped. The card is woken up so the
+    // turn also starts when the physics had put it to sleep.
     ang.copy(card.current.angvel());
-    rot.copy(card.current.rotation());
-    card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
+    card.current.setAngvel({ x: ang.x, y: ang.y + yawSpring(yaw, quat, flipped), z: ang.z }, true);
   });
 
   const startDrag = (event) => {
@@ -136,7 +142,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
           </group>
         </RigidBody>
       </group>
-      <Strap ref={strap} map={fabric} normalMap={weave} maxPoints={path.points.length} lit={variant !== 'a'} />
+      <Strap ref={strap} map={fabric} backMap={fabricBack} normalMap={weave} maxPoints={path.points.length} lit={variant !== 'a'} />
     </>
   );
 }

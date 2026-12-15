@@ -1,5 +1,5 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react';
-import { Color, DoubleSide } from 'three';
+import { BackSide, Color, FrontSide } from 'three';
 import { createRibbonGeometry, updateRibbonGeometry } from './ribbonGeometry.js';
 import { STRAP_WIDTH } from './strapPath.js';
 import { FABRIC_HEIGHT, FABRIC_WIDTH } from './fabricTexture.js';
@@ -15,7 +15,7 @@ const WEAVE_REPEAT = [48, 6];
  * the ring when it bent). lit=false is the flat look (variant a); lit=true adds fabric sheen,
  * woven relief and contact shading (variants b and c).
  */
-export const Strap = forwardRef(function Strap({ map, normalMap, maxPoints, lit }, ref) {
+export const Strap = forwardRef(function Strap({ map, backMap, normalMap, maxPoints, lit }, ref) {
   const geometry = useMemo(() => createRibbonGeometry(maxPoints), [maxPoints]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => {
@@ -30,6 +30,17 @@ export const Strap = forwardRef(function Strap({ map, normalMap, maxPoints, lit 
     }),
     [geometry],
   );
+  // Two faces share the geometry: the back one has its own texture with the label reversed, so the
+  // print reads correctly from behind too (a single double-sided material showed it mirrored).
+  return (
+    <>
+      <StrapFace geometry={geometry} map={map} normalMap={normalMap} lit={lit} side={FrontSide} />
+      <StrapFace geometry={geometry} map={backMap} normalMap={normalMap} lit={lit} side={BackSide} />
+    </>
+  );
+});
+
+function StrapFace({ geometry, map, normalMap, lit, side }) {
   return (
     <mesh geometry={geometry} frustumCulled={false}>
       {lit ? (
@@ -43,12 +54,12 @@ export const Strap = forwardRef(function Strap({ map, normalMap, maxPoints, lit 
           sheenRoughness={0.6}
           sheenColor={SHEEN}
           envMapIntensity={0.75}
-          side={DoubleSide}
+          side={side}
           vertexColors
         />
       ) : (
-        <meshBasicMaterial map={map} side={DoubleSide} />
+        <meshBasicMaterial map={map} side={side} />
       )}
     </mesh>
   );
-});
+}

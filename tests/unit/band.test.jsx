@@ -88,7 +88,7 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(joints.rope).toHaveBeenCalled();
     expect(joints.spherical).toHaveBeenCalled();
     const meshes = renderer.scene.findAllByType('Mesh');
-    expect(meshes).toHaveLength(4); // card, clip, clamp and the lanyard strap
+    expect(meshes).toHaveLength(5); // card, clip, clamp and the strap's two faces (front and back)
   });
 
   it.each([
@@ -109,7 +109,9 @@ describe('Band (cinta y tarjeta 3D)', () => {
     const strap = findStrap(renderer);
     expect(strap.instance.geometry.drawRange.count).toBeGreaterThan(0);
     expect(Array.from(strap.instance.geometry.attributes.position.array).every(Number.isFinite)).toBe(true);
-    expect(cardBody().setAngvel).toHaveBeenCalledWith({ x: 0.1, y: 0.2 - 0.5 * 0.25, z: 0.3 });
+    // The card's yaw (from the mocked quaternion) is pulled back toward the front (0), waking the body.
+    const yaw = 2 * Math.atan2(0.5, 1);
+    expect(cardBody().setAngvel).toHaveBeenLastCalledWith({ x: 0.1, y: expect.closeTo(0.2 - yaw * 0.125, 6), z: 0.3 }, true);
     expect(cardBody().setNextKinematicTranslation).not.toHaveBeenCalled();
   });
 
@@ -124,6 +126,22 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(end.distanceTo(expected)).toBeLessThan(1e-4);
     // The joint body (j3) sits elsewhere: the strap no longer depends on where it lags to.
     expect(end.distanceTo(bodies.get('1.5,0,0').body.translation())).toBeGreaterThan(0.1);
+  });
+
+  it('al dar vuelta la tarjeta, la gira hacia su reverso (QR) en vez de hacia el frente', async () => {
+    renderer = await ReactThreeTestRenderer.create(<Band flipped />);
+    await renderer.advanceFrames(1, 1 / 60);
+    const yaw = 2 * Math.atan2(0.5, 1);
+    expect(cardBody().setAngvel).toHaveBeenLastCalledWith({ x: 0.1, y: expect.closeTo(0.2 + (Math.PI - yaw) * 0.125, 6), z: 0.3 }, true);
+  });
+
+  it('la cinta tiene dos caras: el frente y el reverso con la etiqueta al derecho', async () => {
+    renderer = await ReactThreeTestRenderer.create(<Band />);
+    const faces = renderer.scene.findAllByType('Mesh').filter((m) => m.instance.geometry.attributes.color);
+    expect(faces).toHaveLength(2);
+    expect(faces[0].instance.geometry).toBe(faces[1].instance.geometry);
+    expect(faces.map((f) => f.instance.material.side)).toEqual([0, 1]); // FrontSide, BackSide
+    expect(faces[0].instance.material.map).not.toBe(faces[1].instance.material.map);
   });
 
   it('arrastrar: cambia el cursor, captura el puntero y mueve la tarjeta', async () => {

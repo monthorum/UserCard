@@ -8,6 +8,7 @@ import {
   createWeaveNormalMap,
   FABRIC_HEIGHT,
   FABRIC_WIDTH,
+  LABEL_MAX_WIDTH,
   weaveHeight,
 } from '../../src/components/badge/fabricTexture.js';
 
@@ -91,7 +92,65 @@ describe('updateStrapPath', () => {
   });
 });
 
+describe('updateStrapPath: giro de la tarjeta', () => {
+  const yawQuat = (yaw) => new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw);
+
+  it('con la tarjeta de espaldas, la cinta se tuerce media vuelta: arriba al derecho y abajo al revés', () => {
+    const path = createStrapPath();
+    for (let yaw = 0; yaw <= Math.PI + 1e-9; yaw += Math.PI / 30) updateStrapPath(path, 'b', bodies(yawQuat(yaw)));
+    expect(Math.abs(path.twist)).toBeCloseTo(Math.PI, 1);
+    expect(path.sides[0].x).toBeLessThan(-0.99); // card end turned
+    expect(path.sides[path.count - 1].x).toBeGreaterThan(0.99); // top stays facing the viewer
+  });
+
+  it('la torsión es continua entre cuadros (no salta de +π a -π)', () => {
+    const path = createStrapPath();
+    let previous = 0;
+    for (let yaw = 0; yaw <= 2 * Math.PI; yaw += Math.PI / 40) {
+      updateStrapPath(path, 'c', bodies(yawQuat(yaw)));
+      expect(Math.abs(path.twist - previous)).toBeLessThan(0.3);
+      previous = path.twist;
+    }
+  });
+
+  it('con la pista del giro de la tarjeta, nunca queda una vuelta entera de más en reposo', () => {
+    const path = createStrapPath();
+    path.twist = -2 * Math.PI; // as if the card had spun once during the first fall
+    updateStrapPath(path, 'b', { ...bodies(yawQuat(0.05)), yawHint: 0.05 });
+    expect(path.twist).toBeCloseTo(0.05, 1);
+    updateStrapPath(path, 'b', { ...bodies(yawQuat(Math.PI)), yawHint: Math.PI });
+    expect(path.twist).toBeCloseTo(Math.PI, 1);
+  });
+
+  it('la torsión forma un pliegue: la mitad de la cinta queda más sombreada', () => {
+    const straight = updateStrapPath(createStrapPath(), 'b', bodies());
+    const mid = Math.floor(straight.count * 0.6);
+    const before = straight.ao[mid];
+    const path = createStrapPath();
+    for (let yaw = 0; yaw <= Math.PI; yaw += Math.PI / 30) updateStrapPath(path, 'b', bodies(yawQuat(yaw)));
+    expect(path.ao[mid]).toBeLessThan(before);
+  });
+
+  it('variante c: la cola doblada cae en el hueco sin etiqueta de la textura', () => {
+    expect(updateStrapPath(createStrapPath(), 'c', bodies()).uvStart).toBe(0.8);
+    expect(updateStrapPath(createStrapPath(), 'b', bodies()).uvStart).toBe(0);
+  });
+});
+
 describe('ribbonGeometry', () => {
+  it('los triángulos miran hacia el mismo lado que la normal (la cara impresa hacia la cámara)', () => {
+    const path = updateStrapPath(createStrapPath(), 'b', bodies());
+    const geometry = createRibbonGeometry(path.points.length);
+    updateRibbonGeometry(geometry, path, STRAP_WIDTH, 1);
+    const pos = geometry.attributes.position;
+    const [a, b, c] = geometry.index.array.slice(0, 3);
+    const va = new Vector3().fromBufferAttribute(pos, a);
+    const face = new Vector3().subVectors(new Vector3().fromBufferAttribute(pos, b), va).cross(new Vector3().fromBufferAttribute(pos, c).sub(va));
+    const normal = new Vector3().fromBufferAttribute(geometry.attributes.normal, a);
+    expect(face.dot(normal)).toBeGreaterThan(0);
+  });
+
+
   it('pone el ancho de la cinta en cada punto y reparte la textura por largo real', () => {
     const path = updateStrapPath(createStrapPath(), 'b', bodies(tilted));
     const geometry = createRibbonGeometry(path.points.length);
@@ -130,9 +189,9 @@ describe('ribbonGeometry', () => {
 });
 
 describe('fabricTexture', () => {
-  function fakeDocument() {
+  function fakeDocument(extra = {}) {
     const ctx = new Proxy(
-      { calls: [] },
+      { calls: [], ...extra },
       {
         get: (target, prop) => (prop in target ? target[prop] : (...args) => target.calls.push([prop, ...args])),
         set: (target, prop, value) => {
@@ -151,12 +210,29 @@ describe('fabricTexture', () => {
     const names = ctx.calls.map((c) => c[0]);
     expect([canvas.width, canvas.height]).toEqual([FABRIC_WIDTH, FABRIC_HEIGHT]);
     expect(names).toContain('setLineDash');
-    expect(ctx.calls.find((c) => c[0] === 'fillText')).toEqual(['fillText', 'MANUEL MENDOZA', 60, FABRIC_HEIGHT / 2]);
+    expect(ctx.calls.find((c) => c[0] === 'fillText')).toEqual(['fillText', 'MANUEL MENDOZA', 60, FABRIC_HEIGHT / 2, LABEL_MAX_WIDTH]);
+    expect(names).not.toContain('scale');
     expect(texture).toBeInstanceOf(CanvasTexture);
     expect(texture.image).toBe(canvas);
     expect([texture.wrapS, texture.wrapT]).toEqual([RepeatWrapping, RepeatWrapping]);
     expect(texture.colorSpace).toBe(SRGBColorSpace);
     expect(texture.anisotropy).toBe(16);
+  });
+
+  it('el reverso refleja la etiqueta dentro de su propio espacio (mismo hueco para la cola doblada)', () => {
+    const { doc, ctx } = fakeDocument({ measureText: () => ({ width: 1200 }) });
+    createFabricMap('MANUEL', doc, { mirror: true });
+    expect(ctx.calls).toContainEqual(['translate', 60 * 2 + 1200, 0]);
+    expect(ctx.calls).toContainEqual(['scale', -1, 1]);
+  });
+
+  it('el reverso limita el ancho medido de la etiqueta y tolera un navegador sin medida', () => {
+    const wide = fakeDocument({ measureText: () => ({ width: 5000 }) });
+    createFabricMap('X', wide.doc, { mirror: true });
+    expect(wide.ctx.calls).toContainEqual(['translate', 60 * 2 + LABEL_MAX_WIDTH, 0]);
+    const none = fakeDocument({ measureText: () => ({}) });
+    createFabricMap('X', none.doc, { mirror: true });
+    expect(none.ctx.calls).toContainEqual(['translate', 60 * 2, 0]);
   });
 
   it('usa solo grises (diseño en blanco y negro)', () => {

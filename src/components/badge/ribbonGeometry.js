@@ -13,9 +13,11 @@ export function createRibbonGeometry(maxPoints) {
     geometry.setAttribute(name, new BufferAttribute(new Float32Array(vertices * size), size).setUsage(DynamicDrawUsage));
   }
   const index = [];
+  // Counter-clockwise when seen from the side the normal (side × tangent) points to, so FrontSide is the
+  // printed face toward the viewer and BackSide (its own mirrored texture) only shows when the strap twists.
   for (let i = 0; i < maxPoints - 1; i += 1) {
     const a = i * 2;
-    index.push(a, a + 1, a + 2, a + 2, a + 1, a + 3);
+    index.push(a, a + 2, a + 1, a + 2, a + 3, a + 1);
   }
   geometry.setIndex(index);
   geometry.setDrawRange(0, 0);
@@ -40,7 +42,7 @@ export function updateRibbonGeometry(geometry, path, width, uvLength) {
     tangent.subVectors(points[Math.min(i + 1, count - 1)], points[Math.max(i - 1, 0)]).normalize();
     normal.crossVectors(sides[i], tangent).normalize();
     offset.copy(sides[i]).multiplyScalar((width * widths[i]) / 2);
-    const u = length / uvLength;
+    const u = (path.uvStart ?? 0) + length / uvLength;
     for (const [k, sign] of [
       [i * 2, 1],
       [i * 2 + 1, -1],

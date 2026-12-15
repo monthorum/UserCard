@@ -4,7 +4,7 @@ import { Physics } from '@react-three/rapier';
 import Band from './Band.jsx';
 
 /** 3D scene, loaded lazily so the profile text renders before the heavy 3D bundle. */
-export default function BadgeScene({ strapVariant }) {
+export default function BadgeScene({ strapVariant, flipped = false }) {
   return (
     <Canvas
       camera={{ position: [0, 0, 13], fov: 25 }}
@@ -15,7 +15,7 @@ export default function BadgeScene({ strapVariant }) {
     >
       <ambientLight intensity={Math.PI} />
       <Physics interpolate gravity={[0, -40, 0]} timeStep={1 / 60}>
-        <Band variant={strapVariant} />
+        <Band variant={strapVariant} flipped={flipped} />
       </Physics>
       <Environment background blur={0.75}>
         <color attach="background" args={['#050505']} />

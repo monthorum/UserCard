@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import jpeg from 'jpeg-js';
+import jsQR from 'jsqr';
 import profile from '../src/data/profile.json' with { type: 'json' };
 
 /** Collects console errors, failed requests and CSP violations during a test. */
@@ -100,6 +102,34 @@ test.describe('Casos positivos', () => {
     await page.goto('./');
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('Dar vuelta la tarjeta', () => {
+  test('el botón muestra el reverso y el QR del render 3D lleva al LinkedIn del perfil', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('./');
+    const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const button = page.getByTestId('flip-button');
+    await expect(button).toHaveAttribute('aria-pressed', 'false');
+    await button.click();
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await expect(button).toHaveText('Ver frente');
+
+    // Scan the real 3D render, like a phone camera would, until the turn has settled.
+    let decoded = null;
+    for (let attempt = 0; attempt < 12 && !decoded; attempt += 1) {
+      await page.waitForTimeout(700);
+      const shot = jpeg.decode(await canvas.screenshot({ type: 'jpeg', quality: 95 }), { useTArray: true, formatAsRGBA: true });
+      decoded = jsQR(new Uint8ClampedArray(shot.data), shot.width, shot.height, { inversionAttempts: 'attemptBoth' })?.data ?? null;
+    }
+    expect(decoded).toBe(profile.contact.linkedin);
+
+    await button.click();
+    await expect(button).toHaveText('Dar vuelta y ver QR');
+    expect(problems).toEqual([]);
   });
 });
 

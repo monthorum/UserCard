@@ -4,11 +4,16 @@ export const FABRIC_WIDTH = 2048;
 export const FABRIC_HEIGHT = 256;
 const EDGE = 14;
 const STITCH_INSET = 28;
+const LABEL_X = 60;
+// The label is fitted into this width, leaving a fixed blank gap (~550 px) before the next repeat.
+export const LABEL_MAX_WIDTH = 1500;
 
 /**
  * Woven lanyard texture drawn in a canvas: twill weave, darker hemmed edges, stitching and the label.
+ * mirror draws the label reversed: it is printed on the back of the strap, which is seen from behind,
+ * so it reads correctly when the strap twists (as when the card is turned to show its QR).
  */
-export function createFabricMap(label, doc = globalThis.document) {
+export function createFabricMap(label, doc = globalThis.document, { mirror = false } = {}) {
   const canvas = doc.createElement('canvas');
   canvas.width = FABRIC_WIDTH;
   canvas.height = FABRIC_HEIGHT;
@@ -47,7 +52,14 @@ export function createFabricMap(label, doc = globalThis.document) {
   ctx.fillStyle = '#0a0a0a';
   ctx.font = 'bold 88px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(label, 60, FABRIC_HEIGHT / 2);
+  if (mirror) {
+    // Mirrored within the label's own box, so both faces keep the same blank gap between labels
+    // (the folded tail of variant c sits in that gap).
+    const width = Math.min(ctx.measureText(label).width || 0, LABEL_MAX_WIDTH);
+    ctx.translate(LABEL_X * 2 + width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.fillText(label, LABEL_X, FABRIC_HEIGHT / 2, LABEL_MAX_WIDTH);
 
   const texture = new CanvasTexture(canvas);
   texture.wrapS = RepeatWrapping;
