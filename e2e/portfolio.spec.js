@@ -40,8 +40,8 @@ test.describe('Casos positivos', () => {
     expect(problems).toEqual([]);
   });
 
-  test('la tarjeta se puede arrastrar sin romper la página', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'El arrastre con mouse se prueba en escritorio');
+  // Also on mobile: a Galaxy S23 report showed the strap coming loose from the ring while dragging.
+  test('la tarjeta se puede arrastrar sin romper la página', async ({ page }) => {
     const problems = watchPage(page);
     await page.goto('./');
     const canvas = page.locator('[data-testid="badge-canvas"] canvas');

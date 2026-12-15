@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forwardRef, useImperativeHandle } from 'react';
 import ReactThreeTestRenderer from '@react-three/test-renderer';
-import { BoxGeometry, MeshStandardMaterial, Texture, Vector3 } from 'three';
+import { BoxGeometry, MeshStandardMaterial, Quaternion, Texture, Vector3 } from 'three';
 
 // --- Physics and asset mocks: the test exercises Band's own logic (drag, frames, cleanup) ---
 const bodies = vi.hoisted(() => new Map());
@@ -108,6 +108,20 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(strap.instance.geometry.attributes.position.count).toBeGreaterThan(0);
     expect(cardBody().setAngvel).toHaveBeenCalledWith({ x: 0.1, y: 0.2 - 0.5 * 0.25, z: 0.3 });
     expect(cardBody().setNextKinematicTranslation).not.toHaveBeenCalled();
+  });
+
+  it('la cinta nace en la argolla de la tarjeta, no en la unión física (que se atrasa al arrastrar)', async () => {
+    renderer = await ReactThreeTestRenderer.create(<Band />);
+    await renderer.advanceFrames(1, 1 / 60);
+    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
+    const [x, y, z] = strap.instance.geometry.attributes.position.array;
+    const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
+    const expected = new Vector3(0, 1.45, -0.14).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    expect(x).toBeCloseTo(expected.x, 4);
+    expect(y).toBeCloseTo(expected.y, 4);
+    expect(z).toBeCloseTo(expected.z, 4);
+    // The joint body (j3) sits elsewhere: the strap no longer depends on where it lags to.
+    expect(new Vector3(x, y, z).distanceTo(bodies.get('1.5,0,0').body.translation())).toBeGreaterThan(0.1);
   });
 
   it('arrastrar: cambia el cursor, captura el puntero y mueve la tarjeta', async () => {
