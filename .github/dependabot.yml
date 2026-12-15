@@ -1,0 +1,23 @@
+# Dependabot opens a pull request every week with dependency updates; the CI workflow
+# tests each one (audit, lint, unit and E2E tests) before you merge it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: America/Santiago
+    open-pull-requests-limit: 5
+    groups:
+      three-y-react:
+        patterns: ['three', '@react-three/*', 'react', 'react-dom', '@types/react*', 'meshline']
+      herramientas:
+        dependency-type: development
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: America/Santiago

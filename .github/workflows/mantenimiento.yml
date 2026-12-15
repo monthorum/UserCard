@@ -1,0 +1,37 @@
+name: Mantenimiento semanal
+
+# Cron: every Monday 09:17 UTC (≈ 06:17 in Santiago). Runs the full suite against fresh
+# dependencies, redeploys the site and opens an issue if something broke.
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  issues: write
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci-deploy.yml
+
+  report:
+    name: Avisar si falla
+    needs: checks
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Crear issue con el error
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Mantenimiento semanal falló ($(date -u +%F))" \
+            --label mantenimiento \
+            --body "La revisión semanal (auditoría, lint, pruebas o despliegue) falló. Revisa el detalle: $RUN_URL" \
+          || gh issue create --repo "$GITHUB_REPOSITORY" \
+            --title "Mantenimiento semanal falló ($(date -u +%F))" \
+            --body "La revisión semanal (auditoría, lint, pruebas o despliegue) falló. Revisa el detalle: $RUN_URL"
