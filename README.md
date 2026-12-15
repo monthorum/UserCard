@@ -10,9 +10,20 @@ Todo el contenido está en **`src/data/profile.json`**. Para sumar una skill, un
 
 1. Edita `src/data/profile.json` (desde GitHub: abre el archivo y toca el lápiz ✏️).
 2. Cambia `updatedAt` a la fecha de hoy (`AAAA-MM-DD`).
-3. Guarda con **Commit changes** en `main`.
+3. Guarda con **Commit changes** en una rama nueva desde `qa` y abre el PR hacia `qa` (ver "Cómo se pide un cambio").
 
 GitHub Actions valida el archivo, corre todas las pruebas y publica el sitio en unos 3 minutos. Si algo está mal escrito (un enlace que no es `https://`, un correo inválido, una skill repetida), el despliegue se detiene y el error dice exactamente qué corregir. El sitio publicado no se rompe.
+
+## Cómo se pide un cambio (flujo como arcade-vault)
+
+1. **Spec:** cada cambio nace como `specs/NN-slug.md` en estado `Borrador` (con `/spec` en Claude Code). No se programa nada todavía.
+2. **Aprobación:** Manuel cambia el estado a `Aprobado`, o se lo pide a Claude en el chat. Claude nunca aprueba por su cuenta.
+3. **Implementación:** `/spec-impl NN-slug` trabaja en la rama `spec-NN-slug`, que sale de `qa`, y abre el PR hacia `qa`. Las pruebas tienen que pasar.
+4. **Publicación:** el PR `qa → main` es el único que entra a `main`. Al hacer merge, GitHub Pages publica en unos 3 minutos.
+
+`qa` y `main` están protegidas: no se puede hacer push directo, solo se acepta *merge commit*, y `main` exige el check `Origen qa`. Los rulesets están en `.github/rulesets/` y se importan en *Settings → Rules → Rulesets → New ruleset → Import a ruleset*. Las reglas del proyecto para Claude están en `CLAUDE.md` y `.claude/`.
+
+> Los arreglos chicos de contenido en `profile.json` siguen el mismo camino: rama desde `qa`, PR a `qa` y luego `qa → main`.
 
 ## Comandos
 

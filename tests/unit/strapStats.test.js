@@ -19,12 +19,33 @@ describe('segmentsCross', () => {
 
 describe('strapStats', () => {
   it('una cinta recta no tiene defectos', () => {
-    const path = strip([up, [0, 1, 0], [0, 2, 0]], [[1, 0, 0], [1, 0, 0], [1, 0, 0]]);
-    expect(strapStats(path, 0.2)).toEqual({ quads: 2, twisted: 0, reversed: 0, maxSideJump: 0, jumpAt: -1, reversedAt: -1, screenTwisted: 0 });
+    const path = strip(
+      [up, [0, 1, 0], [0, 2, 0]],
+      [
+        [1, 0, 0],
+        [1, 0, 0],
+        [1, 0, 0],
+      ],
+    );
+    expect(strapStats(path, 0.2)).toEqual({
+      quads: 2,
+      twisted: 0,
+      reversed: 0,
+      maxSideJump: 0,
+      jumpAt: -1,
+      reversedAt: -1,
+      screenTwisted: 0,
+    });
   });
 
   it('un cuadro con el ancho al revés es un moño (dos triángulos)', () => {
-    const path = strip([up, [0, 1, 0]], [[1, 0, 0], [-1, 0.01, 0]]);
+    const path = strip(
+      [up, [0, 1, 0]],
+      [
+        [1, 0, 0],
+        [-1, 0.01, 0],
+      ],
+    );
     const stats = strapStats(path, 0.2, (v) => [v.x, v.y]);
     expect(stats.twisted).toBe(1);
     expect(stats.maxSideJump).toBeGreaterThan(170);
@@ -34,7 +55,13 @@ describe('strapStats', () => {
 
   it('un borde que corre hacia atrás es la tela doblada de lado', () => {
     // A tight sideways bend: the inner edge goes backwards.
-    const path = strip([up, [0, 0.05, 0]], [[1, 0, 0], [0.2, -1, 0]]);
+    const path = strip(
+      [up, [0, 0.05, 0]],
+      [
+        [1, 0, 0],
+        [0.2, -1, 0],
+      ],
+    );
     const stats = strapStats(path, 0.5);
     expect(stats.reversed).toBe(1);
     expect(stats.reversedAt).toBe(0);
@@ -42,8 +69,28 @@ describe('strapStats', () => {
 
   it('cuenta en el resumen los peores valores de cada cuadro', () => {
     const summary = {};
-    recordStrapStats(summary, strip([up, [0, 1, 0]], [[1, 0, 0], [1, 0, 0]]), 0.2);
-    recordStrapStats(summary, strip([up, [0, 1, 0]], [[1, 0, 0], [-1, 0.01, 0]]), 0.2);
+    recordStrapStats(
+      summary,
+      strip(
+        [up, [0, 1, 0]],
+        [
+          [1, 0, 0],
+          [1, 0, 0],
+        ],
+      ),
+      0.2,
+    );
+    recordStrapStats(
+      summary,
+      strip(
+        [up, [0, 1, 0]],
+        [
+          [1, 0, 0],
+          [-1, 0.01, 0],
+        ],
+      ),
+      0.2,
+    );
     expect(summary).toEqual(expect.objectContaining({ frames: 2, maxTwisted: 1, maxReversed: 0 }));
     expect(summary.maxSideJump).toBeGreaterThan(170);
   });

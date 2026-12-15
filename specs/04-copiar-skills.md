@@ -1,6 +1,7 @@
 # SPEC 04 — Botón "Copiar skills" con medición y enlace rastreable
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 03 (para medir); funciona sin él
 > **Fecha:** 2026-12-15
 > **Objetivo:** Que un reclutador copie con un toque las skills de Manuel Mendoza Tapia, en un texto limpio listo para pegar en un ATS, un correo o una planilla, y que cada copia quede medida y traiga visitas atribuibles de vuelta al portafolio.

@@ -168,11 +168,31 @@ test.describe('Estilos de cinta (?cinta=a|b|c)', () => {
 // folding back sideways (reversed) are what looked like loose polygons.
 test.describe('Cinta llevada al extremo (?debug=cinta)', () => {
   const drags = {
-    'empujar la tarjeta hacia arriba': [[0.5, 0.35], [0.5, 0.15], [0.5, 0.08]],
-    'arriba y a los lados': [[0.15, 0.2], [0.85, 0.2], [0.15, 0.25]],
-    'latigazos laterales': [[0.02, 0.6], [0.98, 0.6], [0.02, 0.6], [0.98, 0.6]],
-    'círculos rápidos': Array.from({ length: 16 }, (_, i) => [0.5 + 0.35 * Math.cos((i * Math.PI) / 4), 0.45 + 0.3 * Math.sin((i * Math.PI) / 4)]),
-    'estirar hacia abajo': [[0.5, 0.98], [0.2, 0.98], [0.8, 0.98]],
+    'empujar la tarjeta hacia arriba': [
+      [0.5, 0.35],
+      [0.5, 0.15],
+      [0.5, 0.08],
+    ],
+    'arriba y a los lados': [
+      [0.15, 0.2],
+      [0.85, 0.2],
+      [0.15, 0.25],
+    ],
+    'latigazos laterales': [
+      [0.02, 0.6],
+      [0.98, 0.6],
+      [0.02, 0.6],
+      [0.98, 0.6],
+    ],
+    'círculos rápidos': Array.from({ length: 16 }, (_, i) => [
+      0.5 + 0.35 * Math.cos((i * Math.PI) / 4),
+      0.45 + 0.3 * Math.sin((i * Math.PI) / 4),
+    ]),
+    'estirar hacia abajo': [
+      [0.5, 0.98],
+      [0.2, 0.98],
+      [0.8, 0.98],
+    ],
   };
   for (const variant of ['a', 'c']) {
     test(`?cinta=${variant}: sin cuadros torcidos ni bordes doblados al arrastrar fuerte`, async ({ page }) => {

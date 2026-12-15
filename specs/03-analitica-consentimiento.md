@@ -1,6 +1,7 @@
 # SPEC 03 — Google Analytics 4 con aviso de consentimiento
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-15
 > **Objetivo:** Saber cuántas personas visitan el portafolio, desde dónde llegan y qué hacen (copiar skills, dar vuelta la tarjeta, abrir LinkedIn), sin medir a nadie que no lo haya aceptado.

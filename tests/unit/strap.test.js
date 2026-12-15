@@ -1,7 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CanvasTexture, DataTexture, Euler, Quaternion, RepeatWrapping, SRGBColorSpace, Vector3 } from 'three';
 import { DEFAULT_STRAP_VARIANT, parseStrapVariant, STRAP_VARIANTS } from '../../src/components/badge/strapVariant.js';
-import { BAR_CENTER, BAR_YAW, createStrapPath, hingeLoop, leadOut, LOOP, STRAP_WIDTH, TILE_LENGTH, updateStrapPath } from '../../src/components/badge/strapPath.js';
+import {
+  BAR_CENTER,
+  BAR_YAW,
+  createStrapPath,
+  hingeLoop,
+  leadOut,
+  LOOP,
+  STRAP_WIDTH,
+  TILE_LENGTH,
+  updateStrapPath,
+} from '../../src/components/badge/strapPath.js';
 import { strapStats } from '../../src/components/badge/strapStats.js';
 import { createRibbonGeometry, updateRibbonGeometry } from '../../src/components/badge/ribbonGeometry.js';
 import {
@@ -61,7 +71,11 @@ describe('updateStrapPath', () => {
   it('variante b: la cinta termina detrás de la argolla, siguiendo el giro de la tarjeta y del lazo', () => {
     const input = bodies(tilted);
     const path = updateStrapPath(createStrapPath(), 'b', input);
-    const expected = new Vector3(0, -0.08, -0.08).applyQuaternion(path.loop.quaternion).add(BAR_CENTER).applyQuaternion(tilted).add(input.cardPosition);
+    const expected = new Vector3(0, -0.08, -0.08)
+      .applyQuaternion(path.loop.quaternion)
+      .add(BAR_CENTER)
+      .applyQuaternion(tilted)
+      .add(input.cardPosition);
     expect(path.points[0].distanceTo(expected)).toBeLessThan(1e-6);
     expect(path.sides[0].distanceTo(path.loop.side.clone().applyQuaternion(tilted))).toBeLessThan(1e-6);
   });
@@ -169,7 +183,6 @@ describe('updateStrapPath: giro de la tarjeta', () => {
     for (let yaw = 0; yaw <= Math.PI; yaw += Math.PI / 30) updateStrapPath(path, 'b', bodies(yawQuat(yaw)));
     expect(path.ao[mid]).toBeLessThan(before);
   });
-
 });
 
 describe('hingeLoop: el lazo cosido gira alrededor de la barra hacia la cinta', () => {
@@ -198,7 +211,13 @@ describe('hingeLoop: el lazo cosido gira alrededor de la barra hacia la cinta', 
   });
 
   it('hacia un lado (a lo largo de la barra), el lazo se ladea hasta 70°', () => {
-    const loop = loopOf(barAxis.clone().multiplyScalar(5).add(new Vector3(0, 0.01, 0)).add(BAR_CENTER));
+    const loop = loopOf(
+      barAxis
+        .clone()
+        .multiplyScalar(5)
+        .add(new Vector3(0, 0.01, 0))
+        .add(BAR_CENTER),
+    );
     expect(loop.up.angleTo(new Vector3(0, 1, 0))).toBeCloseTo((70 * Math.PI) / 180, 6);
     expect(loop.up.dot(barAxis)).toBeGreaterThan(0.9);
   });
@@ -252,8 +271,14 @@ describe('updateStrapPath: prueba de estrés (sin polígonos sueltos)', () => {
         .add(fixed);
       const slack = Math.max(0, 3 - ring.distanceTo(fixed));
       const sag = () => new Vector3((random() - 0.5) * 0.4, -slack * 0.5 * random(), (random() - 0.5) * 0.4);
-      const j1 = fixed.clone().lerp(ring, 1 / 3).add(sag());
-      const j2 = fixed.clone().lerp(ring, 2 / 3).add(sag());
+      const j1 = fixed
+        .clone()
+        .lerp(ring, 1 / 3)
+        .add(sag());
+      const j2 = fixed
+        .clone()
+        .lerp(ring, 2 / 3)
+        .add(sag());
       const yaw = (random() * 2 - 1) * Math.PI;
       const cardQuaternion = new Quaternion().setFromEuler(new Euler((random() * 2 - 1) * 1.0, yaw, (random() * 2 - 1) * 1.0, 'YXZ'));
       const cardPosition = ring.clone().sub(new Vector3(0, 1.45, 0).applyQuaternion(cardQuaternion));
@@ -279,11 +304,12 @@ describe('ribbonGeometry', () => {
     const pos = geometry.attributes.position;
     const [a, b, c] = geometry.index.array.slice(0, 3);
     const va = new Vector3().fromBufferAttribute(pos, a);
-    const face = new Vector3().subVectors(new Vector3().fromBufferAttribute(pos, b), va).cross(new Vector3().fromBufferAttribute(pos, c).sub(va));
+    const face = new Vector3()
+      .subVectors(new Vector3().fromBufferAttribute(pos, b), va)
+      .cross(new Vector3().fromBufferAttribute(pos, c).sub(va));
     const normal = new Vector3().fromBufferAttribute(geometry.attributes.normal, a);
     expect(face.dot(normal)).toBeGreaterThan(0);
   });
-
 
   it('pone el ancho de la cinta en cada punto y reparte la textura por largo real', () => {
     const path = updateStrapPath(createStrapPath(), 'b', bodies(tilted));
@@ -317,7 +343,13 @@ describe('ribbonGeometry', () => {
 
   it('sin coordenadas propias reparte la textura por largo real', () => {
     const geometry = createRibbonGeometry(4);
-    const two = { count: 2, points: [new Vector3(), new Vector3(0, 2, 0)], sides: [new Vector3(1, 0, 0), new Vector3(1, 0, 0)], ao: [1, 1], widths: [1, 1] };
+    const two = {
+      count: 2,
+      points: [new Vector3(), new Vector3(0, 2, 0)],
+      sides: [new Vector3(1, 0, 0), new Vector3(1, 0, 0)],
+      ao: [1, 1],
+      widths: [1, 1],
+    };
     expect(updateRibbonGeometry(geometry, two, 0.2, 4)).toBe(2);
     expect(geometry.attributes.uv.array[4]).toBeCloseTo(0.5, 9);
   });
@@ -382,7 +414,9 @@ describe('fabricTexture', () => {
     createFabricMap('X', doc);
     const colors = ctx.calls.filter((c) => c[0] === 'set:fillStyle' || c[0] === 'set:strokeStyle').map((c) => c[1]);
     for (const color of colors) {
-      const rgb = color.startsWith('#') ? [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)) : color.match(/\d+/g).slice(0, 3).map(Number);
+      const rgb = color.startsWith('#')
+        ? [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16))
+        : color.match(/\d+/g).slice(0, 3).map(Number);
       expect(new Set(rgb).size).toBe(1);
     }
   });

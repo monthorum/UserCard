@@ -1,6 +1,7 @@
 # SPEC 01 — Flujo como arcade-vault: specs, agentes, rama `qa` protegida
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** nada (es el primero)
 > **Fecha:** 2026-12-15
 > **Objetivo:** Que UserCard se trabaje igual que arcade-vault: cada cambio nace como spec en `specs/`, una persona lo aprueba, se implementa en una rama `spec-NN-*`, pasa por una rama `qa` protegida y recién después llega a `main`, que es lo único que se publica.
@@ -47,7 +48,7 @@ arcade-vault ya resolvió esto con su flujo Spec Driven Design (SDD), sus agente
 - **Hooks** (`.claude/settings.json`), como en arcade-vault:
   - `PostToolUse` con Prettier y `eslint --fix` en cada archivo editado.
   - `Stop` con lo mismo sobre todo lo modificado.
-  - Se agrega Prettier como dependencia de desarrollo, con `.prettierrc.json` vacío (`{}`).
+  - Se agrega Prettier como dependencia de desarrollo. *Ajuste durante la implementación:* `.prettierrc.json` usa `singleQuote: true` y `printWidth: 140`, el estilo que ya tenía el código. Con `{}` se reescribían 38 archivos; con este estilo cambian 10, y una sola vez.
 - **Rama `qa`**, creada desde `main` cuando este spec ya esté en `main`.
 - **Flujo de ramas:**
   - Las ramas `spec-NN-*`, `fix-*` y las de Dependabot salen de `qa`, y su PR va a `qa` (`--base qa`).
