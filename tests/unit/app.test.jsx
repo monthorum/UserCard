@@ -10,7 +10,14 @@ vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
   default: function BadgeSceneMock({ strapVariant, flipped, strapStats }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
-    return <canvas data-testid="badge-canvas" data-variant={strapVariant} data-flipped={String(flipped)} data-stats={String(Boolean(strapStats))} />;
+    return (
+      <canvas
+        data-testid="badge-canvas"
+        data-variant={strapVariant}
+        data-flipped={String(flipped)}
+        data-stats={String(Boolean(strapStats))}
+      />
+    );
   },
 }));
 
@@ -33,7 +40,12 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(profile.name);
     expect(await screen.findByTestId('badge-canvas')).toBeTruthy();
-    expect(screen.getByText(/Actualizado el/).querySelector('time').getAttribute('datetime')).toBe(profile.updatedAt);
+    expect(
+      screen
+        .getByText(/Actualizado el/)
+        .querySelector('time')
+        .getAttribute('datetime'),
+    ).toBe(profile.updatedAt);
   });
 
   it.each([

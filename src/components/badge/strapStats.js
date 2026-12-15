@@ -37,7 +37,15 @@ export function segmentsCross(p1, p2, q1, q2) {
  * - screenTwisted (with project): quads whose edges cross on screen, in pixels.
  */
 export function strapStats(path, width, project) {
-  const stats = { quads: Math.max(0, path.count - 1), twisted: 0, reversed: 0, maxSideJump: 0, jumpAt: -1, reversedAt: -1, screenTwisted: 0 };
+  const stats = {
+    quads: Math.max(0, path.count - 1),
+    twisted: 0,
+    reversed: 0,
+    maxSideJump: 0,
+    jumpAt: -1,
+    reversedAt: -1,
+    screenTwisted: 0,
+  };
   for (let i = 0; i < path.count - 1; i += 1) {
     const { points, sides } = path;
     const dot = Math.max(-1, Math.min(1, sides[i].dot(sides[i + 1])));

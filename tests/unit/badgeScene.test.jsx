@@ -13,7 +13,11 @@ vi.mock('@react-three/fiber', () => ({
 }));
 vi.mock('@react-three/drei', () => ({ Environment: () => null, Lightformer: () => null }));
 vi.mock('@react-three/rapier', () => ({ Physics: () => null }));
-vi.mock('../../src/components/badge/Band.jsx', () => ({ default: function Band() { return null; } }));
+vi.mock('../../src/components/badge/Band.jsx', () => ({
+  default: function Band() {
+    return null;
+  },
+}));
 
 const { default: BadgeScene } = await import('../../src/components/badge/BadgeScene.jsx');
 const { Physics } = await import('@react-three/rapier');

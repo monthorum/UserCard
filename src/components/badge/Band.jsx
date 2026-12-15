@@ -27,10 +27,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
   const card = useRef();
 
   // Reused every frame: allocating inside useFrame would create garbage at 60 fps.
-  const vectors = useMemo(
-    () => ({ vec: new Vector3(), ang: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
-    [],
-  );
+  const vectors = useMemo(() => ({ vec: new Vector3(), ang: new Vector3(), dir: new Vector3(), quat: new Quaternion() }), []);
   const path = useMemo(() => createStrapPath(), []);
   const yaw = useMemo(() => createYawTracker(), []);
   const fabric = useMemo(() => createFabricMap(BAND_LABEL), []);
