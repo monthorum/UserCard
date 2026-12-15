@@ -57,6 +57,31 @@ Hoy el sitio tiene una CSP estricta (`default-src 'self'`) y una prueba E2E que 
     - el aviso se puede usar solo con teclado;
     - la decisión se recuerda al recargar.
   - Cobertura 100 %.
+- **Pruebas de integración con Google Analytics** (pedido de la persona):
+  - **Formato real de los envíos:** E2E con el `gtag.js` real. Las peticiones a `…/g/collect` se interceptan con `page.route` y se responden `204`, así no llegan a GA. La prueba comprueba que cada evento sale con:
+    - el ID correcto (`tid`);
+    - su nombre (`en=copiar_skills`, `en=dar_vuelta_tarjeta`, `en=contacto`) y sus parámetros (`ep.alcance`, `epn.cantidad`, `ep.destino`);
+    - el estado de consentimiento (`gcs`);
+    - ningún dato personal (sin correo, sin nombre y sin URL con datos).
+  - **Validación contra Google:**
+    - Un job programado (semanal y manual) manda cada evento al **endpoint de validación del Measurement Protocol** (`https://www.google-analytics.com/debug/mp/collect`). Ese endpoint revisa el formato y no registra nada.
+    - El job falla si Google devuelve `validationMessages`.
+    - Usa el secreto `GA_API_SECRET`, que la persona crea en GA (*Administrar → Flujos de datos → Secretos de la API de Measurement Protocol*) y guarda en los Actions secrets. Nunca se imprime.
+  - **Prueba con datos reales en DebugView:** una vez, a mano, la persona abre el sitio publicado con `?debug_mode=1`, acepta, copia skills y da vuelta la tarjeta. Los eventos deben aparecer en *Administrar → DebugView*. Los pasos quedan en `docs/analitica.md`.
+- **Pruebas de caídas ocasionales** (pedido de la persona). El sitio debe seguir funcionando entero cuando algo de afuera falla. E2E que simulan, cada una por separado:
+  - **Google Analytics caído:** `gtag.js` responde `503`, tarda más de 10 s o lo bloquea un bloqueador de anuncios (`route.abort`). La página, la tarjeta, el QR y el botón de copiar siguen funcionando, no aparecen errores sin capturar en la consola y los eventos se descartan en silencio.
+  - **Envíos a GA que fallan:** `/g/collect` responde `500` o se corta. No hay reintentos infinitos ni errores visibles.
+  - **Modelo 3D que no carga** (ya existe) y **pérdida del contexto WebGL** en medio del uso (`WEBGL_lose_context`): el perfil sigue visible y la tarjeta se recupera o muestra el aviso.
+  - **Red lenta (3G) y sin conexión después de cargar:** el perfil sigue visible y el botón de copiar funciona.
+  - **`localStorage` bloqueado:** el aviso de consentimiento funciona y simplemente no recuerda la decisión.
+  - **Portapapeles rechazado:** aparece el respaldo del spec 04.
+- **Monitoreo del sitio publicado:**
+  - Un workflow programado (cada 6 horas y manual) revisa `https://monthorum.github.io/UserCard/`:
+    - responde `200`;
+    - trae el perfil en el HTML (spec 02);
+    - `sitemap.xml`, `robots.txt` y `og.png` responden.
+  - Si algo falla dos veces seguidas, abre un issue con la etiqueta `caida`, sin duplicar. Si vuelve a funcionar, lo cierra con un comentario.
+  - No usa analítica ni envía nada a Google.
 
 **Fuera de alcance:**
 
@@ -71,8 +96,12 @@ Hoy el sitio tiene una CSP estricta (`default-src 'self'`) y una prueba E2E que 
 - [ ] Sin aceptar, la pestaña Red no muestra ninguna petición a Google.
 - [ ] Al aceptar, GA4 en *Tiempo real* muestra la visita y los eventos `copiar_skills`, `dar_vuelta_tarjeta` y `contacto`.
 - [ ] Search Console se verifica con la etiqueta de GA4 (spec 02).
+- [ ] El job de validación del Measurement Protocol pasa sin `validationMessages`.
+- [ ] Con GA caído, bloqueado o lento, la página funciona entera y sin errores en la consola.
+- [ ] El monitoreo abre un issue `caida` cuando el sitio no responde y lo cierra cuando vuelve.
 - [ ] Lint, cobertura 100 % y E2E en verde.
 
 ## Preguntas abiertas para la persona
 
 1. Falta el ID de medición `G-…`. Lo obtienes al terminar de crear la propiedad en analytics.google.com.
+2. Para la validación contra Google hace falta un **secreto de la API de Measurement Protocol** (`GA_API_SECRET`). Lo creas en GA y lo guardas tú en *Settings → Secrets and variables → Actions*. Nunca lo pegues en el chat.
