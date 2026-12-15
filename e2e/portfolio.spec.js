@@ -75,6 +75,21 @@ test.describe('Casos positivos', () => {
     await expect(page.getByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', `mailto:${profile.contact.email}`);
   });
 
+  test('tiene favicon propio (SVG, ICO y para iPhone) servido desde el mismo sitio', async ({ page, request }) => {
+    await page.goto('./');
+    const links = await page.locator('link[rel="icon"], link[rel="apple-touch-icon"]').evaluateAll((nodes) => nodes.map((n) => n.href));
+    expect(links).toHaveLength(3);
+    for (const href of links) {
+      expect(new URL(href).origin).toBe(new URL(page.url()).origin);
+      const response = await request.get(href);
+      expect(response.status()).toBe(200);
+      expect((await response.body()).length).toBeGreaterThan(500);
+    }
+    const types = await Promise.all(links.map(async (href) => (await request.get(href)).headers()['content-type']));
+    expect(types.join(' ')).toMatch(/svg/);
+    expect(types.join(' ')).toMatch(/png/);
+  });
+
   test('declara una Content-Security-Policy estricta', async ({ page }) => {
     await page.goto('./');
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
