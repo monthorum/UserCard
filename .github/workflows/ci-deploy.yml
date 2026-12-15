@@ -1,9 +1,11 @@
 name: CI y despliegue
 
+# Spec 01: las pruebas corren en los PR hacia qa y hacia main; solo un push a main publica.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [qa, main]
   workflow_dispatch:
   workflow_call:
 

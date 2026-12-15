@@ -48,7 +48,7 @@ arcade-vault ya resolvió esto con su flujo Spec Driven Design (SDD), sus agente
 - **Hooks** (`.claude/settings.json`), como en arcade-vault:
   - `PostToolUse` con Prettier y `eslint --fix` en cada archivo editado.
   - `Stop` con lo mismo sobre todo lo modificado.
-  - Se agrega Prettier como dependencia de desarrollo, con `.prettierrc.json` vacío (`{}`).
+  - Se agrega Prettier como dependencia de desarrollo. *Ajuste durante la implementación:* `.prettierrc.json` usa `singleQuote: true` y `printWidth: 140`, el estilo que ya tenía el código. Con `{}` se reescribían 38 archivos; con este estilo cambian 10, y una sola vez.
 - **Rama `qa`**, creada desde `main` cuando este spec ya esté en `main`.
 - **Flujo de ramas:**
   - Las ramas `spec-NN-*`, `fix-*` y las de Dependabot salen de `qa`, y su PR va a `qa` (`--base qa`).
