@@ -92,6 +92,15 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(strap.instance.material.color.getHexString()).toBe('ffffff');
   });
 
+  it('la cinta respeta la profundidad y repite la textura en positivo (sin cuña oscura en la argolla)', async () => {
+    renderer = await ReactThreeTestRenderer.create(<Band />);
+    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
+    // depthTest on: the ring and swivel are drawn in front of the strap, so it looks threaded through.
+    expect(strap.instance.material.depthTest).toBe(true);
+    // A negative repeat put a texture-wrap seam at the strap's end, rendered as a dark diagonal wedge.
+    expect(strap.instance.material.repeat.x).toBeGreaterThan(0);
+  });
+
   it('en cada cuadro actualiza la curva y amortigua el giro de la tarjeta', async () => {
     renderer = await ReactThreeTestRenderer.create(<Band />);
     await renderer.advanceFrames(3, 1 / 60);

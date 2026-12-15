@@ -12,6 +12,10 @@ extend({ MeshLineGeometry, MeshLineMaterial });
 
 const SEGMENT_PROPS = { type: 'dynamic', canSleep: true, colliders: false, angularDamping: 2, linearDamping: 2 };
 const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
+// Positive repeat: a negative one (-3) flipped the texture but put a wrap seam at the end of the
+// strap, where the GPU picked a blurry mip level and drew a dark diagonal wedge over the ring.
+// The text is mirrored in the canvas instead (bandTexture.js), so it still reads correctly.
+const BAND_REPEAT = [3, 1];
 const CURVE_POINTS = 32;
 // Must be a THREE.Color: with React Three Fiber 9 a color string reaches MeshLineMaterial as a number,
 // the vec3 uniform receives an invalid value and the strap renders black (invisible on the dark background).
@@ -135,11 +139,10 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
         <meshLineGeometry />
         <meshLineMaterial
           color={BAND_COLOR}
-          depthTest={false}
           resolution={[width, height]}
           useMap
           map={bandTexture}
-          repeat={[-3, 1]}
+          repeat={BAND_REPEAT}
           lineWidth={1}
         />
       </mesh>

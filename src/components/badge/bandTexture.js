@@ -20,6 +20,9 @@ export function createBandTexture(label, doc = globalThis.document) {
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, BAND_WIDTH, BAND_HEIGHT);
 
+  // Mirrored so the label reads correctly with the strap's positive texture repeat (see Band.jsx).
+  ctx.translate(BAND_WIDTH, 0);
+  ctx.scale(-1, 1);
   ctx.fillStyle = '#050505';
   ctx.font = 'bold 46px system-ui, sans-serif';
   ctx.textBaseline = 'middle';
