@@ -1,0 +1,128 @@
+import { describe, expect, it } from 'vitest';
+import profile from '../../src/data/profile.json';
+import { assertValidProfile, validateProfile } from '../../src/lib/validateProfile.js';
+
+const clone = () => structuredClone(profile);
+
+describe('profile.json real', () => {
+  it('es válido (si falla, revisa la última edición del archivo)', () => {
+    expect(validateProfile(profile)).toEqual([]);
+  });
+
+  it('usa solo enlaces https', () => {
+    const urls = [
+      profile.contact.linkedin,
+      profile.contact.github,
+      ...profile.projects.map((p) => p.url),
+      ...profile.certifications.map((c) => c.url),
+    ].filter(Boolean);
+    urls.forEach((url) => expect(url.startsWith('https://')).toBe(true));
+  });
+
+  it('el QR y el perfil apuntan al LinkedIn actual, no al perdido', () => {
+    expect(profile.contact.linkedin).toBe('https://www.linkedin.com/in/manuel-mendoza-208823455');
+  });
+});
+
+describe('validateProfile: casos negativos', () => {
+  it.each([null, undefined, 'texto', 42, []])('rechaza un perfil que no es objeto: %s', (value) => {
+    expect(validateProfile(value)).toEqual(['El perfil debe ser un objeto JSON']);
+  });
+
+  it('detecta campos obligatorios vacíos', () => {
+    const data = clone();
+    data.name = '   ';
+    data.summary = '';
+    const errors = validateProfile(data);
+    expect(errors).toContain('name es obligatorio');
+    expect(errors).toContain('summary es obligatorio');
+  });
+
+  it('bloquea un enlace javascript: inyectado en un proyecto (XSS)', () => {
+    const data = clone();
+    data.projects[0].url = 'javascript:alert(1)';
+    expect(validateProfile(data)).toContain('projects[0].url debe ser un enlace https:// válido');
+  });
+
+  it('bloquea un LinkedIn por http sin cifrar', () => {
+    const data = clone();
+    data.contact.linkedin = 'http://www.linkedin.com/in/x';
+    expect(validateProfile(data)).toContain('contact.linkedin debe ser un enlace https:// válido');
+  });
+
+  it('rechaza un correo inválido', () => {
+    const data = clone();
+    data.contact.email = 'correo-sin-arroba';
+    expect(validateProfile(data)).toContain('contact.email debe ser un correo válido');
+  });
+
+  it('detecta skills repetidas sin importar mayúsculas', () => {
+    const data = clone();
+    data.skills[0].items = ['Playwright', 'playwright'];
+    expect(validateProfile(data)).toContain('skills[0].items[1] está repetido: "playwright"');
+  });
+
+  it('detecta categorías repetidas y vacías', () => {
+    const data = clone();
+    data.skills[1].category = data.skills[0].category;
+    data.skills[2].items = [];
+    const errors = validateProfile(data);
+    expect(errors.some((e) => e.startsWith('skills[1].category está repetida'))).toBe(true);
+    expect(errors).toContain('skills[2].items debe ser una lista con al menos un elemento');
+  });
+
+  it('rechaza una fecha de actualización inválida', () => {
+    const data = clone();
+    data.updatedAt = '15-12-2026';
+    expect(validateProfile(data)).toContain('updatedAt debe tener el formato AAAA-MM-DD');
+    data.updatedAt = '2026-13-45';
+    expect(validateProfile(data)).toContain('updatedAt debe tener el formato AAAA-MM-DD');
+  });
+
+  it('rechaza textos demasiado largos (evita romper el diseño)', () => {
+    const data = clone();
+    data.experience[0].highlights[0] = 'x'.repeat(601);
+    expect(validateProfile(data)).toContain('experience[0].highlights[0] debe ser un texto de 1 a 600 caracteres');
+  });
+
+  it('rechaza listas con tipos incorrectos', () => {
+    const data = clone();
+    data.skills = 'Playwright';
+    data.projects = {};
+    const errors = validateProfile(data);
+    expect(errors).toContain('skills debe tener al menos una categoría');
+    expect(errors).toContain('projects debe ser una lista');
+  });
+
+  it('rechaza un año de certificación mal escrito', () => {
+    const data = clone();
+    data.certifications[0].year = '26';
+    expect(validateProfile(data)).toContain('certifications[0].year debe tener 4 dígitos');
+  });
+
+  it('assertValidProfile lanza un error legible', () => {
+    const data = clone();
+    data.contact.github = 'ftp://github.com';
+    expect(() => assertValidProfile(data)).toThrow(/contact\.github debe ser un enlace https/);
+  });
+});
+
+describe('validateProfile: nombres repetidos (claves de React)', () => {
+  it('detecta proyectos con el mismo nombre', () => {
+    const data = clone();
+    data.projects[1].name = data.projects[0].name.toUpperCase();
+    expect(validateProfile(data)).toContain(`projects[1].name está repetido: "${data.projects[1].name}"`);
+  });
+
+  it('detecta logros repetidos en un mismo trabajo', () => {
+    const data = clone();
+    data.experience[0].highlights.push(data.experience[0].highlights[0]);
+    expect(validateProfile(data).some((e) => e.startsWith('experience[0].highlights[') && e.endsWith('está repetido'))).toBe(true);
+  });
+
+  it('detecta certificaciones repetidas', () => {
+    const data = clone();
+    data.certifications.push({ ...data.certifications[0] });
+    expect(validateProfile(data).some((e) => e.includes('.name está repetido'))).toBe(true);
+  });
+});

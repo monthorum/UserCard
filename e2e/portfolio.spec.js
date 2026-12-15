@@ -1,0 +1,153 @@
+import { expect, test } from '@playwright/test';
+import profile from '../src/data/profile.json' with { type: 'json' };
+
+/** Collects console errors, failed requests and CSP violations during a test. */
+function watchPage(page) {
+  const problems = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') problems.push(`console: ${msg.text()}`);
+  });
+  page.on('pageerror', (err) => problems.push(`pageerror: ${err.message}`));
+  page.on('requestfailed', (req) => problems.push(`requestfailed: ${req.url()}`));
+  return problems;
+}
+
+test.describe('Casos positivos', () => {
+  test('carga el perfil completo desde profile.json', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('./');
+    await expect(page).toHaveTitle(/Manuel Mendoza Tapia/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(profile.name);
+    await expect(page.getByTestId('skill-group')).toHaveCount(profile.skills.length);
+    await expect(page.getByTestId('project')).toHaveCount(profile.projects.length);
+    await expect(page.getByTestId('job')).toHaveCount(profile.experience.length);
+    for (const group of profile.skills) {
+      await expect(page.getByRole('heading', { name: group.category })).toBeVisible();
+    }
+    expect(problems).toEqual([]);
+  });
+
+  test('muestra la tarjeta 3D sin errores (WebGL + física + CSP)', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('./');
+    const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const box = await canvas.boundingBox();
+    expect(box.width).toBeGreaterThan(200);
+    expect(box.height).toBeGreaterThan(200);
+    await expect(page.getByTestId('badge-fallback')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('la tarjeta se puede arrastrar sin romper la página', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'El arrastre con mouse se prueba en escritorio');
+    const problems = watchPage(page);
+    await page.goto('./');
+    const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const box = await canvas.boundingBox();
+    // Grab near the centre (where the card hangs) and shake it hard: physics must stay stable.
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.55);
+    await page.mouse.down();
+    for (let i = 0; i < 15; i += 1) {
+      await page.mouse.move(box.x + (i % 2 ? 20 : box.width - 20), box.y + (i % 3) * 120 + 40, { steps: 3 });
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(800);
+    await expect(canvas).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  test('los enlaces externos son https y abren sin window.opener', async ({ page }) => {
+    await page.goto('./');
+    const links = page.locator('a[target="_blank"]');
+    const count = await links.count();
+    expect(count).toBeGreaterThan(2);
+    for (let i = 0; i < count; i += 1) {
+      const link = links.nth(i);
+      expect(await link.getAttribute('href')).toMatch(/^https:\/\//);
+      expect(await link.getAttribute('rel')).toBe('noopener noreferrer');
+    }
+    await expect(page.getByRole('link', { name: 'Escríbeme' })).toHaveAttribute('href', `mailto:${profile.contact.email}`);
+  });
+
+  test('declara una Content-Security-Policy estricta', async ({ page }) => {
+    await page.goto('./');
+    const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content');
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).not.toContain("'unsafe-inline'");
+    expect(csp).not.toMatch(/script-src[^;]*'unsafe-eval'/);
+  });
+
+  test('no carga recursos de otros dominios', async ({ page }) => {
+    const external = [];
+    page.on('request', (req) => {
+      const url = new URL(req.url());
+      if (!['127.0.0.1', 'localhost'].includes(url.hostname) && !['data:', 'blob:'].includes(url.protocol)) {
+        external.push(req.url());
+      }
+    });
+    await page.goto('./');
+    await expect(page.locator('[data-testid="badge-canvas"] canvas')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    expect(external).toEqual([]);
+  });
+
+  test('no hay scroll horizontal en ningún tamaño', async ({ page }) => {
+    await page.goto('./');
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('Casos negativos', () => {
+  test('sin WebGL muestra un aviso y el perfil sigue visible', async ({ page }) => {
+    await page.addInitScript(() => {
+      HTMLCanvasElement.prototype.getContext = () => null;
+    });
+    const problems = watchPage(page);
+    await page.goto('./');
+    await expect(page.getByTestId('badge-fallback')).toContainText('WebGL');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(profile.name);
+    await expect(page.locator('canvas')).toHaveCount(0);
+    expect(problems).toEqual([]);
+  });
+
+  test('si el modelo 3D no carga, el perfil sigue funcionando', async ({ page }) => {
+    await page.route('**/*.glb', (route) => route.abort());
+    await page.goto('./');
+    await expect(page.getByTestId('badge-fallback')).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByTestId('skill-group').first()).toBeVisible();
+  });
+
+  test('la CSP bloquea un script inyectado', async ({ page }) => {
+    const violations = [];
+    await page.exposeFunction('reportViolation', (v) => violations.push(v));
+    await page.addInitScript(() => {
+      document.addEventListener('securitypolicyviolation', (e) => window.reportViolation(e.violatedDirective));
+    });
+    await page.goto('./');
+    const executed = await page.evaluate(async () => {
+      window.__pwned = false;
+      const s = document.createElement('script');
+      s.textContent = 'window.__pwned = true';
+      document.body.appendChild(s);
+      await new Promise((r) => setTimeout(r, 200));
+      return window.__pwned;
+    });
+    expect(executed).toBe(false);
+    expect(violations.join(' ')).toContain('script-src');
+  });
+
+  test('una ruta inexistente no expone archivos del proyecto', async ({ request }) => {
+    for (const path of ['.env', 'package.json', 'src/data/profile.json', '.git/config']) {
+      const res = await request.get(path);
+      const body = await res.text();
+      expect(body).not.toContain('"devDependencies"');
+      expect(body).not.toContain('[core]');
+    }
+  });
+});

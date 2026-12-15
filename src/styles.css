@@ -1,0 +1,258 @@
+:root {
+  --bg: #050605;
+  --surface: #101312;
+  --border: #23292a;
+  --text: #eef2f1;
+  --muted: #9aa6a4;
+  --cyan: #14d4e6;
+  --pink: #ff1493;
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+a {
+  color: var(--cyan);
+}
+
+a:focus-visible,
+.button:focus-visible {
+  outline: 3px solid var(--pink);
+  outline-offset: 2px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  min-height: 100vh;
+}
+
+.badge-area {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: radial-gradient(circle at 50% 30%, #12181a, var(--bg) 70%);
+}
+
+.badge-area canvas {
+  touch-action: none;
+}
+
+.hint {
+  position: absolute;
+  bottom: 1rem;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.badge-fallback {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 2rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+.content {
+  padding: 3rem clamp(1.25rem, 4vw, 3.5rem) 4rem;
+  max-width: 52rem;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--cyan);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1.1;
+}
+
+.title {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.15rem;
+  color: var(--pink);
+  font-weight: 600;
+}
+
+.summary {
+  margin: 0 0 1.5rem;
+  color: #cfd8d6;
+}
+
+h2 {
+  margin: 2.75rem 0 1rem;
+  font-size: 1.35rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button.primary {
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--cyan), var(--pink));
+  color: var(--bg);
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.9rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+}
+
+.card p {
+  margin: 0.5rem 0 0.75rem;
+  color: #cfd8d6;
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: #17201f;
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.chips.small li {
+  font-size: 0.78rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 2px solid var(--border);
+}
+
+.timeline > li {
+  position: relative;
+  padding: 0 0 1.4rem 1.2rem;
+}
+
+.timeline > li::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 0.45rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cyan);
+}
+
+.timeline ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  color: #cfd8d6;
+}
+
+.cert-list {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+
+.cert-list li {
+  margin-bottom: 0.35rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+footer {
+  margin-top: 3rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .badge-area {
+    position: relative;
+    height: 62vh;
+    min-height: 360px;
+  }
+
+  .content {
+    padding-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}

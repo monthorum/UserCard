@@ -1,0 +1,133 @@
+{
+  "updatedAt": "2026-12-15",
+  "name": "Manuel Mendoza Tapia",
+  "title": "QA Automation Engineer · Analista QA Senior",
+  "location": "Santiago, Chile · Remoto o híbrido",
+  "summary": "Más de 7 años asegurando la calidad de software web, mobile y APIs para minería, banca, construcción, servicios sanitarios, e-commerce y sector público. Automatizo con Playwright, Cypress y Selenium, y aplico Spec-Driven Development y agentes de IA con Claude Code para llevar la calidad desde el inicio (Shift-Left). Mi sello: detectar no solo errores, sino riesgos de negocio.",
+  "contact": {
+    "email": "manuelmendozatapia02@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/manuel-mendoza-208823455",
+    "github": "https://github.com/p8751771-hue"
+  },
+  "skills": [
+    {
+      "category": "Automatización de pruebas",
+      "items": ["Playwright", "Cypress", "Selenium WebDriver", "Appium", "WebdriverIO", "Page Object Model"]
+    },
+    {
+      "category": "Tipos de prueba",
+      "items": ["Funcionales", "Regresión", "End-to-end", "API REST", "Exploratorias", "Mobile iOS / Android", "Cross-browser", "Rendimiento", "Seguridad OWASP Top 10", "SEO técnico"]
+    },
+    {
+      "category": "API y rendimiento",
+      "items": ["Postman", "k6", "Grafana", "InfluxDB", "Lighthouse", "Web Vitals"]
+    },
+    {
+      "category": "CI/CD y calidad de código",
+      "items": ["GitHub Actions", "GitLab CI", "Docker", "Git", "SonarQube / SonarCloud", "Trivy", "Cypress Cloud"]
+    },
+    {
+      "category": "Gestión de pruebas y defectos",
+      "items": ["Jira", "Azure DevOps Test Plans", "QASE.io", "QMetry", "Trello"]
+    },
+    {
+      "category": "IA aplicada a QA",
+      "items": ["Claude Code", "Subagentes, skills y hooks", "MCP", "Spec-Driven Development", "OpenCode", "Ollama", "Prompt engineering"]
+    },
+    {
+      "category": "Lenguajes y bases de datos",
+      "items": ["JavaScript", "TypeScript", "C# / .NET", "Python", "SQL Server", "Oracle", "PostgreSQL", "MongoDB"]
+    },
+    {
+      "category": "Metodologías",
+      "items": ["Scrum", "Kanban", "Agile Testing", "ISTQB", "Shift-Left Testing"]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Arcade Vault",
+      "period": "2026 – actualidad",
+      "description": "Plataforma de juegos arcade con ranking, a la que diseñé un flujo de QA completo: 30 specs con Spec-Driven Development, 7 subagentes de Claude Code (5 creados por mí), E2E con Playwright, carga con k6 y Grafana en Docker, Trivy y quality gate de SonarCloud en cada PR.",
+      "tech": ["Next.js", "TypeScript", "Three.js", "Supabase", "Playwright", "k6", "SonarCloud", "Claude Code"],
+      "url": "https://github.com/p8751771-hue/arcade-vault"
+    },
+    {
+      "name": "Tarjeta 3D de presentación",
+      "period": "2024 – actualidad",
+      "description": "Este sitio: una credencial 3D con física que se arrastra, con datos editables, pruebas automatizadas positivas y negativas, CSP y despliegue continuo en GitHub Pages.",
+      "tech": ["React", "Three.js", "Rapier", "Vite", "Vitest", "Playwright", "GitHub Actions"],
+      "url": "https://github.com/monthorum/UserCard"
+    },
+    {
+      "name": "Simulador 3D de usuarios con IA para e-commerce",
+      "period": "2026",
+      "description": "Agentes de IA que navegan y compran en una tienda como distintos perfiles de usuario, reproduciendo errores humanos para encontrar fallas antes que los clientes reales. Probado sobre la tienda Shopify de MED-DIGITAL-CAD.",
+      "tech": ["Three.js", ".NET", "SQL Server", "Playwright", "Claude", "MCP"]
+    },
+    {
+      "name": "Agente de pruebas mobile en emuladores Android",
+      "period": "2026",
+      "description": "Agente que recibe en lenguaje natural qué probar, genera los casos y los ejecuta en emuladores Android: versiones, FPS, GPU y rendimiento con quality gates.",
+      "tech": ["Agentes de IA", "Android Emulator", "k6", "Grafana"]
+    },
+    {
+      "name": "Agente local de monitoreo para Linux",
+      "period": "2025 – actualidad",
+      "description": "Agente con un modelo local que revisa un equipo Ubuntu y reporta problemas de rendimiento, logs de error y señales de rootkits, sin enviar datos a la nube.",
+      "tech": ["Ollama", "Ubuntu", "LLM local"]
+    }
+  ],
+  "experience": [
+    {
+      "company": "MED-DIGITAL-CAD",
+      "role": "Desarrollador Shopify y QA (freelance)",
+      "period": "Nov 2026 – actualidad",
+      "highlights": [
+        "Flujo de compra inmersivo en Shopify con Liquid y animaciones 3D.",
+        "Diseño, desarrollo, SEO técnico y pruebas de la tienda de punta a punta."
+      ]
+    },
+    {
+      "company": "KI Technologies",
+      "role": "Analista QA Automatizador Senior",
+      "period": "Mar 2022 – Oct 2026",
+      "highlights": [
+        "Diseñé el procedimiento de QA de la empresa con buenas prácticas ISTQB.",
+        "Calidad de más de 10 proyectos para Enaex (Grupo Sigdo Koppers), Polpaico, Esval, Aguas del Valle, Innova Minerals y PDI.",
+        "Automatización con Cypress, incluido login OAuth 2.0, en Docker.",
+        "Agente supervisor con IA que registraba en Jira hallazgos de accesibilidad y SEO."
+      ]
+    },
+    {
+      "company": "Allit System",
+      "role": "Analista QA Funcional (cliente abcdin)",
+      "period": "2020 – 2021",
+      "highlights": [
+        "Certifiqué una app financiera de tarjetas Visa en iOS, Android, Huawei y web.",
+        "Automatización con Selenium WebDriver y C#."
+      ]
+    },
+    {
+      "company": "PuntoTicket",
+      "role": "Analista QA Funcional Junior",
+      "period": "2019 – 2020",
+      "highlights": [
+        "Pruebas funcionales de caja negra e inicio de la automatización con Selenium (.NET)."
+      ]
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Claude 101",
+      "issuer": "Anthropic",
+      "year": "2026",
+      "url": "https://academy.claude.com/verify/1e327409d4f9f2fe833956abddf45bc1"
+    },
+    { "name": "Scrum Master", "issuer": "Scrum Manager", "year": "2021" },
+    { "name": "Scrum Foundation Professional Certificate (SFPC)", "issuer": "CertiProf", "year": "2020" },
+    { "name": "Diplomado en Gestión de Proyectos TI (Magna Cum Laude)", "issuer": "Universidad Andrés Bello", "year": "2021" },
+    { "name": "Desarrollo web: Control de calidad automatizado", "issuer": "LinkedIn Learning", "year": "2025" },
+    { "name": "Seguridad defensiva: OWASP como framework", "issuer": "LinkedIn Learning", "year": "2025" },
+    { "name": "Performance Testing con k6", "issuer": "Platzi", "year": "2024" }
+  ]
+}

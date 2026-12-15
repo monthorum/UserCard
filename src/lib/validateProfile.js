@@ -1,0 +1,124 @@
+import { isSafeHttpsUrl, isValidEmail } from './url.js';
+
+const MAX_TEXT = 600;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const isText = (value, max = MAX_TEXT) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
+
+function checkTextList(list, path, errors, { allowEmpty = false } = {}) {
+  if (!Array.isArray(list) || (!allowEmpty && list.length === 0)) {
+    errors.push(`${path} debe ser una lista con al menos un elemento`);
+    return;
+  }
+  const seen = new Set();
+  list.forEach((item, i) => {
+    if (!isText(item, 120)) errors.push(`${path}[${i}] debe ser un texto de 1 a 120 caracteres`);
+    const key = String(item).toLowerCase();
+    if (seen.has(key)) errors.push(`${path}[${i}] está repetido: "${item}"`);
+    seen.add(key);
+  });
+}
+
+function checkUniqueNames(list, field, path, errors) {
+  const seen = new Set();
+  list.forEach((item, i) => {
+    const key = String(item?.[field] ?? '').toLowerCase();
+    if (key && seen.has(key)) errors.push(`${path}[${i}].${field} está repetido: "${item[field]}"`);
+    seen.add(key);
+  });
+}
+
+function checkOptionalUrl(value, path, errors) {
+  if (value !== undefined && !isSafeHttpsUrl(value)) errors.push(`${path} debe ser un enlace https:// válido`);
+}
+
+/**
+ * Validates the editable profile data (also unique names: they are React keys, and a duplicate
+ * would make React drop or mix items on screen). Returns a list of human-readable errors (empty = valid).
+ * Keeping the rules here means a wrong edit to profile.json fails the tests and the build.
+ */
+export function validateProfile(profile) {
+  const errors = [];
+  if (profile === null || typeof profile !== 'object' || Array.isArray(profile)) {
+    return ['El perfil debe ser un objeto JSON'];
+  }
+
+  if (!DATE_PATTERN.test(profile.updatedAt ?? '') || Number.isNaN(Date.parse(profile.updatedAt))) {
+    errors.push('updatedAt debe tener el formato AAAA-MM-DD');
+  }
+  for (const field of ['name', 'title', 'location', 'summary']) {
+    if (!isText(profile[field], field === 'summary' ? 800 : 120)) errors.push(`${field} es obligatorio`);
+  }
+
+  const contact = profile.contact ?? {};
+  if (!isValidEmail(contact.email)) errors.push('contact.email debe ser un correo válido');
+  if (!isSafeHttpsUrl(contact.linkedin)) errors.push('contact.linkedin debe ser un enlace https:// válido');
+  if (!isSafeHttpsUrl(contact.github)) errors.push('contact.github debe ser un enlace https:// válido');
+
+  if (!Array.isArray(profile.skills) || profile.skills.length === 0) {
+    errors.push('skills debe tener al menos una categoría');
+  } else {
+    const categories = new Set();
+    profile.skills.forEach((group, i) => {
+      if (!isText(group?.category, 80)) errors.push(`skills[${i}].category es obligatorio`);
+      if (categories.has(group?.category)) errors.push(`skills[${i}].category está repetida: "${group.category}"`);
+      categories.add(group?.category);
+      checkTextList(group?.items, `skills[${i}].items`, errors);
+    });
+  }
+
+  if (!Array.isArray(profile.projects)) {
+    errors.push('projects debe ser una lista');
+  } else {
+    profile.projects.forEach((project, i) => {
+      for (const field of ['name', 'period', 'description']) {
+        if (!isText(project?.[field])) errors.push(`projects[${i}].${field} es obligatorio`);
+      }
+      checkTextList(project?.tech, `projects[${i}].tech`, errors);
+      checkOptionalUrl(project?.url, `projects[${i}].url`, errors);
+    });
+    checkUniqueNames(profile.projects, 'name', 'projects', errors);
+  }
+
+  if (!Array.isArray(profile.experience)) {
+    errors.push('experience debe ser una lista');
+  } else {
+    profile.experience.forEach((job, i) => {
+      for (const field of ['company', 'role', 'period']) {
+        if (!isText(job?.[field], 120)) errors.push(`experience[${i}].${field} es obligatorio`);
+      }
+      if (!Array.isArray(job?.highlights) || job.highlights.length === 0) {
+        errors.push(`experience[${i}].highlights debe tener al menos un logro`);
+      } else {
+        const seen = new Set();
+        job.highlights.forEach((text, j) => {
+          if (!isText(text)) errors.push(`experience[${i}].highlights[${j}] debe ser un texto de 1 a ${MAX_TEXT} caracteres`);
+          if (seen.has(text)) errors.push(`experience[${i}].highlights[${j}] está repetido`);
+          seen.add(text);
+        });
+      }
+    });
+    const jobKeys = profile.experience.map((job) => ({ key: `${job?.company} ${job?.period}` }));
+    checkUniqueNames(jobKeys, 'key', 'experience', errors);
+  }
+
+  if (!Array.isArray(profile.certifications)) {
+    errors.push('certifications debe ser una lista');
+  } else {
+    profile.certifications.forEach((cert, i) => {
+      if (!isText(cert?.name, 160)) errors.push(`certifications[${i}].name es obligatorio`);
+      if (!isText(cert?.issuer, 120)) errors.push(`certifications[${i}].issuer es obligatorio`);
+      if (cert?.year !== undefined && !/^\d{4}$/.test(cert.year)) errors.push(`certifications[${i}].year debe tener 4 dígitos`);
+      checkOptionalUrl(cert?.url, `certifications[${i}].url`, errors);
+    });
+    checkUniqueNames(profile.certifications, 'name', 'certifications', errors);
+  }
+
+  return errors;
+}
+
+export function assertValidProfile(profile) {
+  const errors = validateProfile(profile);
+  if (errors.length > 0) throw new Error(`profile.json no es válido:\n- ${errors.join('\n- ')}`);
+  return profile;
+}
