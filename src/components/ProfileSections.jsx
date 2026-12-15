@@ -1,0 +1,113 @@
+import ExternalLink from './ExternalLink.jsx';
+
+export function Hero({ profile }) {
+  const { name, title, location, summary, contact } = profile;
+  return (
+    <header className="hero">
+      <p className="eyebrow">{location}</p>
+      <h1>{name}</h1>
+      <p className="title">{title}</p>
+      <p className="summary">{summary}</p>
+      <nav className="contact" aria-label="Contacto">
+        <a className="button primary" href={`mailto:${contact.email}`}>
+          Escríbeme
+        </a>
+        <ExternalLink className="button" href={contact.linkedin}>
+          LinkedIn
+        </ExternalLink>
+        <ExternalLink className="button" href={contact.github}>
+          GitHub
+        </ExternalLink>
+      </nav>
+    </header>
+  );
+}
+
+export function Skills({ skills }) {
+  return (
+    <section aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <div className="skill-grid">
+        {skills.map((group) => (
+          <article className="card" key={group.category} data-testid="skill-group">
+            <h3>{group.category}</h3>
+            <ul className="chips">
+              {group.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Projects({ projects }) {
+  return (
+    <section aria-labelledby="projects-title">
+      <h2 id="projects-title">Proyectos</h2>
+      <div className="stack">
+        {projects.map((project) => (
+          <article className="card" key={project.name} data-testid="project">
+            <div className="card-head">
+              <h3>{project.url ? <ExternalLink href={project.url}>{project.name} ↗</ExternalLink> : project.name}</h3>
+              <span className="muted">{project.period}</span>
+            </div>
+            <p>{project.description}</p>
+            <ul className="chips small" aria-label="Tecnologías">
+              {project.tech.map((tech) => (
+                <li key={tech}>{tech}</li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Experience({ experience }) {
+  return (
+    <section aria-labelledby="experience-title">
+      <h2 id="experience-title">Experiencia</h2>
+      <ol className="timeline">
+        {experience.map((job) => (
+          <li key={`${job.company}-${job.period}`} data-testid="job">
+            <div className="card-head">
+              <h3>
+                {job.company} <span className="muted">· {job.role}</span>
+              </h3>
+              <span className="muted">{job.period}</span>
+            </div>
+            <ul>
+              {job.highlights.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function Certifications({ certifications }) {
+  return (
+    <section aria-labelledby="certs-title">
+      <h2 id="certs-title">Certificaciones</h2>
+      <ul className="cert-list">
+        {certifications.map((cert) => (
+          <li key={cert.name}>
+            {cert.url ? <ExternalLink href={cert.url}>{cert.name} ↗</ExternalLink> : cert.name}
+            <span className="muted">
+              {' '}
+              · {cert.issuer}
+              {cert.year ? `, ${cert.year}` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
