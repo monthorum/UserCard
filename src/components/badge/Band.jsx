@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CatmullRomCurve3, Color, Vector3 } from 'three';
+import { CatmullRomCurve3, Color, Quaternion, Vector3 } from 'three';
 import { extend, useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { BallCollider, CuboidCollider, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
@@ -16,6 +16,14 @@ const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
 // strap, where the GPU picked a blurry mip level and drew a dark diagonal wedge over the ring.
 // The text is mirrored in the canvas instead (bandTexture.js), so it still reads correctly.
 const BAND_REPEAT = [3, 1];
+// Card-local point of the ring where the strap is attached (same anchor as the spherical joint).
+const RING_ANCHOR = [0, 1.45, 0];
+// The strap is drawn from the ring itself, not from the joint body: when the card is pulled fast the
+// joint lags a few frames behind and the strap's end came loose from the ring or was cut diagonally.
+// The end sits just behind the ring (whose depth spans z -0.12 to 0.02), so the ring covers the cut end
+// without intersecting it, and the strap leaves along the card's own up axis.
+const STRAP_END = new Vector3(0, 1.45, -0.14);
+const STRAP_EXIT = new Vector3(0, 1.75, -0.08);
 const CURVE_POINTS = 32;
 // Must be a THREE.Color: with React Three Fiber 9 a color string reaches MeshLineMaterial as a number,
 // the vec3 uniform receives an invalid value and the strap renders black (invisible on the dark background).
@@ -31,9 +39,12 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
   const card = useRef();
 
   // Reused every frame: allocating vectors inside useFrame would create garbage at 60 fps.
-  const vectors = useMemo(() => ({ vec: new Vector3(), ang: new Vector3(), rot: new Vector3(), dir: new Vector3() }), []);
+  const vectors = useMemo(
+    () => ({ vec: new Vector3(), ang: new Vector3(), rot: new Vector3(), dir: new Vector3(), quat: new Quaternion() }),
+    [],
+  );
   const curve = useMemo(() => {
-    const c = new CatmullRomCurve3([new Vector3(), new Vector3(), new Vector3(), new Vector3()]);
+    const c = new CatmullRomCurve3([new Vector3(), new Vector3(), new Vector3(), new Vector3(), new Vector3()]);
     c.curveType = 'chordal';
     return c;
   }, []);
@@ -48,7 +59,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
   useRopeJoint(fixed, j1, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
-  useSphericalJoint(j3, card, [[0, 0, 0], [0, 1.45, 0]]);
+  useSphericalJoint(j3, card, [[0, 0, 0], RING_ANCHOR]);
 
   useEffect(() => {
     if (!hovered) return undefined;
@@ -59,7 +70,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
   }, [hovered, dragged]);
 
   useFrame((state, delta) => {
-    const { vec, ang, rot, dir } = vectors;
+    const { vec, ang, rot, dir, quat } = vectors;
     if (dragged) {
       vec.set(state.pointer.x, state.pointer.y, 0.5).unproject(state.camera);
       dir.copy(vec).sub(state.camera.position).normalize();
@@ -74,11 +85,15 @@ export default function Band({ maxSpeed = 50, minSpeed = 10 }) {
       const target = ref.current.translation();
       ref.current.lerped.lerp(target, lerpFactor(delta, ref.current.lerped.distanceTo(target), minSpeed, maxSpeed));
     });
-    curve.points[0].copy(j3.current.translation());
-    curve.points[1].copy(j2.current.lerped);
-    curve.points[2].copy(j1.current.lerped);
-    curve.points[3].copy(fixed.current.translation());
-    band.current.geometry.setPoints(curve.getPoints(CURVE_POINTS));
+    const cardPosition = card.current.translation();
+    quat.copy(card.current.rotation());
+    curve.points[0].copy(STRAP_END).applyQuaternion(quat).add(cardPosition);
+    curve.points[1].copy(STRAP_EXIT).applyQuaternion(quat).add(cardPosition);
+    curve.points[2].copy(j2.current.lerped);
+    curve.points[3].copy(j1.current.lerped);
+    curve.points[4].copy(fixed.current.translation());
+    // Evenly spaced along the length: with getPoints the short ring segment stretched the texture.
+    band.current.geometry.setPoints(curve.getSpacedPoints(CURVE_POINTS));
     ang.copy(card.current.angvel());
     rot.copy(card.current.rotation());
     card.current.setAngvel({ x: ang.x, y: ang.y - rot.y * 0.25, z: ang.z });
