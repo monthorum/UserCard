@@ -22,6 +22,7 @@ npm run dev            # servidor local
 npm run validate:profile
 npm run lint
 npm test               # pruebas unitarias (Vitest)
+npm run test:coverage  # pruebas unitarias con cobertura (exige 100 %)
 npm run build          # valida profile.json y genera dist/
 npm run test:e2e       # pruebas E2E (Playwright) sobre el build
 ```
@@ -31,7 +32,7 @@ npm run test:e2e       # pruebas E2E (Playwright) sobre el build
 | Control | Dónde |
 |---|---|
 | Validación de `profile.json` (https, correo, textos, duplicados) | `src/lib/validateProfile.js`, antes de cada build |
-| Pruebas unitarias positivas y negativas (XSS en URLs, datos inválidos, sin WebGL) | `tests/unit/` |
+| 97 pruebas unitarias positivas y negativas con **100 % de cobertura** (líneas, ramas, funciones y sentencias); el CI falla si baja | `tests/unit/` |
 | Pruebas E2E en escritorio y móvil: carga, arrastre, CSP, enlaces, sin WebGL, modelo caído | `e2e/` |
 | Content-Security-Policy estricta, sin recursos de otros dominios | `index.html` |
 | Enlaces externos con `rel="noopener noreferrer"` | `src/components/ExternalLink.jsx` |

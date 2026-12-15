@@ -1,0 +1,118 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen, within } from '@testing-library/react';
+import profile from '../../src/data/profile.json';
+import ExternalLink from '../../src/components/ExternalLink.jsx';
+import ErrorBoundary from '../../src/components/ErrorBoundary.jsx';
+import { Certifications, Experience, Hero, Projects, Skills } from '../../src/components/ProfileSections.jsx';
+
+afterEach(cleanup);
+
+describe('ExternalLink', () => {
+  it('abre enlaces https en otra pestaña sin window.opener', () => {
+    render(<ExternalLink href="https://github.com/p8751771-hue">GitHub</ExternalLink>);
+    const link = screen.getByRole('link', { name: 'GitHub' });
+    expect(link).toHaveProperty('href', 'https://github.com/p8751771-hue');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
+  it.each(['javascript:alert(1)', 'http://inseguro.com', undefined])('no crea un enlace con "%s"', (href) => {
+    render(
+      <ExternalLink href={href} className="x">
+        Peligroso
+      </ExternalLink>,
+    );
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Peligroso').className).toBe('x');
+  });
+});
+
+describe('ErrorBoundary', () => {
+  it('muestra el contenido cuando no hay errores', () => {
+    render(
+      <ErrorBoundary fallback={<p>falló</p>}>
+        <p>todo bien</p>
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('todo bien')).toBeTruthy();
+  });
+
+  it('muestra el respaldo y avisa en consola si un hijo lanza un error', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw new Error('GPU perdida');
+    };
+    render(
+      <ErrorBoundary fallback={<p>falló</p>}>
+        <Broken />
+      </ErrorBoundary>,
+    );
+    expect(screen.getByText('falló')).toBeTruthy();
+    expect(warn).toHaveBeenCalledWith('No se pudo mostrar la tarjeta 3D:', 'GPU perdida');
+    warn.mockRestore();
+    error.mockRestore();
+  });
+
+  it('tolera errores sin mensaje', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const Broken = () => {
+      throw null;
+    };
+    render(
+      <ErrorBoundary fallback={<p>falló</p>}>
+        <Broken />
+      </ErrorBoundary>,
+    );
+    expect(warn).toHaveBeenCalledWith('No se pudo mostrar la tarjeta 3D:', undefined);
+    warn.mockRestore();
+    error.mockRestore();
+  });
+});
+
+describe('Secciones del perfil', () => {
+  it('Hero muestra nombre, cargo y contactos', () => {
+    render(<Hero profile={profile} />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(profile.name);
+    expect(screen.getByText(profile.title)).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Escríbeme' }).getAttribute('href')).toBe(`mailto:${profile.contact.email}`);
+    expect(screen.getByRole('link', { name: 'LinkedIn' }).getAttribute('href')).toBe(profile.contact.linkedin);
+  });
+
+  it('Skills crea una tarjeta por categoría con todas sus skills', () => {
+    render(<Skills skills={profile.skills} />);
+    const groups = screen.getAllByTestId('skill-group');
+    expect(groups).toHaveLength(profile.skills.length);
+    profile.skills.forEach((group, i) => {
+      expect(within(groups[i]).getAllByRole('listitem')).toHaveLength(group.items.length);
+    });
+  });
+
+  it('Projects enlaza solo los proyectos que tienen URL', () => {
+    render(<Projects projects={profile.projects} />);
+    const linked = profile.projects.filter((p) => p.url);
+    expect(screen.getAllByRole('link')).toHaveLength(linked.length);
+    const unlinked = profile.projects.find((p) => !p.url);
+    expect(screen.getByRole('heading', { name: unlinked.name })).toBeTruthy();
+  });
+
+  it('Experience lista cada trabajo con sus logros', () => {
+    render(<Experience experience={profile.experience} />);
+    const jobs = screen.getAllByTestId('job');
+    expect(jobs).toHaveLength(profile.experience.length);
+    expect(within(jobs[0]).getAllByRole('listitem')).toHaveLength(profile.experience[0].highlights.length);
+  });
+
+  it('Certifications enlaza las verificables y muestra año solo si existe', () => {
+    const certs = [
+      { name: 'Con enlace', issuer: 'Anthropic', year: '2026', url: 'https://academy.claude.com/verify/x' },
+      { name: 'Sin año', issuer: 'Platzi' },
+    ];
+    render(<Certifications certifications={certs} />);
+    expect(screen.getByRole('link', { name: 'Con enlace ↗' })).toBeTruthy();
+    expect(screen.getByText(/Anthropic, 2026/)).toBeTruthy();
+    expect(screen.getByText('· Platzi', { exact: false }).textContent).not.toContain(',');
+  });
+});

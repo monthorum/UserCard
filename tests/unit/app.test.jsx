@@ -1,0 +1,57 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import profile from '../../src/data/profile.json';
+
+const sceneMode = vi.hoisted(() => ({ value: 'ok' }));
+const webgl = vi.hoisted(() => ({ value: true }));
+
+vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
+vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
+  default: function BadgeSceneMock() {
+    if (sceneMode.value === 'error') throw new Error('WebGL context lost');
+    return <canvas data-testid="badge-canvas" />;
+  },
+}));
+
+const { default: App } = await import('../../src/App.jsx');
+
+beforeEach(() => {
+  sceneMode.value = 'ok';
+  webgl.value = true;
+});
+afterEach(cleanup);
+
+describe('App', () => {
+  // Must run first: once lazy() resolves the scene module, React no longer shows the Suspense fallback.
+  it('muestra "Cargando" mientras llega el 3D', () => {
+    render(<App />);
+    expect(screen.getByTestId('badge-fallback').textContent).toBe('Cargando tarjeta 3D…');
+  });
+
+  it('muestra el perfil y carga la tarjeta 3D cuando hay WebGL', async () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(profile.name);
+    expect(await screen.findByTestId('badge-canvas')).toBeTruthy();
+    expect(screen.getByText(/Actualizado el/).querySelector('time').getAttribute('datetime')).toBe(profile.updatedAt);
+  });
+
+  it('sin WebGL no intenta cargar el 3D y explica por qué', () => {
+    webgl.value = false;
+    render(<App />);
+    expect(screen.getByTestId('badge-fallback').textContent).toMatch(/no tiene WebGL/);
+    expect(screen.queryByTestId('badge-canvas')).toBeNull();
+    expect(screen.getAllByTestId('skill-group')).toHaveLength(profile.skills.length);
+  });
+
+  it('si el 3D falla, muestra un aviso y el perfil sigue visible', async () => {
+    sceneMode.value = 'error';
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<App />);
+    expect(await screen.findByText('La tarjeta 3D no está disponible en este dispositivo.')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    warn.mockRestore();
+    error.mockRestore();
+  });
+});
