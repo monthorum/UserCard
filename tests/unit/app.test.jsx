@@ -8,9 +8,9 @@ const webgl = vi.hoisted(() => ({ value: true }));
 
 vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
-  default: function BadgeSceneMock() {
+  default: function BadgeSceneMock({ strapVariant }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
-    return <canvas data-testid="badge-canvas" />;
+    return <canvas data-testid="badge-canvas" data-variant={strapVariant} />;
   },
 }));
 
@@ -34,6 +34,18 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(profile.name);
     expect(await screen.findByTestId('badge-canvas')).toBeTruthy();
     expect(screen.getByText(/Actualizado el/).querySelector('time').getAttribute('datetime')).toBe(profile.updatedAt);
+  });
+
+  it.each([
+    ['?cinta=a', 'a'],
+    ['?cinta=b', 'b'],
+    ['?cinta=xyz', 'c'],
+    ['', 'c'],
+  ])('con "%s" usa la cinta %s', async (search, expected) => {
+    window.history.replaceState(null, '', `/${search}`);
+    render(<App />);
+    expect((await screen.findByTestId('badge-canvas')).dataset.variant).toBe(expected);
+    window.history.replaceState(null, '', '/');
   });
 
   it('sin WebGL no intenta cargar el 3D y explica por qué', () => {

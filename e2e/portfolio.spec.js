@@ -103,6 +103,18 @@ test.describe('Casos positivos', () => {
   });
 });
 
+test.describe('Estilos de cinta (?cinta=a|b|c)', () => {
+  for (const variant of ['a', 'b', 'c', 'no-existe']) {
+    test(`?cinta=${variant} carga la tarjeta sin errores`, async ({ page }) => {
+      const problems = watchPage(page);
+      await page.goto(`./?cinta=${variant}`);
+      await expect(page.locator('[data-testid="badge-canvas"] canvas')).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(1500);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
 test.describe('Casos negativos', () => {
   test('sin WebGL muestra un aviso y el perfil sigue visible', async ({ page }) => {
     await page.addInitScript(() => {

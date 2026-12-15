@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo } from 'react';
 import profileData from './data/profile.json';
 import { hasWebGL } from './lib/webgl.js';
+import { parseStrapVariant } from './components/badge/strapVariant.js';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { Certifications, Experience, Hero, Projects, Skills } from './components/ProfileSections.jsx';
 
@@ -20,6 +21,7 @@ function BadgeFallback({ message }) {
 
 export default function App() {
   const canRender3D = useMemo(() => hasWebGL(), []);
+  const strapVariant = useMemo(() => parseStrapVariant(window.location.search), []);
   const formattedDate = new Date(`${profile.updatedAt}T12:00:00`).toLocaleDateString('es-CL', {
     day: 'numeric',
     month: 'long',
@@ -32,7 +34,7 @@ export default function App() {
         {canRender3D ? (
           <ErrorBoundary fallback={<BadgeFallback message="La tarjeta 3D no está disponible en este dispositivo." />}>
             <Suspense fallback={<BadgeFallback message="Cargando tarjeta 3D…" />}>
-              <BadgeScene />
+              <BadgeScene strapVariant={strapVariant} />
             </Suspense>
           </ErrorBoundary>
         ) : (

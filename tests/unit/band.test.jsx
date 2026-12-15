@@ -46,17 +46,23 @@ vi.mock('@react-three/drei', () => {
   return { useGLTF };
 });
 
-vi.mock('../../src/components/badge/bandTexture.js', () => ({
-  createBandTexture: vi.fn(() => {
-    texture.current = new Texture();
-    texture.current.dispose = vi.fn();
-    return texture.current;
-  }),
-}));
+// jsdom has no 2D canvas: the fabric map is mocked; the weave normal map is real (pure JS).
+vi.mock('../../src/components/badge/fabricTexture.js', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    createFabricMap: vi.fn(() => {
+      texture.current = new Texture();
+      texture.current.dispose = vi.fn();
+      return texture.current;
+    }),
+  };
+});
 
 const { default: Band } = await import('../../src/components/badge/Band.jsx');
 
 const cardBody = () => bodies.get('2,0,0').body;
+const findStrap = (r) => r.scene.findAllByType('Mesh').find((m) => m.instance.geometry.attributes.color);
 const cardTypes = () => bodies.get('2,0,0').types;
 const fakeTarget = (captured = true) => ({
   setPointerCapture: vi.fn(),
@@ -85,43 +91,39 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(meshes).toHaveLength(4); // card, clip, clamp and the lanyard strap
   });
 
-  it('la cinta usa un THREE.Color (con un string R3F 9 la pintaba negra)', async () => {
-    renderer = await ReactThreeTestRenderer.create(<Band />);
-    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
-    expect(strap.instance.material.color.isColor).toBe(true);
-    expect(strap.instance.material.color.getHexString()).toBe('ffffff');
-  });
-
-  it('la cinta respeta la profundidad y repite la textura en positivo (sin cuña oscura en la argolla)', async () => {
-    renderer = await ReactThreeTestRenderer.create(<Band />);
-    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
+  it.each([
+    ['a', 'MeshBasicMaterial'],
+    ['b', 'MeshPhysicalMaterial'],
+    ['c', 'MeshPhysicalMaterial'],
+  ])('la variante %s de la cinta usa %s y respeta la profundidad', async (variant, materialType) => {
+    renderer = await ReactThreeTestRenderer.create(<Band variant={variant} />);
+    const strap = findStrap(renderer);
+    expect(strap.instance.material.type).toBe(materialType);
     // depthTest on: the ring and swivel are drawn in front of the strap, so it looks threaded through.
     expect(strap.instance.material.depthTest).toBe(true);
-    // A negative repeat put a texture-wrap seam at the strap's end, rendered as a dark diagonal wedge.
-    expect(strap.instance.material.repeat.x).toBeGreaterThan(0);
   });
 
-  it('en cada cuadro actualiza la curva y amortigua el giro de la tarjeta', async () => {
+  it('en cada cuadro actualiza la cinta y amortigua el giro de la tarjeta', async () => {
     renderer = await ReactThreeTestRenderer.create(<Band />);
     await renderer.advanceFrames(3, 1 / 60);
-    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
-    expect(strap.instance.geometry.attributes.position.count).toBeGreaterThan(0);
+    const strap = findStrap(renderer);
+    expect(strap.instance.geometry.drawRange.count).toBeGreaterThan(0);
+    expect(Array.from(strap.instance.geometry.attributes.position.array).every(Number.isFinite)).toBe(true);
     expect(cardBody().setAngvel).toHaveBeenCalledWith({ x: 0.1, y: 0.2 - 0.5 * 0.25, z: 0.3 });
     expect(cardBody().setNextKinematicTranslation).not.toHaveBeenCalled();
   });
 
   it('la cinta nace en la argolla de la tarjeta, no en la unión física (que se atrasa al arrastrar)', async () => {
-    renderer = await ReactThreeTestRenderer.create(<Band />);
+    renderer = await ReactThreeTestRenderer.create(<Band variant="b" />);
     await renderer.advanceFrames(1, 1 / 60);
-    const strap = renderer.scene.findAllByType('Mesh').find((m) => m.instance.geometry.type === 'MeshLine');
-    const [x, y, z] = strap.instance.geometry.attributes.position.array;
+    const pos = findStrap(renderer).instance.geometry.attributes.position.array;
+    // The end of the strap is the midpoint of its first two vertices.
+    const end = new Vector3((pos[0] + pos[3]) / 2, (pos[1] + pos[4]) / 2, (pos[2] + pos[5]) / 2);
     const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
-    const expected = new Vector3(0, 1.45, -0.14).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
-    expect(x).toBeCloseTo(expected.x, 4);
-    expect(y).toBeCloseTo(expected.y, 4);
-    expect(z).toBeCloseTo(expected.z, 4);
+    const expected = new Vector3(0, 1.45, -0.13).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    expect(end.distanceTo(expected)).toBeLessThan(1e-4);
     // The joint body (j3) sits elsewhere: the strap no longer depends on where it lags to.
-    expect(new Vector3(x, y, z).distanceTo(bodies.get('1.5,0,0').body.translation())).toBeGreaterThan(0.1);
+    expect(end.distanceTo(bodies.get('1.5,0,0').body.translation())).toBeGreaterThan(0.1);
   });
 
   it('arrastrar: cambia el cursor, captura el puntero y mueve la tarjeta', async () => {

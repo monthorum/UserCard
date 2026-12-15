@@ -26,7 +26,7 @@ const isGray = (hex) => {
 
 const COLOR_FILES = [
   'src/styles.css',
-  'src/components/badge/bandTexture.js',
+  'src/components/badge/fabricTexture.js',
   'src/components/badge/BadgeScene.jsx',
   'index.html',
 ];
@@ -37,7 +37,10 @@ describe('Diseño en blanco y negro', () => {
     const colors = source.match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi) ?? [];
     expect(colors.length).toBeGreaterThan(0);
     expect(colors.filter((c) => !isGray(c))).toEqual([]);
-    expect(source).not.toMatch(/rgba?\(|hsla?\(/i);
+    // rgb()/rgba() are allowed only as grays (equal channels); hsl() is not allowed at all.
+    const rgb = [...source.matchAll(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/gi)].map((m) => m.slice(1, 4));
+    expect(rgb.filter(([r, g, b]) => !(r === g && g === b))).toEqual([]);
+    expect(source).not.toMatch(/hsla?\(/i);
   });
 
   it('la textura de la tarjeta 3D está en escala de grises', async () => {

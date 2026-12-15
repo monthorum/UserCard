@@ -28,7 +28,8 @@ describe('BadgeScene', () => {
     expect(captured.props['aria-label']).toMatch(/Credencial 3D/);
     expect(role).toBe('img');
     expect(camera).toEqual({ position: [0, 0, 13], fov: 25 });
-    expect(dpr).toEqual([1, 2]);
+    // Up to 3x: on a Galaxy S23 (DPR 3) a 2x canvas was upscaled and the strap looked pixelated.
+    expect(dpr).toEqual([1, 3]);
 
     const elements = flatten(children);
     const physics = elements.find((el) => el.type === Physics);
