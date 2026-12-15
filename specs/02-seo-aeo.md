@@ -1,6 +1,7 @@
 # SPEC 02 — SEO técnico y AEO: contenido legible sin JavaScript, datos estructurados, sitemap y robots
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-15
 > **Objetivo:** Que Google y los motores de respuesta (ChatGPT, Perplexity, Gemini, Claude) entiendan quién es Manuel Mendoza Tapia, qué sabe hacer y cómo contactarlo, leyendo el sitio sin ejecutar JavaScript, y que la página quede registrada en Google Search Console.

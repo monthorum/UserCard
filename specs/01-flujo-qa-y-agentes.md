@@ -1,6 +1,7 @@
 # SPEC 01 — Flujo como arcade-vault: specs, agentes, rama `qa` protegida
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** nada (es el primero)
 > **Fecha:** 2026-12-15
 > **Objetivo:** Que UserCard se trabaje igual que arcade-vault: cada cambio nace como spec en `specs/`, una persona lo aprueba, se implementa en una rama `spec-NN-*`, pasa por una rama `qa` protegida y recién después llega a `main`, que es lo único que se publica.
