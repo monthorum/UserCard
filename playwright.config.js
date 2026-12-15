@@ -21,8 +21,11 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
+  // The preview binds to 127.0.0.1 explicitly: on GitHub runners "localhost" can resolve to IPv6 (::1)
+  // only, and Playwright never saw the server answer on 127.0.0.1 (CI timed out after 60 s).
   webServer: {
     command: 'npm run preview',
+    stdout: 'pipe',
     url: 'http://127.0.0.1:4173/',
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

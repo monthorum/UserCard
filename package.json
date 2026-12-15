@@ -12,7 +12,7 @@
     "validate:profile": "node scripts/validate-profile.js",
     "prebuild": "npm run validate:profile",
     "build": "vite build",
-    "preview": "vite preview --port 4173 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:e2e": "playwright test",
