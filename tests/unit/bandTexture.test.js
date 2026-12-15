@@ -7,6 +7,8 @@ function fakeDocument() {
     createLinearGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
     fillRect: vi.fn(),
     fillText: vi.fn(),
+    translate: vi.fn(),
+    scale: vi.fn(),
   };
   const canvas = { width: 0, height: 0, getContext: vi.fn(() => ctx) };
   return { doc: { createElement: vi.fn(() => canvas) }, canvas, ctx };
@@ -25,6 +27,14 @@ describe('createBandTexture', () => {
     expect(texture.wrapS).toBe(RepeatWrapping);
     expect(texture.wrapT).toBe(RepeatWrapping);
     expect(texture.colorSpace).toBe(SRGBColorSpace);
+  });
+
+  it('refleja el texto en el canvas para que se lea bien con la repetición positiva de la cinta', () => {
+    const { doc, ctx } = fakeDocument();
+    createBandTexture('QA', doc);
+    expect(ctx.translate).toHaveBeenCalledWith(1024, 0);
+    expect(ctx.scale).toHaveBeenCalledWith(-1, 1);
+    expect(ctx.scale.mock.invocationCallOrder[0]).toBeLessThan(ctx.fillText.mock.invocationCallOrder[0]);
   });
 
   it('no usa imágenes externas: todo sale de un canvas local', () => {
