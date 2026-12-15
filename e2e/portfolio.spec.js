@@ -145,6 +145,45 @@ test.describe('Estilos de cinta (?cinta=a|b|c)', () => {
   }
 });
 
+// Stress test of the strap mesh (a Chrome desktop report: loose triangles while moving the card).
+// ?debug=cinta makes the page measure every frame's mesh: bow-tie quads (twisted) and strap edges
+// folding back sideways (reversed) are what looked like loose polygons.
+test.describe('Cinta llevada al extremo (?debug=cinta)', () => {
+  const drags = {
+    'empujar la tarjeta hacia arriba': [[0.5, 0.35], [0.5, 0.15], [0.5, 0.08]],
+    'arriba y a los lados': [[0.15, 0.2], [0.85, 0.2], [0.15, 0.25]],
+    'latigazos laterales': [[0.02, 0.6], [0.98, 0.6], [0.02, 0.6], [0.98, 0.6]],
+    'círculos rápidos': Array.from({ length: 16 }, (_, i) => [0.5 + 0.35 * Math.cos((i * Math.PI) / 4), 0.45 + 0.3 * Math.sin((i * Math.PI) / 4)]),
+    'estirar hacia abajo': [[0.5, 0.98], [0.2, 0.98], [0.8, 0.98]],
+  };
+  for (const variant of ['a', 'c']) {
+    test(`?cinta=${variant}: sin cuadros torcidos ni bordes doblados al arrastrar fuerte`, async ({ page }) => {
+      // Many drag steps on a software-rendered GPU (CI has none): more time than the default 30 s.
+      test.setTimeout(120_000);
+      const problems = watchPage(page);
+      await page.goto(`./?cinta=${variant}&debug=cinta`);
+      const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+      await expect(canvas).toBeVisible({ timeout: 20_000 });
+      await page.waitForTimeout(1500);
+      const box = await canvas.boundingBox();
+      const at = ([fx, fy]) => [box.x + box.width * fx, box.y + box.height * fy];
+      for (const moves of Object.values(drags)) {
+        await page.mouse.move(...at([0.5, 0.62]));
+        await page.mouse.down();
+        for (const point of moves) await page.mouse.move(...at(point), { steps: 6 });
+        await page.mouse.up();
+        await page.waitForTimeout(600);
+      }
+      const stats = await page.evaluate(() => window.__strapStats);
+      expect(stats.frames).toBeGreaterThan(30);
+      expect(stats.maxTwisted).toBe(0);
+      // At most a quad, for a frame, in the most violent moves (before the fix: up to 5, and bow ties).
+      expect(stats.maxReversed).toBeLessThanOrEqual(1);
+      expect(problems).toEqual([]);
+    });
+  }
+});
+
 test.describe('Casos negativos', () => {
   test('sin WebGL muestra un aviso y el perfil sigue visible', async ({ page }) => {
     await page.addInitScript(() => {

@@ -1,13 +1,14 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { BackSide, Color, FrontSide } from 'three';
 import { createRibbonGeometry, updateRibbonGeometry } from './ribbonGeometry.js';
-import { STRAP_WIDTH } from './strapPath.js';
-import { FABRIC_HEIGHT, FABRIC_WIDTH } from './fabricTexture.js';
+import { LOOP, STRAP_WIDTH, TILE_LENGTH } from './strapPath.js';
 
 const SHEEN = new Color('#bdbdbd');
-// One texture tile covers this much strap, so the fabric keeps its real proportions.
-const TILE_LENGTH = STRAP_WIDTH * (FABRIC_WIDTH / FABRIC_HEIGHT);
 const WEAVE_REPEAT = [48, 6];
+// The stitched patch: a bit narrower than the strap, just outside each sewn layer.
+const SEAM_SIZE = [STRAP_WIDTH * 0.86, LOOP.seamTop - LOOP.seamBottom];
+const SEAM_Y = (LOOP.seamTop + LOOP.seamBottom) / 2;
+const SEAM_Z = LOOP.gap + 0.0015;
 
 /**
  * The strap as a real ribbon mesh: its width is laid along a side vector at every point, so the
@@ -15,8 +16,9 @@ const WEAVE_REPEAT = [48, 6];
  * the ring when it bent). lit=false is the flat look (variant a); lit=true adds fabric sheen,
  * woven relief and contact shading (variants b and c).
  */
-export const Strap = forwardRef(function Strap({ map, backMap, normalMap, maxPoints, lit }, ref) {
+export const Strap = forwardRef(function Strap({ map, backMap, normalMap, stitchMap, maxPoints, lit, sewn }, ref) {
   const geometry = useMemo(() => createRibbonGeometry(maxPoints), [maxPoints]);
+  const seam = useRef();
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => {
     normalMap.repeat.set(...WEAVE_REPEAT);
@@ -26,6 +28,11 @@ export const Strap = forwardRef(function Strap({ map, backMap, normalMap, maxPoi
     () => ({
       update(path) {
         updateRibbonGeometry(geometry, path, STRAP_WIDTH, TILE_LENGTH);
+        // The stitched patch moves with the sewn loop (it hinges around the ring's bar).
+        if (seam.current) {
+          seam.current.position.copy(path.loop.position);
+          seam.current.quaternion.copy(path.loop.world);
+        }
       },
     }),
     [geometry],
@@ -36,6 +43,17 @@ export const Strap = forwardRef(function Strap({ map, backMap, normalMap, maxPoi
     <>
       <StrapFace geometry={geometry} map={map} normalMap={normalMap} lit={lit} side={FrontSide} />
       <StrapFace geometry={geometry} map={backMap} normalMap={normalMap} lit={lit} side={BackSide} />
+      {sewn && (
+        <group ref={seam}>
+          {/* Black box-X stitch on both layers: seen from the front, and from behind when the card is turned. */}
+          {[SEAM_Z, -SEAM_Z].map((z) => (
+            <mesh key={z} position={[0, SEAM_Y, z]} rotation={[0, z > 0 ? 0 : Math.PI, 0]} frustumCulled={false}>
+              <planeGeometry args={SEAM_SIZE} />
+              <meshBasicMaterial map={stitchMap} transparent alphaTest={0.4} depthWrite={false} />
+            </mesh>
+          ))}
+        </group>
+      )}
     </>
   );
 });

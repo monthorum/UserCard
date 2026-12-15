@@ -8,7 +8,7 @@ import { BoxGeometry, MeshStandardMaterial, Quaternion, Texture, Vector3 } from 
 const bodies = vi.hoisted(() => new Map());
 const mode = vi.hoisted(() => ({ hideFixed: false }));
 const joints = vi.hoisted(() => ({ rope: vi.fn(), spherical: vi.fn() }));
-const texture = vi.hoisted(() => ({ current: null }));
+const texture = vi.hoisted(() => ({ current: null, stitches: null }));
 
 function makeBody(position = [0, 0, 0]) {
   const pos = new Vector3(...position);
@@ -56,6 +56,11 @@ vi.mock('../../src/components/badge/fabricTexture.js', async (importOriginal) =>
       texture.current.dispose = vi.fn();
       return texture.current;
     }),
+    createStitchMap: vi.fn(() => {
+      texture.stitches = new Texture();
+      texture.stitches.dispose = vi.fn();
+      return texture.stitches;
+    }),
   };
 });
 
@@ -88,7 +93,38 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(joints.rope).toHaveBeenCalled();
     expect(joints.spherical).toHaveBeenCalled();
     const meshes = renderer.scene.findAllByType('Mesh');
-    expect(meshes).toHaveLength(5); // card, clip, clamp and the strap's two faces (front and back)
+    // card, clip, clamp, the strap's two faces (front and back) and the stitched patch on both layers
+    expect(meshes).toHaveLength(7);
+  });
+
+  it.each([
+    ['a', 2],
+    ['b', 0],
+    ['c', 2],
+  ])('variante %s: %i parches de costura negra, que siguen al lazo cosido', async (variant, count) => {
+    renderer = await ReactThreeTestRenderer.create(<Band variant={variant} />);
+    const seams = renderer.scene.findAllByType('Mesh').filter((m) => m.instance.geometry.type === 'PlaneGeometry');
+    expect(seams).toHaveLength(count);
+    if (!count) return;
+    expect(seams[0].instance.material.map).toBe(texture.stitches);
+    expect(seams[0].instance.material.transparent).toBe(true);
+    // One patch on each layer: the front one faces the front, the other one faces the back.
+    expect(seams[0].instance.position.z).toBeGreaterThan(0);
+    expect(seams[1].instance.position.z).toBeLessThan(0);
+    expect(seams[1].instance.rotation.y).toBeCloseTo(Math.PI, 6);
+    await renderer.advanceFrames(1, 1 / 60);
+    const group = seams[0].instance.parent;
+    const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
+    const bar = new Vector3(0, 1.53, -0.05).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    expect(group.position.distanceTo(bar)).toBeLessThan(1e-6);
+  });
+
+  it('con strapStats mide la malla de la cinta en cada cuadro', async () => {
+    const strapStats = {};
+    renderer = await ReactThreeTestRenderer.create(<Band strapStats={strapStats} />);
+    await renderer.advanceFrames(3, 1 / 60);
+    expect(strapStats.frames).toBe(3);
+    expect(strapStats).toEqual(expect.objectContaining({ maxTwisted: 0, maxReversed: 0 }));
   });
 
   it.each([
@@ -119,11 +155,13 @@ describe('Band (cinta y tarjeta 3D)', () => {
     renderer = await ReactThreeTestRenderer.create(<Band variant="b" />);
     await renderer.advanceFrames(1, 1 / 60);
     const pos = findStrap(renderer).instance.geometry.attributes.position.array;
-    // The end of the strap is the midpoint of its first two vertices.
+    // The end of the strap is the midpoint of its first two vertices: just behind the ring's bar.
     const end = new Vector3((pos[0] + pos[3]) / 2, (pos[1] + pos[4]) / 2, (pos[2] + pos[5]) / 2);
     const { x: qx, y: qy, z: qz, w: qw } = cardBody().rotation();
-    const expected = new Vector3(0, 1.45, -0.13).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
-    expect(end.distanceTo(expected)).toBeLessThan(1e-4);
+    const bar = new Vector3(0, 1.53, -0.05).applyQuaternion(new Quaternion(qx, qy, qz, qw)).add(cardBody().translation());
+    // (The loop hinges around the bar, so only the distance is fixed; the mocked quaternion isn't unit.)
+    expect(end.distanceTo(bar)).toBeGreaterThan(0.09);
+    expect(end.distanceTo(bar)).toBeLessThan(0.15);
     // The joint body (j3) sits elsewhere: the strap no longer depends on where it lags to.
     expect(end.distanceTo(bodies.get('1.5,0,0').body.translation())).toBeGreaterThan(0.1);
   });
@@ -200,11 +238,13 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(cardBody().setAngvel).not.toHaveBeenCalled();
   });
 
-  it('libera la textura de la cinta al desmontarse', async () => {
+  it('libera las texturas de la cinta y de la costura al desmontarse', async () => {
     renderer = await ReactThreeTestRenderer.create(<Band minSpeed={5} maxSpeed={20} />);
     const created = texture.current;
+    const stitches = texture.stitches;
     await renderer.unmount();
     renderer = undefined;
     expect(created.dispose).toHaveBeenCalled();
+    expect(stitches.dispose).toHaveBeenCalled();
   });
 });

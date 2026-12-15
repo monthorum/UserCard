@@ -4,9 +4,10 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { BallCollider, CuboidCollider, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import cardModelUrl from '../../assets/card.glb?url';
-import { createFabricMap, createWeaveNormalMap } from './fabricTexture.js';
+import { createFabricMap, createStitchMap, createWeaveNormalMap } from './fabricTexture.js';
 import { lerpFactor } from './lerpFactor.js';
-import { createStrapPath, updateStrapPath } from './strapPath.js';
+import { createStrapPath, STRAP_WIDTH, updateStrapPath } from './strapPath.js';
+import { recordStrapStats } from './strapStats.js';
 import { createYawTracker, yawSpring } from './cardFlip.js';
 import { DEFAULT_STRAP_VARIANT } from './strapVariant.js';
 import { Strap } from './Strap.jsx';
@@ -17,7 +18,7 @@ const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
 const RING_ANCHOR = [0, 1.45, 0];
 
 /** Lanyard + physical card. Based on the open-source React Three Fiber lanyard example. */
-export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT, flipped = false }) {
+export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT, flipped = false, strapStats = null }) {
   const strap = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -35,6 +36,8 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
   const fabric = useMemo(() => createFabricMap(BAND_LABEL), []);
   const fabricBack = useMemo(() => createFabricMap(BAND_LABEL, undefined, { mirror: true }), []);
   const weave = useMemo(() => createWeaveNormalMap(), []);
+  const stitches = useMemo(() => createStitchMap(), []);
+  useEffect(() => () => stitches.dispose(), [stitches]);
   useEffect(() => () => fabric.dispose(), [fabric]);
   useEffect(() => () => fabricBack.dispose(), [fabricBack]);
   useEffect(() => () => weave.dispose(), [weave]);
@@ -84,6 +87,7 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
       yawHint: yaw.yaw,
     });
     strap.current.update(path);
+    if (strapStats) recordStrapStats(strapStats, path, STRAP_WIDTH);
 
     // Turn toward the front, or toward the back (QR) when flipped. The card is woken up so the
     // turn also starts when the physics had put it to sleep.
@@ -142,7 +146,16 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
           </group>
         </RigidBody>
       </group>
-      <Strap ref={strap} map={fabric} backMap={fabricBack} normalMap={weave} maxPoints={path.points.length} lit={variant !== 'a'} />
+      <Strap
+        ref={strap}
+        map={fabric}
+        backMap={fabricBack}
+        normalMap={weave}
+        stitchMap={stitches}
+        maxPoints={path.points.length}
+        lit={variant !== 'a'}
+        sewn={variant !== 'b'}
+      />
     </>
   );
 }

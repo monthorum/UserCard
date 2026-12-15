@@ -4,7 +4,7 @@ export const FABRIC_WIDTH = 2048;
 export const FABRIC_HEIGHT = 256;
 const EDGE = 14;
 const STITCH_INSET = 28;
-const LABEL_X = 60;
+export const LABEL_X = 60;
 // The label is fitted into this width, leaving a fixed blank gap (~550 px) before the next repeat.
 export const LABEL_MAX_WIDTH = 1500;
 
@@ -68,6 +68,62 @@ export function createFabricMap(label, doc = globalThis.document, { mirror = fal
   texture.anisotropy = 16;
   texture.minFilter = LinearMipmapLinearFilter;
   texture.magFilter = LinearFilter;
+  return texture;
+}
+
+export const STITCH_SIZE = 256;
+const STITCH_MARGIN = 22;
+const STITCH_LENGTH = 15;
+const STITCH_GAP = 5;
+
+/**
+ * Black box-X stitch (the sewn patch that holds a lanyard's loop closed) on a transparent canvas.
+ * Every stitch is a short twisted thread: a dark core with a lighter strand along it, so it reads as
+ * woven thread instead of a printed line.
+ */
+export function createStitchMap(doc = globalThis.document) {
+  const canvas = doc.createElement('canvas');
+  canvas.width = STITCH_SIZE;
+  canvas.height = STITCH_SIZE;
+  const ctx = canvas.getContext('2d');
+  const a = STITCH_MARGIN;
+  const b = STITCH_SIZE - STITCH_MARGIN;
+  const runs = [
+    [a, a, b, a],
+    [b, a, b, b],
+    [b, b, a, b],
+    [a, b, a, a],
+    [a, a, b, b],
+    [b, a, a, b],
+  ];
+  ctx.lineCap = 'round';
+  for (const [x0, y0, x1, y1] of runs) {
+    const length = Math.hypot(x1 - x0, y1 - y0);
+    const ux = (x1 - x0) / length;
+    const uy = (y1 - y0) / length;
+    for (let d = 0; d + STITCH_LENGTH <= length; d += STITCH_LENGTH + STITCH_GAP) {
+      const sx = x0 + ux * d;
+      const sy = y0 + uy * d;
+      const ex = sx + ux * STITCH_LENGTH;
+      const ey = sy + uy * STITCH_LENGTH;
+      // Thread body, then its twisted strand slightly off-centre.
+      ctx.strokeStyle = '#0b0b0b';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.strokeStyle = '#4a4a4a';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(sx + ux * 3 - uy * 1.5, sy + uy * 3 + ux * 1.5);
+      ctx.lineTo(ex - ux * 3 + uy * 1.5, ey - uy * 3 - ux * 1.5);
+      ctx.stroke();
+    }
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 16;
   return texture;
 }
 

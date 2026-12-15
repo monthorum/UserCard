@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import profileData from './data/profile.json';
 import { hasWebGL } from './lib/webgl.js';
 import { parseStrapVariant } from './components/badge/strapVariant.js';
+import { createStrapStatsSummary } from './components/badge/strapStats.js';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { Certifications, Experience, Hero, Projects, Skills } from './components/ProfileSections.jsx';
 
@@ -22,6 +23,8 @@ function BadgeFallback({ message }) {
 export default function App() {
   const canRender3D = useMemo(() => hasWebGL(), []);
   const strapVariant = useMemo(() => parseStrapVariant(window.location.search), []);
+  // ?debug=cinta: the strap's mesh measurements go to window.__strapStats (for the stress tests).
+  const strapStats = useMemo(() => createStrapStatsSummary(window.location.search), []);
   const [flipped, setFlipped] = useState(false);
   const formattedDate = new Date(`${profile.updatedAt}T12:00:00`).toLocaleDateString('es-CL', {
     day: 'numeric',
@@ -35,7 +38,7 @@ export default function App() {
         {canRender3D ? (
           <ErrorBoundary fallback={<BadgeFallback message="La tarjeta 3D no está disponible en este dispositivo." />}>
             <Suspense fallback={<BadgeFallback message="Cargando tarjeta 3D…" />}>
-              <BadgeScene strapVariant={strapVariant} flipped={flipped} />
+              <BadgeScene strapVariant={strapVariant} flipped={flipped} strapStats={strapStats} />
             </Suspense>
           </ErrorBoundary>
         ) : (
