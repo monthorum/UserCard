@@ -42,7 +42,8 @@ export function updateRibbonGeometry(geometry, path, width, uvLength) {
     tangent.subVectors(points[Math.min(i + 1, count - 1)], points[Math.max(i - 1, 0)]).normalize();
     normal.crossVectors(sides[i], tangent).normalize();
     offset.copy(sides[i]).multiplyScalar((width * widths[i]) / 2);
-    const u = (path.uvStart ?? 0) + length / uvLength;
+    // Explicit texture coordinates when the path has them (the sewn loop sits on the label's blank gap).
+    const u = path.us ? path.us[i] : length / uvLength;
     for (const [k, sign] of [
       [i * 2, 1],
       [i * 2 + 1, -1],

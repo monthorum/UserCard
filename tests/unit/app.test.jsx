@@ -8,9 +8,9 @@ const webgl = vi.hoisted(() => ({ value: true }));
 
 vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
-  default: function BadgeSceneMock({ strapVariant, flipped }) {
+  default: function BadgeSceneMock({ strapVariant, flipped, strapStats }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
-    return <canvas data-testid="badge-canvas" data-variant={strapVariant} data-flipped={String(flipped)} />;
+    return <canvas data-testid="badge-canvas" data-variant={strapVariant} data-flipped={String(flipped)} data-stats={String(Boolean(strapStats))} />;
   },
 }));
 
@@ -39,13 +39,29 @@ describe('App', () => {
   it.each([
     ['?cinta=a', 'a'],
     ['?cinta=b', 'b'],
-    ['?cinta=xyz', 'c'],
-    ['', 'c'],
+    ['?cinta=c', 'c'],
+    ['?cinta=xyz', 'a'],
+    ['', 'a'],
   ])('con "%s" usa la cinta %s', async (search, expected) => {
     window.history.replaceState(null, '', `/${search}`);
     render(<App />);
     expect((await screen.findByTestId('badge-canvas')).dataset.variant).toBe(expected);
     window.history.replaceState(null, '', '/');
+  });
+
+  it('con "?debug=cinta" publica las mediciones de la cinta en window.__strapStats', async () => {
+    window.history.replaceState(null, '', '/?debug=cinta');
+    render(<App />);
+    expect((await screen.findByTestId('badge-canvas')).dataset.stats).toBe('true');
+    expect(window.__strapStats).toEqual({});
+    window.history.replaceState(null, '', '/');
+    delete window.__strapStats;
+  });
+
+  it('sin "?debug=cinta" no mide la cinta', async () => {
+    render(<App />);
+    expect((await screen.findByTestId('badge-canvas')).dataset.stats).toBe('false');
+    expect(window.__strapStats).toBeUndefined();
   });
 
   it('el botón da vuelta la tarjeta para mostrar el QR y la vuelve al frente', async () => {
