@@ -593,10 +593,17 @@ test.describe('El error oculto', () => {
     await page.goto('./?debug=cinta');
     await expect(page.locator('[data-testid="badge-canvas"] canvas')).toBeVisible({ timeout: 20_000 });
     await page.waitForTimeout(1500);
-    // About 3 turns of twist, like a hard real spin: enough for the zigzag, and it unwinds in seconds.
-    for (let i = 0; i < 6; i++) {
+    // Spin until the zigzag starts (the counter shows), then a few more pushes so it lasts over the
+    // 0.5 s minimum. A fixed number of pushes was not enough on the slower CI runner (fewer frames).
+    const pill = page.getByTestId('bug-pill');
+    for (let i = 0; i < 40 && !(await pill.isVisible()); i++) {
       await page.evaluate(() => window.__spinCard(30));
       await page.waitForTimeout(50);
+    }
+    await expect(pill).toBeVisible();
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => window.__spinCard(30));
+      await page.waitForTimeout(150);
     }
   }
 
