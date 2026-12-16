@@ -123,7 +123,33 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
      - el 15-oct-2027 el banner reaparece y muestra el texto 21.719;
      - `cc_cookie` nunca vence después de la fecha;
      - si se cambia `LEY_21719_VIGENCIA`, todo se mueve con ella.
-10. **Pruebas:**
+10. **Términos de uso y normas aplicables** (pedido por Manuel el 2026-12-16): la página pasa a llamarse **"Privacidad y términos de uso"** (`/privacidad.html`) y suma dos secciones.
+    - **Términos de uso:**
+      - qué es el sitio (portafolio personal sin fines de lucro);
+      - el contenido personal de Manuel no está cubierto por la licencia MIT;
+      - el código está bajo MIT, con enlace a `LICENSE` y `CREDITS.md`;
+      - el sitio se entrega "tal cual", sin garantías;
+      - los enlaces externos son responsabilidad de cada sitio;
+      - los términos se rigen por las leyes de Chile;
+      - fecha y versión, con su historial.
+    - **"Normas que protegen tus datos"** (`#normas`), con enlaces oficiales que se abren en una pestaña nueva (`rel="noopener noreferrer"`), cada uno con una línea que explica qué regula y su estado:
+
+      | Norma | Enlace oficial | Estado |
+      |---|---|---|
+      | Ley 19.628, protección de la vida privada | https://www.bcn.cl/leychile/navegar?idNorma=141599 | Vigente hoy |
+      | Ley 21.719, nueva ley de datos personales | https://www.bcn.cl/leychile/navegar?idNorma=1209272 | Rige desde el 15-oct-2027 |
+      | Ley 21.855, posterga la 21.719 | https://www.bcn.cl/leychile/navegar?idLey=21855 (se verifica el enlace definitivo al implementar) | Vigente desde el 23-nov-2026 |
+      | Constitución de Chile, art. 19 N° 4 (vida privada y datos personales) | https://www.bcn.cl/leychile/navegar?idNorma=242302 | Vigente |
+      | RGPD, Reglamento (UE) 2016/679, texto oficial | https://eur-lex.europa.eu/eli/reg/2016/679/oj | Vigente, para visitas desde la UE/EEE |
+      | RGPD, versión navegable por artículo | https://gdpr-info.eu/ | Referencia |
+      | CCPA/CPRA de California | https://oag.ca.gov/privacy/ccpa | Referencia: no aplica a este sitio, y se explica por qué |
+      | Cómo usa Google los datos de sitios asociados | https://policies.google.com/technologies/partner-sites | Encargado |
+
+    - Cada derecho de la tabla del punto 4 enlaza al artículo de su norma.
+    - Los enlaces están en `src/config/legal.js`, junto a la fecha de vigencia, para que haya una sola fuente.
+    - **Revisión de enlaces:** `ley-21719.yml` revisa cada mes que todos respondan. Si alguno falla, abre un issue con la etiqueta `legal`. El enlace queda visible igual, porque un enlace caído a una norma no se oculta.
+    - El pie del sitio dice "Privacidad y términos", con un `<a href>` rastreable.
+11. **Pruebas:**
    - **Unitarias**, con 100 % de cobertura: parámetros de `config`, opciones de `cc_cookie`, `buildPrivacyPage` y presencia de cada derecho.
    - **E2E:** que las cookies tras aceptar no tengan `expires` (son de sesión) y lleven `SameSite=Strict` y `Secure`; que `/privacidad.html` cargue sin JS y liste los derechos; que el enlace aparezca en el banner y en el pie; que no haya peticiones a Google antes de aceptar.
 
@@ -153,6 +179,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 - [ ] Existen `docs/gobernanza-datos.md` y el procedimiento de incidentes en `SECURITY.md`; la plantilla de spec y el checklist del PR tienen la sección "Datos personales"; el README explica la responsabilidad de quien hace un fork.
 - [ ] El consentimiento vence antes del 15-oct-2027; ese día el banner pide un nuevo consentimiento con el texto de la 21.719, probado con fecha simulada.
 - [ ] `ley-21719.yml` abre los issues de recordatorio a los 90, 30 y 7 días.
+- [ ] La página "Privacidad y términos de uso" tiene la sección de términos y la de normas con todos los enlaces oficiales de la tabla; la prueba E2E verifica cada `href`, y la revisión mensual de enlaces está activa.
 - [ ] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
 - [ ] 100 % de cobertura unitaria; la E2E completa en verde.
 
