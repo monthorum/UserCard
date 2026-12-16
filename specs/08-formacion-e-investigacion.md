@@ -1,10 +1,10 @@
-# SPEC 08 — Sección "Formación e investigación" (ISTQB y caso Ariane 5)
+# SPEC 08 — Blog de investigación QA (ISTQB y caso Ariane 5)
 
 > **Estado:** Borrador
 > **Aprobado por:** —
 > **Depende de:** SPEC 02 (SEO/AEO y prerender) y SPEC 03 (eventos)
 > **Fecha:** 2026-12-16
-> **Objetivo:** Mostrar en una sección aparte la formación ISTQB de Manuel y su investigación propia. Como primer caso va el fallo del Ariane 5, con un resumen hecho con IA y marcado como tal, para demostrar criterio de QA más allá del CV.
+> **Objetivo:** Publicar un **blog** propio de Manuel, con su propia página y un botón "Blog" junto a Escríbeme, LinkedIn y GitHub, que liste todos sus artículos. Mostrar ahí la formación ISTQB de Manuel y su investigación propia. Como primer caso va el fallo del Ariane 5, con un resumen hecho con IA y marcado como tal, para demostrar criterio de QA más allá del CV.
 
 ---
 
@@ -41,45 +41,75 @@ Además:
 
 ## Alcance
 
+Manuel pidió el 2026-12-16 tres cosas:
+
+- llevarlo a una página aparte, como investigación;
+- un blog de QA con técnicas ISTQB Foundation;
+- un botón **"Blog"** en el hero, junto a Escríbeme, LinkedIn y GitHub (en el recuadro rojo de su captura), que muestre todos los blogs que haya creado.
+
 **Dentro:**
 
-1. **Datos en `profile.json`**, que sigue siendo la única fuente:
-   - En `certifications` (o en un nuevo arreglo `training`), el curso ISTQB con su nombre, institución y año exactos, según las respuestas de Manuel. **No se escribe "certificado ISTQB" si no rindió el examen**: se escribe "Curso preparación ISTQB CTFL".
-   - Un arreglo nuevo `research` con cada investigación: `title`, `summary`, `lessons[]`, `url`, `sources[]`, `aiAssisted: true`, `year`.
-   - Se valida en el build, igual que el resto (`validate-profile`).
-2. **Sección "Formación e investigación"**, después de Certificaciones:
-   - Una tarjeta en blanco y negro, igual que las demás, para el caso Ariane 5:
-     - un resumen de 3 o 4 líneas escrito por Manuel o revisado por él;
-     - las lecciones de QA: integración en condiciones reales, análisis de impacto al reutilizar software, manejo de excepciones y pruebas con rangos reales (partición de equivalencia y valores límite);
-     - la relación con ISTQB: niveles de prueba, técnicas de caja negra y gestión de riesgos.
-   - Una **etiqueta visible "Resumen asistido con IA · revisado por Manuel"**, por transparencia con la IA (en línea con la spec 05).
-   - Botones "Ver presentación" (Gamma) y "Fuentes" (lista con enlaces oficiales). Usan `ExternalLink` y se abren en una pestaña nueva.
-   - Evento GA `ver_investigacion` con el id del caso, solo con consentimiento (spec 03).
-3. **SEO/AEO:**
-   - JSON-LD `CreativeWork` o `ScholarlyArticle` con `author` = el `Person` de la spec 02, `about` "Ariane 5 Flight 501" y `citation` con las fuentes. El certificado o curso se marca como `EducationalOccupationalCredential` en el `Person`.
-   - Una pregunta en el FAQ: "¿Qué formación en testing tiene Manuel?".
-   - Una entrada en `llms.txt`.
-4. **Pruebas:**
-   - unitarias para el esquema `research`, la tarjeta, la etiqueta de IA, los enlaces y el evento, con 100 % de cobertura;
-   - E2E: la sección se ve en escritorio y móvil, el enlace a Gamma tiene `rel="noopener noreferrer"` y el contenido aparece sin JS en el HTML prerenderado.
+1. **El contenido vive en `content/investigacion/*.md`**, con frontmatter: `slug`, `title`, `description`, `date`, `tags`, `aiAssisted`, `presentation?` y `sources[]`.
+   - Un validador en el build (igual que `validate-profile`) exige todos los campos, al menos una fuente y fechas válidas, y prohíbe slugs repetidos.
+   - Agregar un artículo nuevo = agregar un `.md`. El listado y el sitemap se actualizan solos.
+   - **Borradores incluidos en este PR, que Manuel debe revisar:**
+     - `ariane-5.md`: el caso, con la causa corregida, las lecciones y las técnicas ISTQB que lo habrían detectado.
+     - `tecnicas-caja-negra.md`: partición de equivalencia (con los 2 ejercicios de su Gamma), valores límite, tablas de decisión y transición de estados.
+     - `caja-blanca-y-experiencia.md`: cobertura de sentencias y de ramas con código, predicción de errores, exploratorias con charter y listas de comprobación.
+     - `estimacion-y-riesgos.md`: PERT con un ejemplo, métricas y expertos, riesgo = probabilidad × impacto, y los cuadrantes de Marick.
+   - Los artículos están escritos con palabras propias, sin copiar el syllabus. Se basan en la presentación de Gamma de Manuel, que se extrajo el 2026-12-16 (70 diapositivas).
+2. **Botón "Blog"** en el hero, después de GitHub:
+   - Mismo estilo que LinkedIn y GitHub (borde gris, blanco y negro), con un `<a href="./blog/">` interno y rastreable, no `ExternalLink`.
+   - Evento GA `contacto` con `destino: 'blog'`, solo con consentimiento.
+   - En móvil cabe en la misma fila o pasa a una segunda fila sin desbordar (E2E a 390 px).
+3. **Página `/blog/`**, prerenderada y sin JS obligatorio:
+   - Lista **todos** los artículos, del más nuevo al más viejo: título, fecha, descripción, etiquetas y la marca "Asistido con IA".
+   - Filtro por etiqueta (`?tag=istqb`), que funciona con JS y, sin JS, como enlaces.
+   - Tiene un enlace de vuelta al portafolio.
+   - Una sección "Formación" arriba: "Curso de preparación ISTQB CTFL · Udemy · <año>", sin la palabra "certificado".
+4. **Una página por artículo, `/blog/<slug>.html`**, prerenderada:
+   - Markdown convertido a HTML con **`marked`**, sin HTML crudo (se desactiva el `html` del markdown). Así no hay XSS ni recursos externos y se respeta la CSP.
+   - Tablas y bloques de código en blanco y negro.
+   - Una etiqueta visible: "Resumen asistido con IA · revisado por Manuel".
+   - Un bloque "Fuentes" con enlaces oficiales y un botón "Ver presentación" cuando hay `presentation`.
+   - Navegación: anterior/siguiente y volver al blog.
+   - Evento GA `ver_investigacion` con el slug, solo con consentimiento.
+5. **SEO y AEO:**
+   - `/blog/`: un `Blog` con `blogPost[]`.
+   - Cada artículo:
+     - `BlogPosting` con `author` = el `Person` de la spec 02, más `datePublished`, `dateModified`, `keywords`, `citation` (sus fuentes) y `isBasedOn` (la Gamma, si existe);
+     - `BreadcrumbList`, canonical propio, `og:type=article` y una `meta description` propia.
+   - El `Person` suma la formación como `EducationalOccupationalCredential` y agrega el blog a `sameAs` o `mainEntityOfPage`.
+   - `sitemap.xml`, `llms.txt` y la FAQ ("¿Dónde puedo leer los artículos de Manuel?") incluyen el blog y cada artículo.
+6. **Pruebas:**
+   - Unitarias, con 100 % de cobertura: el validador de frontmatter, el orden y el filtro del listado, el render del markdown (incluido que el HTML crudo se escape), el botón Blog, la etiqueta de IA y los eventos.
+   - E2E (escritorio y móvil):
+     - el botón Blog está junto a GitHub y lleva a `/blog/`;
+     - el listado muestra los 4 artículos;
+     - cada artículo carga sin JS, con su JSON-LD válido;
+     - el enlace de Gamma tiene `rel="noopener noreferrer"`;
+     - no se piden recursos de otros dominios.
+   - `@seo-auditor` revisa `/blog/` y cada artículo.
 
 **Fuera:**
 
-- Incrustar la presentación de Gamma (iframe): rompería la CSP `default-src 'self'` y cargaría otro dominio sin consentimiento. Solo se enlaza.
-- Copiar el material de estudio ISTQB completo. El syllabus tiene derechos del ISTQB y aquí solo se resume.
+- Comentarios en el blog, que traerían datos personales y moderación.
+- Incrustar Gamma con un iframe, porque rompe la CSP.
+- Copiar el syllabus ISTQB, que tiene derechos de autor.
 
 ---
 
 ## Datos personales
 
-Ninguno nuevo. El evento `ver_investigacion` lleva solo el id del caso.
+Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo llevan el slug o el destino.
 
 ---
 
 ## Criterios de aceptación
 
 - [ ] `profile.json` trae el curso ISTQB con su nombre, institución y año confirmados por Manuel, y el caso Ariane 5 en `research`.
-- [ ] La sección muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la etiqueta de IA, el enlace a Gamma y las fuentes.
+- [ ] El botón "Blog" está junto a GitHub y lleva a `/blog/`, que lista todos los artículos; cada artículo tiene su propia página.
+- [ ] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la etiqueta de IA, el enlace a Gamma y las fuentes.
 - [ ] JSON-LD válido, el FAQ y `llms.txt` actualizados.
 - [ ] Blanco y negro, 100 % de cobertura y E2E en verde.
 
@@ -92,4 +122,5 @@ Ninguno nuevo. El evento `ver_investigacion` lleva solo el id del caso.
    - el nombre del curso o del instructor, si lo recuerda;
    - si rindió el examen oficial CTFL. Udemy no entrega esa certificación: la da ISTQB o una entidad acreditada.
 2. **Corregir la presentación en Gamma** (64 bits → 16 bits con signo, y Marick): ¿la corriges tú en Gamma o en el portafolio solo dejamos el texto corregido?
-3. **¿Habrá más investigaciones?** Por ejemplo, Therac-25 o el Mars Climate Orbiter. Si es así, la sección se diseña como lista desde el principio.
+3. **Los 4 borradores** en `content/investigacion/`: ¿los revisas tú, o los dejamos tal cual con la etiqueta "asistido con IA · revisado"? La etiqueta solo se publica si de verdad los revisaste.
+4. **Las fuentes:** al implementar se verifica cada enlace (informe de la ESA, syllabus ISTQB y Marick 2003). Si alguno no existe, se cambia por la fuente oficial vigente.
