@@ -537,3 +537,99 @@ button.button {
 .legal .breadcrumb {
   margin-bottom: 1rem;
 }
+
+/* QA research blog (spec 08): static pages built with the .legal base. */
+.blog .lead {
+  font-size: 1.15rem;
+  color: var(--accent-soft);
+}
+
+.blog .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  margin: 0.5rem 0;
+  list-style: none;
+}
+
+.blog .tags a {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.blog .post-list {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.blog .post-card h2 {
+  border: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.blog .post-card h2 a {
+  text-decoration: none;
+}
+
+.blog .ai-badge {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.35rem;
+  font-size: 0.8rem;
+}
+
+.blog .post h1 {
+  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+}
+
+.blog blockquote {
+  margin: 1.25rem 0;
+  padding: 0.5rem 1.25rem;
+  border-left: 3px solid var(--accent-soft);
+  background: var(--surface);
+  color: var(--accent-soft);
+}
+
+.blog pre {
+  overflow-x: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.blog pre code {
+  border: 0;
+  padding: 0;
+  background: none;
+}
+
+.blog .ai-note {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.blog .post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 2rem;
+}
+
+/* Tables inside a post have no wrapper: they scroll on their own instead of widening the page. */
+.blog .post table {
+  display: block;
+  min-width: 0;
+  overflow-x: auto;
+}

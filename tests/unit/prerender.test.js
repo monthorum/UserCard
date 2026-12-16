@@ -44,11 +44,18 @@ describe('prerender', () => {
     expect(out).not.toContain('noscript');
   });
 
+  it('una página en una subcarpeta sube un nivel los enlaces "./" del template (spec 08)', () => {
+    const out = page(built, { title: 'Blog', head: '', html: '<a href="./x.html">x</a>' }, 1);
+    expect(out).toContain('<link rel="stylesheet" href="../assets/a.css">');
+    expect(out).toContain('<a href="./x.html">x</a>');
+  });
+
   it('escribe las páginas extra antes que los archivos SEO', async () => {
     const { dist, ssrEntry, dir } = await fixture(
-      `export function render() { return { head: '', html: '<main>perfil</main>', files: { 'sitemap.xml': 's' }, pages: { 'privacidad.html': { title: 'P', head: '<meta p>', html: '<main>aviso</main>' } } }; }`,
+      `export function render() { return { head: '', html: '<main>perfil</main>', files: { 'sitemap.xml': 's' }, pages: { 'privacidad.html': { title: 'P', head: '<meta p>', html: '<main>aviso</main>' }, 'blog/index.html': { title: 'B', head: '', html: '<main>blog</main>' } } }; }`,
     );
-    await expect(prerender({ dist, ssrEntry })).resolves.toEqual(['privacidad.html', 'sitemap.xml']);
+    await expect(prerender({ dist, ssrEntry })).resolves.toEqual(['privacidad.html', 'blog/index.html', 'sitemap.xml']);
+    expect(await readFile(join(dir, 'blog', 'index.html'), 'utf8')).toContain('<main>blog</main>');
     const privacy = await readFile(join(dir, 'privacidad.html'), 'utf8');
     expect(privacy).toContain('<title>P</title>');
     expect(privacy).toContain('<main>aviso</main>');

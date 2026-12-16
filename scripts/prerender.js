@@ -1,7 +1,7 @@
 // Runs after `vite build` (spec 02): writes the whole profile into dist/index.html, so search engines
 // and AI crawlers that don't run JavaScript read it, and adds the generated SEO files (sitemap, llms.txt,
 // robots.txt). Everything comes from src/entry-server.jsx, built by `vite build --ssr`.
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
 export const DIST = new URL('../dist/', import.meta.url);
@@ -21,8 +21,10 @@ export function inject(template, { head, html }) {
  * Builds a static page (privacidad.html, later the blog) from the built index.html: same CSP, icons
  * and stylesheet, its own title and head, and no app script (nor the app's <noscript> notice).
  */
-export function page(template, { title, head, html }) {
-  const shell = inject(template, { head, html }).replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+export function page(template, { title, head, html }, depth = 0) {
+  // A page in a subfolder (blog/…) needs the template's "./" links (CSS, icons) one level up per folder.
+  const base = depth ? template.replace(/(href|src)="\.\//g, `$1="${'../'.repeat(depth)}`) : template;
+  const shell = inject(base, { head, html }).replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
   return shell
     .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
@@ -35,7 +37,11 @@ export async function prerender({ dist = DIST, ssrEntry = SSR_ENTRY } = {}) {
   const index = new URL('index.html', dist);
   const template = await readFile(index, 'utf8');
   await writeFile(index, inject(template, { head, html }));
-  for (const [name, content] of Object.entries(pages)) await writeFile(new URL(name, dist), page(template, content));
+  for (const [name, content] of Object.entries(pages)) {
+    const target = new URL(name, dist);
+    await mkdir(new URL('./', target), { recursive: true });
+    await writeFile(target, page(template, content, name.split('/').length - 1));
+  }
   for (const [name, content] of Object.entries(files)) await writeFile(new URL(name, dist), content);
   return [...Object.keys(pages), ...Object.keys(files)];
 }

@@ -513,6 +513,79 @@ test.describe('Cookies y Google Analytics', () => {
   }
 });
 
+// Spec 08: QA research blog, static pages readable without JavaScript.
+test.describe('Blog de investigación QA', () => {
+  const SLUGS = [
+    'ariane-5',
+    'caja-blanca-y-experiencia',
+    'estimacion-y-riesgos',
+    'niveles-y-defectos',
+    'siete-principios',
+    'tecnicas-caja-negra',
+  ];
+
+  test('el botón "Blog" está junto a GitHub, no desborda en móvil y lleva al listado con todos los artículos', async ({ page }) => {
+    await page.goto('./');
+    const links = page.getByRole('navigation', { name: 'Contacto' }).getByRole('link');
+    await expect(links).toHaveText(['Escríbeme', 'LinkedIn', 'GitHub', 'Blog']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    await page.getByTestId('blog-link').click();
+    await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Blog de investigación QA' })).toBeVisible();
+    await expect(page.getByTestId('post-card')).toHaveCount(SLUGS.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const slug of SLUGS) {
+      test(`artículo ${slug}: carga entero, con JSON-LD BlogPosting, fuentes seguras, nota de IA y sin otros dominios`, async ({
+        page,
+      }) => {
+        const external = [];
+        page.on('request', (req) => {
+          if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
+        });
+        await page.goto(`./blog/${slug}.html`);
+        await expect(page.locator('h1')).toBeVisible();
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          `https://monthorum.github.io/UserCard/blog/${slug}.html`,
+        );
+        const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+        expect(graph[0]['@type']).toBe('BlogPosting');
+        expect(graph[0].author.name).toBe(profile.name);
+        const sources = page.locator('#fuentes a');
+        expect(await sources.count()).toBeGreaterThan(0);
+        for (const rel of await sources.evaluateAll((as) => as.map((a) => a.rel))) expect(rel).toBe('noopener noreferrer');
+        await expect(page.getByTestId('ai-note')).toHaveText('Elaborado con apoyo de IA y revisado por el autor.');
+        await expect(page.locator('script[type="module"]')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+        expect(external).toEqual([]);
+      });
+    }
+
+    test('las etiquetas son páginas estáticas que filtran los artículos', async ({ page }) => {
+      await page.goto('./blog/');
+      await page.locator('header').getByRole('link', { name: '#caso-real' }).click();
+      await expect(page).toHaveURL(/etiqueta-caso-real\.html$/);
+      await expect(page.getByTestId('post-card')).toHaveCount(1);
+      await expect(page.getByTestId('post-card')).toContainText('Ariane 5, vuelo 501');
+    });
+  });
+
+  test('el sitemap y llms.txt incluyen el blog y cada artículo', async ({ request, baseURL }) => {
+    const sitemap = await (await request.get(new URL('sitemap.xml', baseURL).href)).text();
+    const llms = await (await request.get(new URL('llms.txt', baseURL).href)).text();
+    expect(sitemap).toContain('<loc>https://monthorum.github.io/UserCard/blog/</loc>');
+    for (const slug of SLUGS) {
+      expect(sitemap).toContain(`<loc>https://monthorum.github.io/UserCard/blog/${slug}.html</loc>`);
+      expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}.html`);
+    }
+  });
+});
+
 test.describe('Casos negativos', () => {
   test('sin WebGL muestra un aviso y el perfil sigue visible', async ({ page }) => {
     await page.addInitScript(() => {
