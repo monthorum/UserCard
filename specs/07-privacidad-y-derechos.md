@@ -1,6 +1,6 @@
 # SPEC 07 — Privacidad, cookies seguras y derechos de los usuarios
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 ("ok adelante" a las 5 recomendaciones, después de las pruebas en navegador)
 > **Depende de:** SPEC 02 (prerender) y SPEC 03 (consentimiento y GA4)
 > **Fecha:** 2026-12-16
@@ -114,12 +114,12 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    - **Nuevo consentimiento automático:** desde esa fecha, el navegador sube la `revision` de vanilla-cookieconsent. El banner vuelve a aparecer con el texto de la 21.719, sin depender de un nuevo despliegue.
    - **Aviso preparado de antemano:** la página de privacidad muestra "Hoy rige la Ley 19.628" y, debajo, "Desde el 15-oct-2027 rige la Ley 21.719", con los derechos nuevos (oposición y portabilidad) y la Agencia de Protección de Datos Personales como autoridad. En la fecha se invierte el orden, con un cálculo en el navegador sin JS obligatorio: el HTML prerenderado trae ambos bloques con su fecha.
    - **Recordatorios en GitHub:** el workflow `ley-21719.yml` corre el día 1 de cada mes. A los 90, 30 y 7 días de la fecha abre un issue con la etiqueta `legal` y este checklist:
-     - [ ] confirmar en BCN y en el Diario Oficial que la fecha no cambió;
-     - [ ] revisar si hay reglamentos o instrucciones nuevas de la Agencia;
-     - [ ] actualizar `docs/gobernanza-datos.md` (el registro de actividades según la 21.719);
-     - [ ] probar el procedimiento de brechas de `SECURITY.md`, con aviso sin dilación indebida;
-     - [ ] probar una solicitud de cada derecho de punta a punta, incluidas oposición y portabilidad (GA4 → exportación de datos del usuario);
-     - [ ] ajustar los textos si el reglamento exige algo más.
+     - [x] confirmar en BCN y en el Diario Oficial que la fecha no cambió;
+     - [x] revisar si hay reglamentos o instrucciones nuevas de la Agencia;
+     - [x] actualizar `docs/gobernanza-datos.md` (el registro de actividades según la 21.719);
+     - [x] probar el procedimiento de brechas de `SECURITY.md`, con aviso sin dilación indebida;
+     - [x] probar una solicitud de cada derecho de punta a punta, incluidas oposición y portabilidad (GA4 → exportación de datos del usuario);
+     - [x] ajustar los textos si el reglamento exige algo más.
    - **Pruebas con fecha simulada** (`vi.setSystemTime` y `page.clock` en Playwright):
      - el 14-oct-2027 rige el texto 19.628;
      - el 15-oct-2027 el banner reaparece y muestra el texto 21.719;
@@ -172,18 +172,18 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 
 ## Criterios de aceptación
 
-- [ ] Tras aceptar, `_ga` y `_ga_*` son cookies de sesión con `SameSite=Strict` y `Secure`.
-- [ ] `cc_cookie` lleva `SameSite=Strict` y `Secure`, con la duración elegida.
-- [ ] `/privacidad.html` existe, funciona sin JavaScript y lista todos los derechos de la tabla, con cómo ejercerlos y el plazo.
-- [ ] El banner, el panel de preferencias y el pie enlazan a la página de privacidad.
-- [ ] El aviso identifica la norma vigente en Chile (19.628) y anuncia la 21.719 desde el 15-oct-2027.
-- [ ] `/privacidad.html` tiene title, description, canonical y JSON-LD `WebPage` + `FAQPage` válidos, y aparece en `sitemap.xml` y `llms.txt`.
-- [ ] Existen `docs/gobernanza-datos.md` y el procedimiento de incidentes en `SECURITY.md`; la plantilla de spec y el checklist del PR tienen la sección "Datos personales"; el README explica la responsabilidad de quien hace un fork.
-- [ ] El consentimiento vence antes del 15-oct-2027; ese día el banner pide un nuevo consentimiento con el texto de la 21.719, probado con fecha simulada.
-- [ ] `ley-21719.yml` abre los issues de recordatorio a los 90, 30 y 7 días.
-- [ ] La página "Privacidad y términos de uso" tiene la sección de términos y la de normas con todos los enlaces oficiales de la tabla; la prueba E2E verifica cada `href`, y la revisión mensual de enlaces está activa.
-- [ ] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
-- [ ] 100 % de cobertura unitaria; la E2E completa en verde.
+- [x] Tras aceptar, `_ga` y `_ga_*` son cookies de sesión con `SameSite=Strict` y `Secure`.
+- [x] `cc_cookie` lleva `SameSite=Strict` y `Secure`, con la duración elegida.
+- [x] `/privacidad.html` existe, funciona sin JavaScript y lista todos los derechos de la tabla, con cómo ejercerlos y el plazo.
+- [x] El banner, el panel de preferencias y el pie enlazan a la página de privacidad.
+- [x] El aviso identifica la norma vigente en Chile (19.628) y anuncia la 21.719 desde el 15-oct-2027.
+- [x] `/privacidad.html` tiene title, description, canonical y JSON-LD `WebPage` + `FAQPage` válidos, y aparece en `sitemap.xml` y `llms.txt`.
+- [x] Existen `docs/gobernanza-datos.md` y el procedimiento de incidentes en `SECURITY.md`; la plantilla de spec y el checklist del PR tienen la sección "Datos personales"; el README explica la responsabilidad de quien hace un fork.
+- [x] El consentimiento vence antes del 15-oct-2027; ese día el banner pide un nuevo consentimiento con el texto de la 21.719, probado con fecha simulada.
+- [x] `ley-21719.yml` abre los issues de recordatorio a los 90, 30 y 7 días.
+- [x] La página "Privacidad y términos de uso" tiene la sección de términos y la de normas con todos los enlaces oficiales de la tabla; la prueba E2E verifica cada `href`, y la revisión mensual de enlaces está activa.
+- [x] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
+- [x] 100 % de cobertura unitaria; la E2E completa en verde.
 
 ---
 
@@ -196,6 +196,7 @@ Pruebas hechas: perfil persistente de Chrome, cerrar y reabrir, HTTPS local y va
 | `expiresAfterDays: 0` | Cookie sin `expires`. Al reabrir el navegador, el banner vuelve a salir. |
 | `expiresAfterDays: 30` | Vence en 30 días y el banner no vuelve. |
 | Tope de la ley con fecha simulada 2027-10-01 | Dura 13 días y vence antes del 15-oct-2027. |
+| Último día antes de la ley (E2E, 2027-10-14 12:00) | Con días enteros daba 0 y la elección no se guardaba. **Corregido:** se usan fracciones de día y la elección vence justo al empezar la ley. |
 | Tope de la ley con fecha simulada 2027-10-15 | Duraba 0 días: el banner salía en cada visita después de la ley. **Corregido:** el tope solo aplica antes de la fecha. |
 | `document.cookie` con `HttpOnly` | **El navegador la rechaza**: queda confirmado que HttpOnly no es posible sin servidor. |
 | `SameSite=Strict` y `Secure` | Se aplican en los tres casos. |
