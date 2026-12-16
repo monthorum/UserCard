@@ -90,7 +90,23 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    - En el pie del portafolio, la página de privacidad aparece como enlace normal (`<a href>`) para que se pueda rastrear.
    - `@seo-auditor` la revisa antes del PR a qa.
 7. **Textos del banner** con una línea fija: "Tienes derecho a acceder, corregir, eliminar y oponerte al uso de tus datos. Ver tus derechos →".
-8. **Pruebas:**
+8. **Gobernanza de datos**: el sitio y el repositorio son públicos.
+   - **`docs/gobernanza-datos.md`**, el registro de actividades de tratamiento, con:
+     - cada dato, su finalidad, base legal, encargado, ubicación y plazo;
+     - una revisión semestral, con la fecha de la última.
+   - **Privacidad desde el diseño:** cada spec nueva tiene la sección "Datos personales", que dice qué datos toca o "ninguno". Se agrega a la plantilla de `/spec` y al checklist del PR.
+   - **Repo público sin datos personales de visitas:**
+     - nunca se suben exportaciones de GA, capturas con datos ni correos de solicitudes;
+     - `.gitignore` bloquea `*.csv` y `exports/`;
+     - secret scanning con push protection (tarea de Manuel).
+   - **Respuesta a incidentes:**
+     - ante una brecha (por ejemplo, un script alterado o un ID de GA usado por terceros) se sigue un procedimiento en `SECURITY.md`: contener, evaluar, avisar a las personas afectadas y a la autoridad cuando corresponda (RGPD: 72 h; Chile 21.719: sin dilación indebida, desde oct-2027) y dejar un issue con la causa;
+     - un registro de solicitudes de derechos (fecha, tipo y respuesta, sin el contenido) se guarda fuera del repo.
+   - **Forks y adaptaciones (MIT):** el README y el aviso de privacidad aclaran que quien adapte el proyecto pasa a ser responsable de sus propios datos. Deben cambiar el ID de GA, el responsable y el contacto. La plantilla trae marcadores `TU_NOMBRE` y `TU_CORREO` para que no queden datos de Manuel.
+   - **Transparencia pública:** la página `/privacidad.html` enlaza:
+     - el registro de gobernanza;
+     - el historial de cambios del aviso (commits a `docs/privacidad.md`).
+9. **Pruebas:**
    - **Unitarias**, con 100 % de cobertura: parámetros de `config`, opciones de `cc_cookie`, `buildPrivacyPage` y presencia de cada derecho.
    - **E2E:** que las cookies tras aceptar no tengan `expires` (son de sesión) y lleven `SameSite=Strict` y `Secure`; que `/privacidad.html` cargue sin JS y liste los derechos; que el enlace aparezca en el banner y en el pie; que no haya peticiones a Google antes de aceptar.
 
@@ -117,6 +133,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 - [ ] El banner, el panel de preferencias y el pie enlazan a la página de privacidad.
 - [ ] El aviso identifica la norma vigente en Chile (19.628) y anuncia la 21.719 desde el 15-oct-2027.
 - [ ] `/privacidad.html` tiene title, description, canonical y JSON-LD `WebPage` + `FAQPage` válidos, y aparece en `sitemap.xml` y `llms.txt`.
+- [ ] Existen `docs/gobernanza-datos.md` y el procedimiento de incidentes en `SECURITY.md`; la plantilla de spec y el checklist del PR tienen la sección "Datos personales"; el README explica la responsabilidad de quien hace un fork.
 - [ ] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
 - [ ] 100 % de cobertura unitaria; la E2E completa en verde.
 
