@@ -136,7 +136,9 @@ test.describe('Copiar skills', () => {
     profile.skills.forEach((group, i) => expect(lines[i + 1]).toBe(`${group.category}: ${group.items.join(', ')}`));
     expect(lines.at(-2)).toBe(`LinkedIn: ${profile.contact.linkedin}`);
     expect(lines.at(-1)).toBe(`Portafolio: ${portfolio}`);
-    await expect(button).toHaveText('Copiar skills', { timeout: 4000 });
+    // It goes back after 2 s (the unit test checks the exact time with fake timers). On CI the page
+    // shares 2 cores with a software-rendered 3D canvas and the timer can fire late: wait up to 15 s.
+    await expect(button).toHaveText('Copiar skills', { timeout: 15_000 });
   });
 
   test('con teclado (Enter y Espacio) y por categoría', async ({ page, context }) => {
