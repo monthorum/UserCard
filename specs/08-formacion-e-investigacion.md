@@ -1,6 +1,6 @@
 # SPEC 08 — Blog de investigación QA (ISTQB y caso Ariane 5)
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 ("ok adelante")
 > **Depende de:** SPEC 02 (SEO/AEO y prerender), SPEC 03 (eventos) y SPEC 07 (generador de páginas estáticas `page()`)
 > **Fecha:** 2026-12-16
@@ -115,11 +115,11 @@ Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo 
 
 ## Criterios de aceptación
 
-- [ ] No se menciona ningún curso ni certificación ISTQB hasta que Manuel recupere el certificado; esa actualización va en un PR `fix-*` aparte.
-- [ ] El botón "Blog" está junto a GitHub y lleva a `/blog/`, que lista todos los artículos; cada artículo tiene su propia página.
-- [ ] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la nota de IA y las fuentes. No se enlaza ni se menciona la presentación de origen.
-- [ ] JSON-LD válido, el FAQ y `llms.txt` actualizados.
-- [ ] Blanco y negro, 100 % de cobertura y E2E en verde.
+- [x] No se menciona ningún curso ni certificación ISTQB hasta que Manuel recupere el certificado; esa actualización va en un PR `fix-*` aparte.
+- [x] El botón "Blog" está junto a GitHub y lleva a `/blog/`, que lista todos los artículos; cada artículo tiene su propia página.
+- [x] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la nota de IA y las fuentes. No se enlaza ni se menciona la presentación de origen.
+- [x] JSON-LD válido, el FAQ y `llms.txt` actualizados.
+- [x] Blanco y negro, 100 % de cobertura y E2E en verde.
 
 ---
 
