@@ -1,6 +1,7 @@
 # SPEC 05 — "Manuel IA": gemelo público con chat y retrato generativo
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 ("Ok" a publicarlo solo con modo local, sin Claude)
 > **Depende de:** SPEC 02 (contenido y FAQ desde `profile.json`) y SPEC 03 (consentimiento y eventos)
 > **Fecha:** 2026-12-16
 > **Objetivo:** Que cualquier visita (reclutador, cliente o equipo) converse con un gemelo de Manuel Mendoza Tapia. El gemelo se presenta como una IA y responde con datos reales del perfil, a cualquier hora. Lo acompaña un retrato de partículas que se forma con la imagen de Manuel y "habla" cuando el gemelo responde.
@@ -106,7 +107,13 @@ Las credenciales las ingresa siempre Manuel.
 - [ ] Sin consentimiento no hay eventos, y el texto de las preguntas nunca se mide ni se guarda.
 - [ ] Lint, cobertura 100 % y E2E en verde.
 
-## Preguntas abiertas para la persona
+## Decisiones de la persona (2026-12-16)
+
+- **Solo modo local, sin Claude ni servicios externos.** Todo se publica en GitHub Pages, gratis y sin claves. El **modo IA** (Cloudflare Worker con Claude), sus reglas de protección y la prueba contra el endpoint real pasan a **fuera de alcance** (spec futuro). Las pruebas de preguntas trampa se aplican igual al modo local: nunca responde fuera del perfil ni promete compromisos.
+- **Foto:** la de la tarjeta 3D (la textura de `card.glb`), recortada al rostro. Manuel puede cambiarla después.
+- **Ubicación:** botón flotante "Pregúntale a Manuel IA" en toda la página, que abre el panel con el retrato y el chat.
+
+## Preguntas abiertas para la persona (respondidas arriba)
 
 1. ¿Qué foto usamos? ¿La de la tarjeta 3D o me mandas otra?
 2. ¿Partimos solo con el **modo local**, que es gratis y no necesita cuentas, y sumamos el modo IA cuando tengas Cloudflare y Anthropic? ¿O los dos de una vez?
