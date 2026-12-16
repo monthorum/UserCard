@@ -1,3 +1,4 @@
+import { NOTICE_DATE } from './legal.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -135,12 +136,13 @@ export function buildHeadTags(profile) {
   ].join('\n    ');
 }
 
-/** sitemap.xml with the one URL, lastmod = profile.updatedAt. */
+/** sitemap.xml: the portfolio (lastmod = profile.updatedAt) and the privacy page (lastmod = notice date). */
 export function buildSitemap(profile) {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod></url>`,
+    `  <url><loc>${SITE_URL}privacidad.html</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
     '</urlset>',
     '',
   ].join('\n');
@@ -163,6 +165,10 @@ export function buildLlmsTxt(profile) {
     `- [LinkedIn](${profile.contact.linkedin})`,
     `- [GitHub](${profile.contact.github})`,
     `- Correo: ${profile.contact.email}`,
+    '',
+    '## Privacidad y derechos',
+    '',
+    `- [Privacidad y términos de uso](${SITE_URL}privacidad.html): qué datos se tratan, cookies, normas aplicables y cómo ejercer tus derechos.`,
     '',
   );
   return lines.join('\n');

@@ -17,13 +17,27 @@ export function inject(template, { head, html }) {
   return template.replace(HEAD_MARK, head).replace(ROOT_MARK, `<div id="root">${html}</div>`);
 }
 
+/**
+ * Builds a static page (privacidad.html, later the blog) from the built index.html: same CSP, icons
+ * and stylesheet, its own title and head, and no app script (nor the app's <noscript> notice).
+ */
+export function page(template, { title, head, html }) {
+  const shell = inject(template, { head, html }).replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  return shell
+    .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
+    .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
+    .replace(/\s*<noscript>[\s\S]*?<\/noscript>/g, '');
+}
+
 export async function prerender({ dist = DIST, ssrEntry = SSR_ENTRY } = {}) {
   const { render } = await import(ssrEntry.href);
-  const { head, html, files } = render();
+  const { head, html, files, pages = {} } = render();
   const index = new URL('index.html', dist);
-  await writeFile(index, inject(await readFile(index, 'utf8'), { head, html }));
+  const template = await readFile(index, 'utf8');
+  await writeFile(index, inject(template, { head, html }));
+  for (const [name, content] of Object.entries(pages)) await writeFile(new URL(name, dist), page(template, content));
   for (const [name, content] of Object.entries(files)) await writeFile(new URL(name, dist), content);
-  return Object.keys(files);
+  return [...Object.keys(pages), ...Object.keys(files)];
 }
 
 export async function main(options, log = console) {
