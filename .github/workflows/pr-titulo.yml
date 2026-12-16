@@ -1,0 +1,27 @@
+# Spec 06: the PR title is what the version reads (merge commits are not conventional). It must be
+# "feat: …", "fix: …", "Spec NN: …", "fix #NN: …" or "Publicar: …".
+name: Título del PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches: [qa, main]
+
+permissions: {}
+
+jobs:
+  titulo:
+    name: Título del PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Revisar el título
+        # The title goes in an env var, never inside the script: no command injection.
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/version.js title "$TITLE"

@@ -39,6 +39,10 @@
           {
             "context": "Lint, pruebas, auditoría y build",
             "integration_id": 15368
+          },
+          {
+            "context": "Título del PR",
+            "integration_id": 15368
           }
         ]
       }

@@ -10,6 +10,7 @@ on:
 
 permissions:
   issues: write
+  contents: read
 
 concurrency:
   group: monitoreo
@@ -34,6 +35,13 @@ jobs:
             for path in sitemap.xml robots.txt og.png llms.txt privacidad.html; do
               curl -fsS --max-time 30 -o /dev/null "$SITE$path" || { echo "No responde $path"; return 1; }
             done
+            # Spec 06: 30 minutes after the last push to main, the live version must be main's.
+            live=$(curl -fsS --max-time 30 "${SITE}version.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version") || { echo "No responde version.json"; return 1; }
+            want=$(gh api "repos/$REPO/contents/package.json?ref=main" --jq .content | base64 -d | node -p "JSON.parse(require('fs').readFileSync(0)).version")
+            pushed=$(gh api "repos/$REPO/commits/main" --jq .commit.committer.date)
+            if [ "$live" != "$want" ] && [ $(( $(date +%s) - $(date -d "$pushed" +%s) )) -gt 1800 ]; then
+              echo "En línea está v$live, pero main dice v$want (publicado hace más de 30 min)"; return 1
+            fi
           }
           if check; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "Primer intento falló; reintento en 3 minutos."
@@ -53,6 +61,6 @@ jobs:
           gh label create caida -R "$REPO" --color 000000 --description "El sitio publicado no responde" 2>/dev/null || true
           if [ -z "$OPEN" ]; then
             gh issue create -R "$REPO" --label caida --title "El portafolio publicado no responde" \
-              --body "El monitoreo falló dos veces seguidas ($(date -u +%FT%TZ)) al revisar $SITE (página, sitemap.xml, robots.txt, og.png, llms.txt, privacidad.html). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+              --body "El monitoreo falló dos veces seguidas ($(date -u +%FT%TZ)) al revisar $SITE (página, sitemap.xml, robots.txt, og.png, llms.txt, privacidad.html y que version.json sea la de main). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
           fi
           exit 1
