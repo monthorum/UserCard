@@ -68,7 +68,7 @@ export function setupConsent({
 } = {}) {
   removeLegacyCookie(doc);
   const sync = () => (cc.acceptedCategory('analytics') ? analytics.grant() : analytics.revoke());
-  return cc.run({
+  const config = cc.run({
     autoShow: !nav?.globalPrivacyControl,
     // Spec 07: the choice lives in localStorage (it never travels to a server), lasts 30 days but never
     // past the day Ley 21.719 takes effect, and that day the revision goes up so the banner asks again.
@@ -86,6 +86,13 @@ export function setupConsent({
     onChange: sync,
     language: { default: 'es', translations: { es: TRANSLATION } },
   });
+  // Issue #54: without a valid consent for analytics (none yet, expired, rejected, or a new revision),
+  // _ga cookies left from an earlier visit are deleted. The library only clears them when the choice
+  // changes, so an old _ga stayed in the browser and travelled with every request.
+  Promise.resolve(config).then(() => {
+    if (!(cc.validConsent() && cc.acceptedCategory('analytics'))) analytics.revoke();
+  });
+  return config;
 }
 
 /** Until spec 07 the choice was a 6-month cookie; it now lives in localStorage, so the old cookie is deleted. */
