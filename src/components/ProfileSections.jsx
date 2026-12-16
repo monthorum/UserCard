@@ -1,6 +1,7 @@
 import CopySkills from './CopySkills.jsx';
 import ExternalLink from './ExternalLink.jsx';
 import { buildFaq } from '../lib/seo.js';
+import { track } from '../lib/track.js';
 
 export function Hero({ profile }) {
   const { name, title, location, summary, contact } = profile;
@@ -11,13 +12,13 @@ export function Hero({ profile }) {
       <p className="title">{title}</p>
       <p className="summary">{summary}</p>
       <nav className="contact" aria-label="Contacto">
-        <a className="button primary" href={`mailto:${contact.email}`}>
+        <a className="button primary" href={`mailto:${contact.email}`} onClick={() => track('contacto', { destino: 'correo' })}>
           Escríbeme
         </a>
-        <ExternalLink className="button" href={contact.linkedin}>
+        <ExternalLink className="button" href={contact.linkedin} onClick={() => track('contacto', { destino: 'linkedin' })}>
           LinkedIn
         </ExternalLink>
-        <ExternalLink className="button" href={contact.github}>
+        <ExternalLink className="button" href={contact.github} onClick={() => track('contacto', { destino: 'github' })}>
           GitHub
         </ExternalLink>
       </nav>

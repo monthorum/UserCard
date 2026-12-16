@@ -1,0 +1,42 @@
+# Spec 03: sends every event of the site to Google's Measurement Protocol *validation* endpoint, which
+# checks the format and records nothing. Fails if Google returns validationMessages. The API secret is
+# GA_API_SECRET (created by Manuel in GA → Admin → Data streams → Measurement Protocol API secrets).
+name: Validación de eventos de Google Analytics
+
+on:
+  schedule:
+    - cron: '41 10 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  validar:
+    name: Validar eventos con Google
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GA_ID: G-SRH9KVL93Y
+      GA_API_SECRET: ${{ secrets.GA_API_SECRET }}
+    steps:
+      - name: Validar cada evento
+        run: |
+          if [ -z "$GA_API_SECRET" ]; then
+            echo "::warning::Falta el secreto GA_API_SECRET (Settings → Secrets and variables → Actions). No se validó nada."
+            exit 0
+          fi
+          FAIL=0
+          for event in \
+            '{"name":"copiar_skills","params":{"alcance":"todas","cantidad":45}}' \
+            '{"name":"copiar_skills","params":{"alcance":"Automatización de pruebas","cantidad":6}}' \
+            '{"name":"dar_vuelta_tarjeta","params":{"lado":"qr"}}' \
+            '{"name":"contacto","params":{"destino":"linkedin"}}' \
+            '{"name":"estilo_cinta","params":{"estilo":"a"}}'; do
+            body="{\"client_id\":\"validacion.1\",\"events\":[$event]}"
+            # The secret goes in the URL as Google requires; it is masked in logs and never printed here.
+            result=$(curl -fsS --max-time 20 -X POST "https://www.google-analytics.com/debug/mp/collect?measurement_id=$GA_ID&api_secret=$GA_API_SECRET" -H 'Content-Type: application/json' -d "$body")
+            count=$(echo "$result" | jq '.validationMessages | length')
+            name=$(echo "$event" | jq -r .name)
+            if [ "$count" = "0" ]; then echo "OK $name"; else echo "::error::$name: $(echo "$result" | jq -c .validationMessages)"; FAIL=1; fi
+          done
+          exit $FAIL

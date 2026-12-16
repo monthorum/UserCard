@@ -1,5 +1,7 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { readBrowser, subscribe } from './lib/browserSnapshot.js';
+import { showCookiePreferences } from './lib/consent.js';
+import { track } from './lib/track.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { Certifications, Experience, Faq, Hero, Projects, Skills } from './components/ProfileSections.jsx';
@@ -47,7 +49,10 @@ export default function App() {
             type="button"
             className="flip-button"
             aria-pressed={flipped}
-            onClick={() => setFlipped((value) => !value)}
+            onClick={() => {
+              track('dar_vuelta_tarjeta', { lado: flipped ? 'frente' : 'qr' });
+              setFlipped(!flipped);
+            }}
             data-testid="flip-button"
           >
             {flipped ? 'Ver frente' : 'Dar vuelta y ver QR'}
@@ -66,7 +71,10 @@ export default function App() {
         <Certifications certifications={profile.certifications} />
         <Faq profile={profile} />
         <footer className="muted">
-          Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time>
+          Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time> ·{' '}
+          <button type="button" className="link-button" onClick={() => showCookiePreferences()} data-testid="cookie-preferences">
+            Preferencias de cookies
+          </button>
         </footer>
       </main>
     </div>

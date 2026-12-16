@@ -1,0 +1,58 @@
+# Spec 03: checks every 6 hours that the published portfolio answers. If it fails twice in a row (two
+# tries a few minutes apart in the same run), it opens one issue labelled "caida"; when it answers again,
+# it closes that issue with a comment. It never sends anything to Google Analytics.
+name: Monitoreo del sitio publicado
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+concurrency:
+  group: monitoreo
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    name: Revisar el sitio publicado
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE: https://monthorum.github.io/UserCard/
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Revisar (dos intentos)
+        id: revisar
+        run: |
+          check() {
+            curl -fsS --max-time 30 "$SITE" -o page.html || return 1
+            grep -q "Manuel Mendoza Tapia" page.html || { echo "La página no trae el perfil en el HTML"; return 1; }
+            for path in sitemap.xml robots.txt og.png llms.txt; do
+              curl -fsS --max-time 30 -o /dev/null "$SITE$path" || { echo "No responde $path"; return 1; }
+            done
+          }
+          if check; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "Primer intento falló; reintento en 3 minutos."
+          sleep 180
+          if check; then echo "ok=true" >> "$GITHUB_OUTPUT"; else echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Abrir o cerrar el issue "caida"
+        run: |
+          OPEN=$(gh issue list -R "$REPO" --label caida --state open --json number --jq '.[0].number // empty')
+          if [ "${{ steps.revisar.outputs.ok }}" = "true" ]; then
+            if [ -n "$OPEN" ]; then
+              gh issue close "$OPEN" -R "$REPO" --comment "El sitio vuelve a responder ($(date -u +%FT%TZ)). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+            fi
+            echo "Sitio OK."
+            exit 0
+          fi
+          gh label create caida -R "$REPO" --color 000000 --description "El sitio publicado no responde" 2>/dev/null || true
+          if [ -z "$OPEN" ]; then
+            gh issue create -R "$REPO" --label caida --title "El portafolio publicado no responde" \
+              --body "El monitoreo falló dos veces seguidas ($(date -u +%FT%TZ)) al revisar $SITE (página, sitemap.xml, robots.txt, og.png, llms.txt). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+          fi
+          exit 1

@@ -1,0 +1,62 @@
+// Google Analytics 4 with consent (spec 03). Nothing is loaded and nothing leaves the page until the
+// visitor accepts "Analítica" in the cookie panel. The gtag function is defined here (no inline script,
+// so the CSP needs no 'unsafe-inline'), and gtag.js is inserted only on the first grant.
+
+/** Measurement ID of the "UserCard" web stream (public by nature: it travels in every hit). */
+export const GA_ID = 'G-SRH9KVL93Y';
+export const GTAG_URL = 'https://www.googletagmanager.com/gtag/js';
+
+const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+
+export function createAnalytics({ id = GA_ID, win = globalThis.window, doc = globalThis.document } = {}) {
+  let granted = false;
+  let loaded = false;
+  win.dataLayer = win.dataLayer ?? [];
+  // gtag must push the `arguments` object itself: that's the format gtag.js reads from dataLayer.
+  const gtag = function gtag() {
+    win.dataLayer.push(arguments);
+  };
+  win.gtag = gtag;
+  gtag('consent', 'default', { analytics_storage: 'denied', ...DENIED });
+
+  const onEvent = (event) => {
+    if (granted) gtag('event', event.detail.name, event.detail.params);
+  };
+  win.addEventListener('analitica', onEvent);
+
+  function grant() {
+    if (granted) return;
+    granted = true;
+    gtag('consent', 'update', { analytics_storage: 'granted', ...DENIED });
+    if (loaded) return;
+    loaded = true;
+    const params = new URLSearchParams(win.location.search);
+    gtag('js', new Date());
+    gtag('config', id, params.get('debug_mode') === '1' ? { debug_mode: true } : {});
+    const strap = params.get('cinta');
+    if (strap) gtag('event', 'estilo_cinta', { estilo: strap });
+    const script = doc.createElement('script');
+    script.async = true;
+    script.src = `${GTAG_URL}?id=${encodeURIComponent(id)}`;
+    // If Google is down or blocked, the page goes on without analytics (spec 03: caídas ocasionales).
+    script.onerror = () => {};
+    doc.head.appendChild(script);
+  }
+
+  function revoke() {
+    granted = false;
+    gtag('consent', 'update', { analytics_storage: 'denied', ...DENIED });
+    // Delete GA's cookies (_ga, _ga_<id>) for this host and its parent domain.
+    const host = win.location.hostname;
+    for (const pair of doc.cookie.split(';')) {
+      const name = pair.split('=')[0].trim();
+      if (!/^_ga/.test(name)) continue;
+      for (const domain of ['', `; domain=${host}`, `; domain=.${host}`]) {
+        doc.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+      }
+    }
+  }
+
+  const dispose = () => win.removeEventListener('analitica', onEvent);
+  return { grant, revoke, dispose, isGranted: () => granted, gtag };
+}
