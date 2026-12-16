@@ -87,6 +87,9 @@ Ninguno nuevo. El evento `ver_investigacion` lleva solo el id del caso.
 
 ## Preguntas abiertas para la persona
 
-1. **El curso ISTQB:** ¿nombre exacto, institución (por ejemplo Udemy o el capítulo chileno de ISTQB) y año? ¿Rendiste el examen CTFL? Si es así, ¿cuál es el número o el enlace de verificación?
+1. **El curso ISTQB** (Manuel, 2026-12-16: "fue hecho en Udemy pero perdí el acceso"). Mientras no recupere el acceso, se publica sin enlace de verificación: "Curso de preparación ISTQB CTFL · Udemy · <año>", sin la palabra "certificado". Si recupera la cuenta, se agrega la URL del certificado de finalización (`udemy.com/certificate/UC-…`). Falta saber:
+   - el año aproximado;
+   - el nombre del curso o del instructor, si lo recuerda;
+   - si rindió el examen oficial CTFL. Udemy no entrega esa certificación: la da ISTQB o una entidad acreditada.
 2. **Corregir la presentación en Gamma** (64 bits → 16 bits con signo, y Marick): ¿la corriges tú en Gamma o en el portafolio solo dejamos el texto corregido?
 3. **¿Habrá más investigaciones?** Por ejemplo, Therac-25 o el Mars Climate Orbiter. Si es así, la sección se diseña como lista desde el principio.
