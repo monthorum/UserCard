@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import profile from '../../src/data/profile.json';
 import ExternalLink from '../../src/components/ExternalLink.jsx';
 import ErrorBoundary from '../../src/components/ErrorBoundary.jsx';
@@ -114,5 +114,33 @@ describe('Secciones del perfil', () => {
     expect(screen.getByRole('link', { name: 'Con enlace ↗' })).toBeTruthy();
     expect(screen.getByText(/Anthropic, 2026/)).toBeTruthy();
     expect(screen.getByText('· Platzi', { exact: false }).textContent).not.toContain(',');
+  });
+});
+
+describe('Faq', () => {
+  it('muestra las mismas preguntas y respuestas que el JSON-LD', async () => {
+    const { Faq } = await import('../../src/components/ProfileSections.jsx');
+    const { buildFaq } = await import('../../src/lib/seo.js');
+    render(<Faq profile={profile} />);
+    const items = screen.getAllByTestId('faq-item');
+    expect(items.map((item) => [item.querySelector('dt').textContent, item.querySelector('dd').textContent])).toEqual(
+      buildFaq(profile).map((q) => [q.question, q.answer]),
+    );
+    expect(screen.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeTruthy();
+  });
+});
+
+describe('Hero: medición de contacto', () => {
+  it('cada botón de contacto anuncia el evento contacto con su destino (sin datos personales)', () => {
+    const seen = vi.fn();
+    window.addEventListener('analitica', seen);
+    render(<Hero profile={profile} />);
+    for (const name of ['Escríbeme', 'LinkedIn', 'GitHub']) fireEvent.click(screen.getByRole('link', { name }));
+    window.removeEventListener('analitica', seen);
+    expect(seen.mock.calls.map((c) => c[0].detail)).toEqual([
+      { name: 'contacto', params: { destino: 'correo' } },
+      { name: 'contacto', params: { destino: 'linkedin' } },
+      { name: 'contacto', params: { destino: 'github' } },
+    ]);
   });
 });

@@ -136,7 +136,9 @@ test.describe('Copiar skills', () => {
     profile.skills.forEach((group, i) => expect(lines[i + 1]).toBe(`${group.category}: ${group.items.join(', ')}`));
     expect(lines.at(-2)).toBe(`LinkedIn: ${profile.contact.linkedin}`);
     expect(lines.at(-1)).toBe(`Portafolio: ${portfolio}`);
-    await expect(button).toHaveText('Copiar skills', { timeout: 4000 });
+    // It goes back after 2 s (the unit test checks the exact time with fake timers). On CI the page
+    // shares 2 cores with a software-rendered 3D canvas and the timer can fire late: wait up to 15 s.
+    await expect(button).toHaveText('Copiar skills', { timeout: 15_000 });
   });
 
   test('con teclado (Enter y Espacio) y por categoría', async ({ page, context }) => {
@@ -277,6 +279,150 @@ test.describe('Cinta llevada al extremo (?debug=cinta)', () => {
       // At most a quad, for a frame, in the most violent moves (before the fix: up to 5, and bow ties).
       expect(stats.maxReversed).toBeLessThanOrEqual(1);
       expect(problems).toEqual([]);
+    });
+  }
+});
+
+// Spec 02: search engines and AI crawlers that don't run JavaScript must still read the whole profile.
+test.describe('SEO técnico y AEO', () => {
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('el HTML publicado ya trae el perfil completo y las preguntas frecuentes', async ({ page }) => {
+      await page.goto('./');
+      await expect(page.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
+      for (const group of profile.skills) await expect(page.getByText(group.items[0], { exact: true }).first()).toBeAttached();
+      for (const job of profile.experience) await expect(page.getByText(job.company).first()).toBeAttached();
+      await expect(page.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeVisible();
+      await expect(page.locator(`a[href="mailto:${profile.contact.email}"]`).first()).toBeAttached();
+    });
+  });
+
+  test('canonical, Open Graph y JSON-LD coinciden con el perfil', async ({ page }) => {
+    await page.goto('./?utm_source=prueba');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://monthorum.github.io/UserCard/og.png');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-CL');
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(blocks).toHaveLength(1);
+    const graph = JSON.parse(blocks[0])['@graph'];
+    const person = graph.find((node) => node['@type'] === 'Person');
+    expect(person.name).toBe(profile.name);
+    expect(person.sameAs).toEqual([profile.contact.linkedin, profile.contact.github]);
+    expect(person.knowsAbout).toHaveLength(profile.skills.reduce((n, g) => n + g.items.length, 0));
+    const faq = graph.find((node) => node['@type'] === 'FAQPage').mainEntity;
+    const visible = await page.getByTestId('faq-item').locator('dt').allTextContents();
+    expect(faq.map((q) => q.name)).toEqual(visible);
+  });
+
+  test('sitemap.xml, llms.txt, robots.txt y og.png se publican', async ({ request, baseURL }) => {
+    const get = (path) => request.get(new URL(path, baseURL).href);
+    const sitemap = await get('sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain(`<lastmod>${profile.updatedAt}</lastmod>`);
+    expect(await (await get('llms.txt')).text()).toContain(`# ${profile.name}`);
+    expect(await (await get('robots.txt')).text()).toContain('Sitemap: https://monthorum.github.io/UserCard/sitemap.xml');
+    const og = await get('og.png');
+    expect(og.status()).toBe(200);
+    expect(og.headers()['content-type']).toContain('image/png');
+  });
+
+  test('React toma el HTML prerenderizado sin errores de hidratación', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('./');
+    await expect(page.getByTestId('flip-button')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1000);
+    expect(problems).toEqual([]);
+  });
+});
+
+// Spec 03: Google Analytics only after consent; the page survives Google being down or blocked.
+test.describe('Cookies y Google Analytics', () => {
+  const GTAG = 'https://www.googletagmanager.com/gtag/js**';
+  const COLLECT = /google-analytics\.com\/g\/collect/;
+
+  // The library hides the banner from bots (navigator.webdriver, which Playwright sets): in these tests
+  // the page must see a regular visitor. Every other test keeps the default and never sees the banner.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+  });
+
+  /** Intercepts Google so tests never send real data: gtag.js answers with a tiny stub that fires a hit. */
+  async function fakeGoogle(page, hits) {
+    await page.route(GTAG, (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: "fetch('https://region1.google-analytics.com/g/collect?v=2&tid=' + new URL(document.currentScript.src).searchParams.get('id') + '&en=page_view', { method: 'POST', mode: 'no-cors' });",
+      }),
+    );
+    await page.route(COLLECT, (route) => {
+      hits.push(route.request().url());
+      return route.fulfill({ status: 204, body: '' });
+    });
+  }
+
+  test('antes de aceptar no sale ninguna petición a Google; el banner ofrece Aceptar, Rechazar y Configurar', async ({ page }) => {
+    const external = [];
+    page.on('request', (req) => {
+      if (!req.url().startsWith('http://127.0.0.1') && !req.url().startsWith('data:') && !req.url().startsWith('blob:'))
+        external.push(req.url());
+    });
+    await page.goto('./');
+    const banner = page.locator('#cc-main .cm');
+    await expect(banner).toBeVisible();
+    for (const name of ['Aceptar todo', 'Rechazar todo', 'Configurar']) await expect(banner.getByRole('button', { name })).toBeVisible();
+    await page.waitForTimeout(1500);
+    expect(external).toEqual([]);
+  });
+
+  test('al aceptar carga gtag.js con el ID correcto y envía la visita (interceptada)', async ({ page }) => {
+    const hits = [];
+    await fakeGoogle(page, hits);
+    const gtag = page.waitForRequest(GTAG);
+    await page.goto('./');
+    await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+    expect((await gtag).url()).toContain('id=G-SRH9KVL93Y');
+    await expect.poll(() => hits.length).toBeGreaterThan(0);
+    expect(hits[0]).toContain('tid=G-SRH9KVL93Y');
+    await expect(page.locator('#cc-main .cm')).toBeHidden();
+  });
+
+  test('el panel "Configurar" explica dónde se procesan los datos y se usa con teclado', async ({ page }) => {
+    await page.goto('./');
+    await page.locator('#cc-main').getByRole('button', { name: 'Configurar' }).click();
+    const panel = page.locator('#cc-main .pm');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByText('¿Dónde se procesan tus datos?')).toBeVisible();
+    await expect(panel.getByText('_ga_SRH9KVL93Y').first()).toBeAttached();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+  });
+
+  test('rechazar después de aceptar borra las cookies _ga, y el pie vuelve a abrir el panel', async ({ page, context }) => {
+    await fakeGoogle(page, []);
+    await page.goto('./');
+    await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+    await context.addCookies([{ name: '_ga', value: 'GA1.1.123', url: page.url() }]);
+    await page.getByTestId('cookie-preferences').click();
+    await page.locator('#cc-main .pm').getByRole('button', { name: 'Rechazar todo' }).click();
+    await expect.poll(async () => (await context.cookies()).some((c) => c.name.startsWith('_ga'))).toBe(false);
+  });
+
+  for (const [caso, handler] of [
+    ['caído (503)', (route) => route.fulfill({ status: 503, body: '' })],
+    ['bloqueado por un bloqueador de anuncios', (route) => route.abort('blockedbyclient')],
+  ]) {
+    test(`con Google ${caso}, la página sigue funcionando entera`, async ({ page, context }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      const errors = [];
+      page.on('pageerror', (err) => errors.push(err.message));
+      await page.route(GTAG, handler);
+      await page.goto('./');
+      await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+      await page.getByTestId('copy-skills').click();
+      await expect(page.getByTestId('copy-skills')).toHaveText('Copiado ✓');
+      await expect(page.getByTestId('flip-button')).toBeVisible({ timeout: 20_000 });
+      expect(errors).toEqual([]);
     });
   }
 });

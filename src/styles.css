@@ -376,3 +376,60 @@ button.button {
 .card-head .copy-skills {
   margin-left: auto;
 }
+
+/* Spec 02: frequently asked questions (AEO). */
+.faq {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.faq dt {
+  font-weight: 700;
+}
+
+.faq dd {
+  margin: 0.25rem 0 0;
+  color: #d4d4d4;
+}
+
+/* Spec 03: cookie banner and panel (vanilla-cookieconsent) in the site's black and white. */
+#cc-main {
+  --cc-font-family: inherit;
+  --cc-bg: #111111;
+  --cc-primary-color: #f5f5f5;
+  --cc-secondary-color: #b3b3b3;
+  --cc-btn-primary-bg: #f5f5f5;
+  --cc-btn-primary-color: #0a0a0a;
+  --cc-btn-primary-hover-bg: #ffffff;
+  --cc-btn-primary-hover-color: #000000;
+  --cc-btn-secondary-bg: #2a2a2a;
+  --cc-btn-secondary-color: #f5f5f5;
+  --cc-btn-secondary-hover-bg: #3a3a3a;
+  --cc-btn-secondary-hover-color: #ffffff;
+  --cc-btn-secondary-hover-border-color: #3a3a3a;
+  --cc-separator-border-color: #2a2a2a;
+  --cc-toggle-off-bg: #5a5a5a;
+  --cc-toggle-on-knob-bg: #111111;
+  --cc-toggle-readonly-bg: #3a3a3a;
+  --cc-toggle-readonly-knob-bg: #8a8a8a;
+  --cc-cookie-category-block-bg: #1a1a1a;
+  --cc-cookie-category-block-border: #2a2a2a;
+  --cc-cookie-category-block-hover-bg: #222222;
+  --cc-cookie-category-block-hover-border: #2a2a2a;
+  --cc-cookie-category-expanded-block-hover-bg: #2a2a2a;
+  --cc-overlay-bg: rgba(0, 0, 0, 0.7);
+  --cc-footer-bg: #0d0d0d;
+  --cc-footer-color: #b3b3b3;
+  --cc-footer-border-color: #2a2a2a;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

@@ -1,6 +1,7 @@
 {
   "name": "usercard",
   "private": true,
+  "license": "MIT",
   "version": "1.0.0",
   "description": "Tarjeta 3D y portafolio de Manuel Mendoza Tapia (QA Automation)",
   "type": "module",
@@ -11,7 +12,7 @@
     "dev": "vite",
     "validate:profile": "node scripts/validate-profile.js",
     "prebuild": "npm run validate:profile",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
@@ -26,7 +27,8 @@
     "@react-three/rapier": "2.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "three": "0.187.0"
+    "three": "0.187.0",
+    "vanilla-cookieconsent": "3.3.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

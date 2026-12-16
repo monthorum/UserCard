@@ -1,0 +1,19 @@
+# robots.txt de la raíz del dominio monthorum.github.io (spec 02).
+# Los buscadores solo leen este archivo; el de /UserCard/ es de referencia.
+User-agent: *
+Allow: /
+
+# Motores de respuesta e IA: bienvenidos a leer el portafolio.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://monthorum.github.io/UserCard/sitemap.xml

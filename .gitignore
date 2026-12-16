@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-ssr
 playwright-report
 test-results
 .DS_Store
@@ -7,3 +8,4 @@ test-results
 .env.*
 *.log
 coverage
+dist-ssr
