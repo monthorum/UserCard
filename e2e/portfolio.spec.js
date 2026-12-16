@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import jpeg from 'jpeg-js';
 import jsQR from 'jsqr';
+import pkg from '../package.json' with { type: 'json' };
 import profile from '../src/data/profile.json' with { type: 'json' };
 
 /** Collects console errors, failed requests and CSP violations during a test. */
@@ -665,6 +666,48 @@ test.describe('El error oculto', () => {
     await page.waitForTimeout(3000);
     await expect(page.getByTestId('bug-pill')).toHaveCount(0);
     await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});
+
+// Spec 06: versions that agree everywhere, and files the browser can check.
+test.describe('Versión e integridad', () => {
+  test('el pie muestra la versión de package.json y enlaza a su Release; /version.json dice lo mismo', async ({
+    page,
+    request,
+    baseURL,
+  }) => {
+    await page.goto('./');
+    const link = page.getByTestId('version-link');
+    await expect(link).toHaveText(new RegExp(`^v${pkg.version} · \\S+$`));
+    await expect(link).toHaveAttribute('href', `https://github.com/monthorum/UserCard/releases/tag/v${pkg.version}`);
+    const info = await (await request.get(new URL('version.json', baseURL).href)).json();
+    expect(info.version).toBe(pkg.version);
+    expect(info.commit).toMatch(/\S/);
+    expect(Number.isNaN(Date.parse(info.fecha))).toBe(false);
+  });
+
+  for (const path of ['./', './privacidad.html', './blog/', './blog/ariane-5.html']) {
+    test(`${path}: cada script y hoja de estilo local lleva integrity (SRI)`, async ({ page }) => {
+      await page.goto(path);
+      const tags = await page
+        .locator('script[src], link[rel="stylesheet"], link[rel="modulepreload"]')
+        .evaluateAll((els) => els.map((el) => ({ url: el.getAttribute('src') ?? el.getAttribute('href'), integrity: el.integrity })));
+      const local = tags.filter((t) => !/^https?:/.test(t.url));
+      expect(local.length).toBeGreaterThan(0);
+      for (const t of local) expect(t.integrity, t.url).toMatch(/^sha384-/);
+    });
+  }
+
+  test('si alguien altera la hoja de estilo, el navegador la bloquea', async ({ page }) => {
+    const errors = [];
+    page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()));
+    await page.route(/\/assets\/index-[^/]+\.css$/, async (route) => {
+      const res = await route.fetch();
+      await route.fulfill({ response: res, body: `${await res.text()}\nbody{background:rgb(1, 2, 3) !important}` });
+    });
+    await page.goto('./privacidad.html');
+    await expect.poll(() => errors.some((e) => /integrity/i.test(e))).toBe(true);
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(1, 2, 3)');
   });
 });
 
