@@ -10,6 +10,8 @@ sources:
     url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 ---
 
+> **Para quién es:** QA, desarrollo y product owners que escriben criterios de aceptación.
+
 Las técnicas de caja negra diseñan pruebas desde la **especificación**, sin mirar el código.
 
 ## 1. Partición de equivalencia (EP)
@@ -105,3 +107,9 @@ for (const { edad, valido } of casos) {
 ```
 
 Cada fila de la tabla es un caso y el nombre de la prueba dice qué valor se probó. Cuando falla, el reporte ya indica cuál límite se rompió.
+
+## Aplicarlo con IA, con criterio
+
+- Pega una regla de negocio o un criterio de aceptación y pídele a la IA las **particiones válidas e inválidas** y los **valores límite**, en una tabla.
+- Revisa la tabla con la técnica de este artículo. La IA suele omitir particiones inválidas o combinar dos inválidas en un caso.
+- Pídele que convierta la tabla revisada en una prueba parametrizada, como el ejemplo de Playwright de arriba.

@@ -12,6 +12,8 @@ sources:
     url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 ---
 
+> **Para quién es:** QA, desarrollo, arquitectura y líderes técnicos que reutilizan componentes entre productos o versiones.
+
 ## Qué pasó
 
 El 4 de junio de 1996, el primer Ariane 5 se desvió y se autodestruyó unos 37 segundos después del despegue. Llevaba los cuatro satélites científicos Cluster. La pérdida se estima entre 370 y 500 millones de dólares, según si se cuenta la carga útil.
@@ -41,3 +43,9 @@ Un hallazgo clave del informe: esa rutina **ni siquiera era necesaria después d
 - **Pruebas de integración de sistemas** con el perfil de vuelo real.
 - **Análisis estático** para encontrar conversiones sin protección.
 - **Pruebas basadas en riesgos** para priorizar los componentes críticos para la misión.
+
+## Aplicarlo con IA, con criterio
+
+- **Análisis de impacto al reutilizar.** Entrégale a la IA el componente que vas a reutilizar y los rangos del nuevo contexto. Pídele que liste los supuestos implícitos del código (tipos, rangos, unidades, tiempos) que podrían no cumplirse. Esa lista la revisa una persona.
+- **Generar valores límite desde los tipos.** Para cada conversión de tipos o validación, pídele los valores en el borde y justo fuera de él, y convierte esa tabla en pruebas parametrizadas.
+- **La IA no reemplaza la validación con datos reales.** Lo que le faltó al Ariane 5 fueron datos del perfil de vuelo real, no más casos inventados.

@@ -10,6 +10,8 @@ sources:
     url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 ---
 
+> **Para quién es:** Desarrollo y QA que miden cobertura, y equipos que hacen sesiones exploratorias.
+
 ## Caja blanca: se prueba la estructura
 
 ```js
@@ -48,3 +50,9 @@ Complementan a las técnicas de caja negra y de caja blanca, y su eficacia depen
 | Riesgos conocidos del dominio       | Predicción de errores y listas de comprobación |
 
 Ninguna técnica basta sola: se combinan según el riesgo.
+
+## Aplicarlo con IA, con criterio
+
+- Pídele a la IA que identifique **qué ramas no cubre** tu suite a partir del reporte de cobertura, y que proponga el caso mínimo para cada una.
+- Usa la IA para **preparar charters exploratorios** desde una historia de usuario: riesgos, datos de prueba y heurísticas. La sesión la ejecuta una persona.
+- Mantén tus **listas de comprobación** versionadas en el repositorio. La IA puede revisar un PR contra ellas como primer filtro.

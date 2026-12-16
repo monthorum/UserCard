@@ -1,7 +1,7 @@
 ---
 slug: siete-principios
 title: 'Los 7 principios de las pruebas de software (ISTQB CTFL) con ejemplos reales'
-description: 'Los siete principios del ISTQB Foundation Level explicados con casos del día a día de un QA: desde la paradoja del pesticida hasta la falacia de la ausencia de errores.'
+description: 'Los siete principios del ISTQB Foundation Level explicados con casos del día a día de equipos de software, desde la paradoja del pesticida hasta la falacia de la ausencia de errores.'
 date: 2026-12-16
 tags: [istqb, ctfl, fundamentos]
 aiAssisted: true
@@ -9,6 +9,8 @@ sources:
   - title: 'Syllabus ISTQB CTFL v4.0, capítulo 1.3'
     url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 ---
+
+> **Para quién es:** Cualquier persona que trabaje en un equipo de software: QA, desarrollo, producto y diseño.
 
 | #   | Principio                                                         | En la práctica                                                                                                                                       |
 | --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -31,3 +33,9 @@ El Ariane 5 falló en las dos. El software cumplía la especificación del Arian
 
 - **Estáticas:** no ejecutan el código. Incluyen revisiones de requisitos y de código, análisis estático (ESLint, SonarQube) y SAST. Encuentran defectos **antes** de que se conviertan en fallos.
 - **Dinámicas:** ejecutan el software. Incluyen pruebas unitarias, de integración, de sistema y de aceptación, y pruebas de rendimiento y de seguridad.
+
+## Aplicarlo con IA, con criterio
+
+- **Principio 1 y 7:** que la IA genere pruebas y todas pasen no prueba que el sistema sea correcto ni útil. Sigue siendo necesario validar con usuarios y datos reales.
+- **Principio 5:** pídele a la IA que proponga casos **nuevos** a partir de los defectos que se escaparon, para renovar la suite.
+- **Principio 3:** usa la IA para revisar requisitos ambiguos durante el refinamiento, antes de escribir código.

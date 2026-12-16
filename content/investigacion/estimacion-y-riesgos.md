@@ -12,6 +12,8 @@ sources:
     url: http://www.exampler.com/old-blog/2003/08/22/
 ---
 
+> **Para quién es:** QA, líderes de equipo, scrum masters y jefes de proyecto.
+
 ## Estimación de tres puntos (PERT)
 
 Para una tarea de prueba se piden tres valores:
@@ -49,3 +51,9 @@ Los popularizaron Lisa Crispin y Janet Gregory.
 | ----------------- | ------------------------------ | ----------------------------------- |
 | **De negocio**    | Q2: ejemplos, BDD y ATDD       | Q3: exploratorias, usabilidad y UAT |
 | **De tecnología** | Q1: unitarias y de componentes | Q4: rendimiento, carga y seguridad  |
+
+## Aplicarlo con IA, con criterio
+
+- Dale a la IA el desglose de tareas y tus tres valores (O, M y P) por tarea. Puede calcular E y σ y sumar el total. Revisa los números con una planilla.
+- Pídele un **primer borrador de la matriz de riesgos** a partir de los requisitos. La probabilidad y el impacto los decide el equipo, que conoce el negocio.
+- Para la estimación por expertos, la IA puede ser **una opinión más** en un Delphi, nunca la única.

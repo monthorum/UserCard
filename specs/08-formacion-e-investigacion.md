@@ -47,6 +47,13 @@ Manuel pidió el 2026-12-16 tres cosas:
 - un blog de QA con técnicas ISTQB Foundation;
 - un botón **"Blog"** en el hero, junto a Escríbeme, LinkedIn y GitHub (en el recuadro rojo de su captura), que muestre todos los blogs que haya creado.
 
+**Propósito y tono** (Manuel, 2026-12-16): el blog existe para **aportar valor a otros QA y a otros roles**, como desarrollo, producto y equipos completos, y a candidatos que quieran usar estas ideas, sobre todo ahora que se trabaja con IA. Por eso:
+
+- El tono es profesional y respetuoso. No se usan palabras como "simple", "fácil", "obvio" o "tonto", ni ironía ni dramatismo. Ningún fallo se presenta como trivial.
+- Cada artículo abre con **"Para quién es"** y cierra con **"Aplicarlo con IA, con criterio"**: cómo usar la IA en esa técnica y qué decide siempre una persona.
+- La página `/blog/` abre con una línea de propósito: "Notas de un QA para equipos de software: técnicas ISTQB, casos reales y cómo aplicarlas con IA."
+- Una prueba unitaria revisa que los `.md` no contengan esa lista de palabras.
+
 **Dentro:**
 
 1. **El contenido vive en `content/investigacion/*.md`**, con frontmatter: `slug`, `title`, `description`, `date`, `tags`, `aiAssisted` y `sources[]`.
