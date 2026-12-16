@@ -111,7 +111,7 @@ Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo 
 
 - [ ] `profile.json` trae el curso ISTQB con su nombre, institución y año confirmados por Manuel, y el caso Ariane 5 en `research`.
 - [ ] El botón "Blog" está junto a GitHub y lleva a `/blog/`, que lista todos los artículos; cada artículo tiene su propia página.
-- [ ] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la etiqueta de IA, el enlace a Gamma y las fuentes.
+- [ ] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la nota de IA y las fuentes. No se enlaza ni se menciona la presentación de origen.
 - [ ] JSON-LD válido, el FAQ y `llms.txt` actualizados.
 - [ ] Blanco y negro, 100 % de cobertura y E2E en verde.
 
