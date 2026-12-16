@@ -8,6 +8,21 @@ export const GTAG_URL = 'https://www.googletagmanager.com/gtag/js';
 
 const DENIED = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
 
+/**
+ * Cookie settings of GA4 (spec 07, OWASP A02/A05):
+ * - cookie_domain = this host: with 'auto' GA first tries github.io, a public suffix the browser rejects.
+ * - cookie_expires 0: _ga and _ga_<id> are session cookies, gone when the browser closes.
+ * - Secure and SameSite=Strict. HttpOnly is not possible: the browser refuses it from JavaScript.
+ * - No Google Signals and no ad personalization.
+ */
+export const COOKIE_CONFIG = (win) => ({
+  cookie_domain: win.location.hostname,
+  cookie_expires: 0,
+  cookie_flags: 'SameSite=Strict;Secure',
+  allow_google_signals: false,
+  allow_ad_personalization_signals: false,
+});
+
 export function createAnalytics({ id = GA_ID, win = globalThis.window, doc = globalThis.document } = {}) {
   let granted = false;
   let loaded = false;
@@ -32,7 +47,7 @@ export function createAnalytics({ id = GA_ID, win = globalThis.window, doc = glo
     loaded = true;
     const params = new URLSearchParams(win.location.search);
     gtag('js', new Date());
-    gtag('config', id, params.get('debug_mode') === '1' ? { debug_mode: true } : {});
+    gtag('config', id, { ...COOKIE_CONFIG(win), ...(params.get('debug_mode') === '1' ? { debug_mode: true } : {}) });
     const strap = params.get('cinta');
     if (strap) gtag('event', 'estilo_cinta', { estilo: strap });
     const script = doc.createElement('script');
