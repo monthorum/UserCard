@@ -111,7 +111,7 @@ Las credenciales las ingresa siempre Manuel.
 
 - **Solo modo local, sin Claude ni servicios externos.** Todo se publica en GitHub Pages, gratis y sin claves. El **modo IA** (Cloudflare Worker con Claude), sus reglas de protección y la prueba contra el endpoint real pasan a **fuera de alcance** (spec futuro). Las pruebas de preguntas trampa se aplican igual al modo local: nunca responde fuera del perfil ni promete compromisos.
 - **Foto:** la de la tarjeta 3D (la textura de `card.glb`), recortada al rostro. Manuel puede cambiarla después.
-- **Ubicación:** botón flotante "Pregúntale a Manuel IA" en toda la página, que abre el panel con el retrato y el chat.
+- **Ubicación:** una **burbuja flotante** (abajo a la derecha, en toda la página) con el retrato en miniatura y el texto "Pregúntale a Manuel IA"; al tocarla abre el panel con el retrato de partículas y el chat. En el S23 no tapa el botón "Dar vuelta" ni el aviso de cookies (spec 03).
 
 ## Preguntas abiertas para la persona (respondidas arriba)
 
