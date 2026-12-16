@@ -1,6 +1,6 @@
 # SPEC 02 — SEO técnico y AEO: contenido legible sin JavaScript, datos estructurados, sitemap y robots
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-15
@@ -84,6 +84,14 @@ Además:
 - Páginas separadas por proyecto.
 
 ---
+
+## Implementación (2026-12-16)
+
+- `src/lib/seo.js` genera desde `profile.json` las preguntas frecuentes, el JSON-LD, las etiquetas del `<head>`, `sitemap.xml`, `llms.txt` y `robots.txt`. `src/entry-server.jsx` y `scripts/prerender.js` los escriben en `dist/` después de `vite build`.
+- `App` lee WebGL y la URL con `useSyncExternalStore` (`src/lib/browserSnapshot.js`), así el HTML prerenderizado y el del navegador coinciden y React lo hidrata sin errores.
+- `public/og.png` (1200 × 630) se generó una vez desde el sitio con Playwright. Los archivos para el repo `monthorum.github.io` están en `docs/raiz-dominio/` y los pasos de Search Console en `docs/search-console.md`.
+- Preguntas abiertas: van las 5 preguntas propuestas, y el correo **no** va como `email` en el JSON-LD (solo en la respuesta de contacto, que ya era visible).
+- **Pendiente de la persona:** crear el repo `monthorum.github.io`, subir sus archivos y verificar Search Console.
 
 ## Criterios de aceptación
 

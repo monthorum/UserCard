@@ -22,10 +22,12 @@ vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
 }));
 
 const { default: App } = await import('../../src/App.jsx');
+const { resetBrowserSnapshot } = await import('../../src/lib/browserSnapshot.js');
 
 beforeEach(() => {
   sceneMode.value = 'ok';
   webgl.value = true;
+  resetBrowserSnapshot();
 });
 afterEach(cleanup);
 

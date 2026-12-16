@@ -11,7 +11,7 @@
     "dev": "vite",
     "validate:profile": "node scripts/validate-profile.js",
     "prebuild": "npm run validate:profile",
-    "build": "vite build",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
