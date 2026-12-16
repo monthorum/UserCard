@@ -586,6 +586,67 @@ test.describe('Blog de investigación QA', () => {
   });
 });
 
+// Spec 09: the zigzag of an extreme spin is a game. A headless GPU can't spin the card that fast by
+// mouse, so the tests spin it with window.__spinCard (only with ?debug=cinta).
+test.describe('El error oculto', () => {
+  async function spin(page) {
+    await page.goto('./?debug=cinta');
+    await expect(page.locator('[data-testid="badge-canvas"] canvas')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    // About 3 turns of twist, like a hard real spin: enough for the zigzag, and it unwinds in seconds.
+    for (let i = 0; i < 6; i++) {
+      await page.evaluate(() => window.__spinCard(30));
+      await page.waitForTimeout(50);
+    }
+  }
+
+  test('un giro extremo muestra el contador; al calmarse salen los fuegos y "¡Felicitaciones!" con el puntaje', async ({ page }) => {
+    test.setTimeout(90_000);
+    const problems = watchPage(page);
+    const hints = [];
+    page.on('console', (msg) => msg.type() === 'info' && hints.push(msg.text()));
+    await spin(page);
+    await expect(page.getByTestId('bug-pill')).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: '¡Felicitaciones!' });
+    await expect(dialog).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByTestId('bug-fireworks')).toBeAttached();
+    await expect(dialog).toContainText('Encontraste el error oculto');
+    const points = Number((await page.getByTestId('bug-points').textContent()).replace(/\D/g, ''));
+    expect(points).toBeGreaterThan(0);
+    await expect(page.getByRole('button', { name: 'Otra vez' })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    await page.getByRole('button', { name: 'Otra vez' }).click();
+    await expect(dialog).toBeHidden();
+    expect(hints).toContain('🐞 Hay un error oculto en la cinta. ¿Lo encuentras?');
+    expect(problems).toEqual([]);
+  });
+
+  test('con movimiento reducido no hay animación, y Escape cierra la tarjeta', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await spin(page);
+    const dialog = page.getByRole('dialog', { name: '¡Felicitaciones!' });
+    await expect(dialog).toBeVisible({ timeout: 45_000 });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  test('arrastrar la tarjeta con normalidad no activa el juego', async ({ page }) => {
+    await page.goto('./');
+    const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.62);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(3000);
+    await expect(page.getByTestId('bug-pill')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+});
+
 test.describe('Casos negativos', () => {
   test('sin WebGL muestra un aviso y el perfil sigue visible', async ({ page }) => {
     await page.addInitScript(() => {
