@@ -66,7 +66,7 @@ Manuel pidió el 2026-12-16 tres cosas:
      - `tecnicas-caja-negra.md`: partición de equivalencia (con 2 ejercicios resueltos), valores límite, tablas de decisión, transición de estados y un ejemplo en Playwright.
      - `caja-blanca-y-experiencia.md`: cobertura de sentencias y de ramas con código, predicción de errores, exploratorias con charter y listas de comprobación.
      - `estimacion-y-riesgos.md`: PERT con un ejemplo, métricas y expertos, riesgo = probabilidad × impacto, y los cuadrantes de Marick.
-   - Los artículos están escritos con palabras propias, sin copiar el syllabus. Se basan en el material de estudio de Manuel (curso de Udemy y su investigación), que se extrajo el 2026-12-16 y se mejoró. Por pedido de Manuel, **no se nombran las herramientas usadas ni se enlaza la presentación**: solo se publica el contenido mejorado.
+   - Los artículos están escritos con palabras propias, sin copiar el syllabus. Se basan en el material de estudio y la investigación de Manuel, que se extrajo el 2026-12-16 y se mejoró. Por pedido de Manuel, **no se nombran las herramientas usadas ni se enlaza la presentación**: solo se publica el contenido mejorado.
 2. **Botón "Blog"** en el hero, después de GitHub:
    - Mismo estilo que LinkedIn y GitHub (borde gris, blanco y negro), con un `<a href="./blog/">` interno y rastreable, no `ExternalLink`.
    - Evento GA `contacto` con `destino: 'blog'`, solo con consentimiento.
@@ -75,7 +75,6 @@ Manuel pidió el 2026-12-16 tres cosas:
    - Lista **todos** los artículos, del más nuevo al más viejo: título, fecha, descripción, etiquetas y la marca "Asistido con IA".
    - Filtro por etiqueta (`?tag=istqb`), que funciona con JS y, sin JS, como enlaces.
    - Tiene un enlace de vuelta al portafolio.
-   - Una sección "Formación" arriba: "Curso de preparación ISTQB CTFL · Udemy · <año>", sin la palabra "certificado".
 4. **Una página por artículo, `/blog/<slug>.html`**, prerenderada:
    - Markdown convertido a HTML con **`marked`**, sin HTML crudo (se desactiva el `html` del markdown). Así no hay XSS ni recursos externos y se respeta la CSP.
    - Tablas y bloques de código en blanco y negro.
@@ -88,7 +87,7 @@ Manuel pidió el 2026-12-16 tres cosas:
    - Cada artículo:
      - `BlogPosting` con `author` = el `Person` de la spec 02, más `datePublished`, `dateModified`, `keywords`, y `citation` (sus fuentes);
      - `BreadcrumbList`, canonical propio, `og:type=article` y una `meta description` propia.
-   - El `Person` suma la formación como `EducationalOccupationalCredential` y agrega el blog a `sameAs` o `mainEntityOfPage`.
+   - El `Person` agrega el blog a `sameAs` o `mainEntityOfPage`.
    - `sitemap.xml`, `llms.txt` y la FAQ ("¿Dónde puedo leer los artículos de Manuel?") incluyen el blog y cada artículo.
 6. **Pruebas:**
    - Unitarias, con 100 % de cobertura: el validador de frontmatter, el orden y el filtro del listado, el render del markdown (incluido que el HTML crudo se escape), el botón Blog, la etiqueta de IA y los eventos.
@@ -116,7 +115,7 @@ Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo 
 
 ## Criterios de aceptación
 
-- [ ] `profile.json` trae el curso ISTQB con su nombre, institución y año confirmados por Manuel, y el caso Ariane 5 en `research`.
+- [ ] No se menciona ningún curso ni certificación ISTQB hasta que Manuel recupere el certificado; esa actualización va en un PR `fix-*` aparte.
 - [ ] El botón "Blog" está junto a GitHub y lleva a `/blog/`, que lista todos los artículos; cada artículo tiene su propia página.
 - [ ] El artículo de Ariane muestra el resumen corregido (64 bits → 16 bits con signo), las lecciones, la nota de IA y las fuentes. No se enlaza ni se menciona la presentación de origen.
 - [ ] JSON-LD válido, el FAQ y `llms.txt` actualizados.
@@ -124,12 +123,11 @@ Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo 
 
 ---
 
-## Preguntas abiertas para la persona
+## Decisiones de la persona (2026-12-16)
 
-1. **El curso ISTQB** (Manuel, 2026-12-16: "fue hecho en Udemy pero perdí el acceso"). Mientras no recupere el acceso, se publica sin enlace de verificación: "Curso de preparación ISTQB CTFL · Udemy · <año>", sin la palabra "certificado". Si recupera la cuenta, se agrega la URL del certificado de finalización (`udemy.com/certificate/UC-…`). Falta saber:
-   - el año aproximado;
-   - el nombre del curso o del instructor, si lo recuerda;
-   - si rindió el examen oficial CTFL. Udemy no entrega esa certificación: la da ISTQB o una entidad acreditada.
-2. **Nota de IA al pie de cada artículo** ("Elaborado con apoyo de IA y revisado por el autor", sin nombrar herramientas): ¿la dejamos (recomendado) o la quitamos?
-3. **Los 6 borradores** en `content/investigacion/`: ¿los revisas tú, o los dejamos tal cual con la etiqueta "asistido con IA · revisado"? La etiqueta solo se publica si de verdad los revisaste.
-4. **Las fuentes:** al implementar se verifica cada enlace (informe de la ESA, syllabus ISTQB y Marick 2003). Si alguno no existe, se cambia por la fuente oficial vigente.
+1. **Curso ISTQB:** no se menciona por ahora, ni el curso ni Udemy. Manuel está recuperando el certificado (estaba asociado al correo de una empresa). Cuando lo tenga, se agrega en un PR aparte, con su enlace de verificación.
+2. **Nota de IA:** sí. Al pie de cada artículo va "Elaborado con apoyo de IA y revisado por el autor", sin nombrar herramientas.
+
+## Pendiente al implementar
+
+- Verificar cada enlace de las fuentes (informe ESA, syllabus ISTQB v4.0, Marick 2003 e ISO 29119-3). Si alguno no existe, se cambia por la fuente oficial vigente.
