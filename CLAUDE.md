@@ -67,6 +67,7 @@ Se implementa lo que dice la spec aprobada. Si algo cambia, primero se cambia la
 - **`src/data/profile.json` es la única fuente del contenido.** Nada de cargos, fechas, empresas ni skills inventadas. Ver `.claude/rules/perfil.md`.
 - **Sin recursos de otros dominios.** La CSP es `default-src 'self'`. La única excepción permitida es Google Analytics después del consentimiento (spec 03).
 - **Sin secretos en el repo ni en el chat.** Las claves (por ejemplo `GA_API_SECRET`) las guarda la persona en los Actions secrets.
+- **Datos personales (spec 07):** cada spec nueva tiene la sección "Datos personales" (qué datos toca o "ninguno"). Si trata datos nuevos, se actualizan `docs/gobernanza-datos.md` y `src/lib/privacy.js`. Las fechas, normas y plazos legales viven solo en `src/lib/legal.js`.
 - Los errores que reporta la persona se documentan como issue en GitHub, con la causa medida. Se arreglan en una rama y se cierran con un comentario que explica la solución.
 
 ## Hooks

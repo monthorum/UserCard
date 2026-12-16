@@ -1,9 +1,11 @@
-import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import { readBrowser, subscribe } from './lib/browserSnapshot.js';
-import { showCookiePreferences } from './lib/consent.js';
+import { PRIVACY_URL, showCookiePreferences } from './lib/consent.js';
 import { track } from './lib/track.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import HiddenBug from './components/HiddenBug.jsx';
+import { createHiddenBug } from './lib/hiddenBug.js';
 import { Certifications, Experience, Faq, Hero, Projects, Skills } from './components/ProfileSections.jsx';
 
 const BadgeScene = lazy(() => import('./components/badge/BadgeScene.jsx'));
@@ -23,6 +25,7 @@ function BadgeFallback({ message }) {
 export default function App() {
   const browser = useSyncExternalStore(subscribe, readBrowser, () => null);
   const [flipped, setFlipped] = useState(false);
+  const hiddenBug = useMemo(() => createHiddenBug(), []);
   const canRender3D = browser?.canRender3D ?? false;
   const formattedDate = new Date(`${profile.updatedAt}T12:00:00`).toLocaleDateString('es-CL', {
     day: 'numeric',
@@ -38,12 +41,13 @@ export default function App() {
         ) : canRender3D ? (
           <ErrorBoundary fallback={<BadgeFallback message="La tarjeta 3D no está disponible en este dispositivo." />}>
             <Suspense fallback={<BadgeFallback message="Cargando tarjeta 3D…" />}>
-              <BadgeScene strapVariant={browser.strapVariant} flipped={flipped} strapStats={browser.strapStats} />
+              <BadgeScene strapVariant={browser.strapVariant} flipped={flipped} strapStats={browser.strapStats} hiddenBug={hiddenBug} />
             </Suspense>
           </ErrorBoundary>
         ) : (
           <BadgeFallback message="Tu navegador no tiene WebGL, así que la tarjeta 3D no se muestra. El perfil completo está a continuación." />
         )}
+        {canRender3D && <HiddenBug bug={hiddenBug} />}
         {canRender3D && (
           <button
             type="button"
@@ -74,7 +78,11 @@ export default function App() {
           Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time> ·{' '}
           <button type="button" className="link-button" onClick={() => showCookiePreferences()} data-testid="cookie-preferences">
             Preferencias de cookies
-          </button>
+          </button>{' '}
+          ·{' '}
+          <a href={PRIVACY_URL} data-testid="privacy-link">
+            Privacidad y términos
+          </a>
         </footer>
       </main>
     </div>

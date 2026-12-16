@@ -18,7 +18,14 @@ const BAND_LABEL = 'MANUEL MENDOZA · QA AUTOMATION · ';
 const RING_ANCHOR = [0, 1.45, 0];
 
 /** Lanyard + physical card. Based on the open-source React Three Fiber lanyard example. */
-export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_STRAP_VARIANT, flipped = false, strapStats = null }) {
+export default function Band({
+  maxSpeed = 50,
+  minSpeed = 10,
+  variant = DEFAULT_STRAP_VARIANT,
+  flipped = false,
+  strapStats = null,
+  hiddenBug = null,
+}) {
   const strap = useRef();
   const fixed = useRef();
   const j1 = useRef();
@@ -47,6 +54,13 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
   useRopeJoint(j1, j2, [[0, 0, 0], [0, 0, 0], 1]);
   useRopeJoint(j2, j3, [[0, 0, 0], [0, 0, 0], 1]);
   useSphericalJoint(j3, card, [[0, 0, 0], RING_ANCHOR]);
+
+  // ?debug=cinta: the tests can spin the card around the strap (spec 09), which a headless GPU can't do by mouse.
+  useEffect(() => {
+    if (!strapStats) return undefined;
+    globalThis.__spinCard = (speed) => card.current?.setAngvel({ x: 0, y: speed, z: 0 }, true);
+    return () => delete globalThis.__spinCard;
+  }, [strapStats]);
 
   useEffect(() => {
     if (!hovered) return undefined;
@@ -84,7 +98,10 @@ export default function Band({ maxSpeed = 50, minSpeed = 10, variant = DEFAULT_S
       yawHint: yaw.yaw,
     });
     strap.current.update(path);
-    if (strapStats) recordStrapStats(strapStats, path, STRAP_WIDTH);
+    const angularSpeed = ang.copy(card.current.angvel()).length();
+    // Spec 09: the zigzag of a hard spin is a game, not a bug to fix.
+    hiddenBug?.update(delta, angularSpeed, path.twist);
+    if (strapStats) recordStrapStats(strapStats, path, STRAP_WIDTH, angularSpeed);
 
     // Turn toward the front, or toward the back (QR) when flipped. The card is woken up so the
     // turn also starts when the physics had put it to sleep.

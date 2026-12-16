@@ -298,6 +298,37 @@ test.describe('SEO técnico y AEO', () => {
     });
   });
 
+  test.describe('página de privacidad sin JavaScript (spec 07)', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('muestra los derechos, cómo ejercerlos, las normas oficiales y los términos, sin recursos de otros dominios', async ({ page }) => {
+      const external = [];
+      page.on('request', (req) => {
+        if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
+      });
+      await page.goto('./privacidad.html');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/privacidad.html');
+      for (const name of ['Tus derechos', 'Cómo ejercerlos', 'Normas que protegen tus datos', 'Términos de uso', 'English summary']) {
+        await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+      }
+      const rights = page.locator('#derechos tbody tr');
+      await expect(rights).toHaveCount(9);
+      await expect(page.locator('#ejercer')).toContainText('máximo de 2 días hábiles');
+      for (const href of [
+        'https://www.bcn.cl/leychile/navegar?idNorma=141599',
+        'https://www.bcn.cl/leychile/navegar?idNorma=1209272',
+        'https://eur-lex.europa.eu/eli/reg/2016/679/oj',
+        'https://gdpr-info.eu/',
+      ]) {
+        await expect(page.locator(`#normas a[href="${href}"]`)).toHaveAttribute('rel', 'noopener noreferrer');
+      }
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+      expect(graph.map((n) => n['@type'])).toEqual(['WebPage', 'BreadcrumbList', 'FAQPage']);
+      await expect(page.locator('script[type="module"]')).toHaveCount(0);
+      expect(external).toEqual([]);
+    });
+  });
+
   test('canonical, Open Graph y JSON-LD coinciden con el perfil', async ({ page }) => {
     await page.goto('./?utm_source=prueba');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/');
@@ -320,11 +351,20 @@ test.describe('SEO técnico y AEO', () => {
     const sitemap = await get('sitemap.xml');
     expect(sitemap.status()).toBe(200);
     expect(await sitemap.text()).toContain(`<lastmod>${profile.updatedAt}</lastmod>`);
+    expect(await sitemap.text()).toContain('<loc>https://monthorum.github.io/UserCard/privacidad.html</loc>');
+    expect((await get('privacidad.html')).status()).toBe(200);
     expect(await (await get('llms.txt')).text()).toContain(`# ${profile.name}`);
     expect(await (await get('robots.txt')).text()).toContain('Sitemap: https://monthorum.github.io/UserCard/sitemap.xml');
     const og = await get('og.png');
     expect(og.status()).toBe(200);
     expect(og.headers()['content-type']).toContain('image/png');
+  });
+
+  test('spec 07: el pie lleva a "Privacidad y términos de uso"', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('privacy-link').click();
+    await expect(page).toHaveURL(/privacidad\.html$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacidad y términos de uso' })).toBeVisible();
   });
 
   test('React toma el HTML prerenderizado sin errores de hidratación', async ({ page }) => {
@@ -398,6 +438,20 @@ test.describe('Cookies y Google Analytics', () => {
     await expect(panel).toBeHidden();
   });
 
+  test('issue #54: una _ga que quedó de otra visita se borra al cargar si no hay consentimiento válido', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: '_ga', value: 'GA1.1.111', url: baseURL },
+      { name: '_ga_SRH9KVL93Y', value: 'GS2.1.s1', url: baseURL },
+    ]);
+    await page.goto('./');
+    await expect(page.locator('#cc-main .cm')).toBeVisible();
+    await expect.poll(async () => (await context.cookies()).filter((c) => c.name.startsWith('_ga')).map((c) => c.name)).toEqual([]);
+  });
+
   test('rechazar después de aceptar borra las cookies _ga, y el pie vuelve a abrir el panel', async ({ page, context }) => {
     await fakeGoogle(page, []);
     await page.goto('./');
@@ -406,6 +460,52 @@ test.describe('Cookies y Google Analytics', () => {
     await page.getByTestId('cookie-preferences').click();
     await page.locator('#cc-main .pm').getByRole('button', { name: 'Rechazar todo' }).click();
     await expect.poll(async () => (await context.cookies()).some((c) => c.name.startsWith('_ga'))).toBe(false);
+  });
+
+  test('spec 07: la elección queda en localStorage (no como cookie) y GA se configura con cookies de sesión seguras', async ({
+    page,
+    context,
+  }) => {
+    await fakeGoogle(page, []);
+    await page.goto('./');
+    await expect(page.locator('#cc-main .cm').getByRole('link', { name: 'Ver tus derechos →' })).toHaveAttribute(
+      'href',
+      './privacidad.html#derechos',
+    );
+    await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+    const stored = JSON.parse(await page.evaluate(() => localStorage.getItem('cc_cookie')));
+    expect(stored.categories).toEqual(['necessary', 'analytics']);
+    expect(stored.revision).toBe(0);
+    expect((await context.cookies()).some((c) => c.name === 'cc_cookie')).toBe(false);
+    const config = await page.evaluate(() => window.dataLayer.map((a) => Array.from(a)).find((a) => a[0] === 'config'));
+    expect(config[2]).toMatchObject({
+      cookie_domain: '127.0.0.1',
+      cookie_expires: 0,
+      cookie_flags: 'SameSite=Strict;Secure',
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+  });
+
+  test('spec 07: el 15-oct-2027 el banner vuelve a pedir el consentimiento (Ley 21.719)', async ({ context }) => {
+    // New pages of the context don't get the beforeEach init script of `page`: same visitor setup here.
+    await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const before = await context.newPage();
+    await before.clock.install({ time: new Date('2027-10-14T12:00:00-03:00') });
+    await before.goto('./');
+    await before.locator('#cc-main').getByRole('button', { name: 'Rechazar todo' }).first().click();
+    // The last day before the law the choice is still saved, and it expires exactly when the law starts.
+    await expect.poll(() => before.evaluate(() => localStorage.getItem('cc_cookie'))).not.toBeNull();
+    const stored = JSON.parse(await before.evaluate(() => localStorage.getItem('cc_cookie')));
+    expect(stored.expirationTime).toBe(Date.parse('2027-10-15T00:00:00-03:00'));
+    await before.reload();
+    await before.waitForTimeout(1000);
+    await expect(before.locator('#cc-main .cm')).toBeHidden();
+    await before.close();
+    const after = await context.newPage();
+    await after.clock.install({ time: new Date('2027-10-15T09:00:00-03:00') });
+    await after.goto('./');
+    await expect(after.locator('#cc-main .cm')).toBeVisible();
   });
 
   for (const [caso, handler] of [
@@ -425,6 +525,147 @@ test.describe('Cookies y Google Analytics', () => {
       expect(errors).toEqual([]);
     });
   }
+});
+
+// Spec 08: QA research blog, static pages readable without JavaScript.
+test.describe('Blog de investigación QA', () => {
+  const SLUGS = [
+    'ariane-5',
+    'caja-blanca-y-experiencia',
+    'estimacion-y-riesgos',
+    'niveles-y-defectos',
+    'siete-principios',
+    'tecnicas-caja-negra',
+  ];
+
+  test('el botón "Blog" está junto a GitHub, no desborda en móvil y lleva al listado con todos los artículos', async ({ page }) => {
+    await page.goto('./');
+    const links = page.getByRole('navigation', { name: 'Contacto' }).getByRole('link');
+    await expect(links).toHaveText(['Escríbeme', 'LinkedIn', 'GitHub', 'Blog']);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    await page.getByTestId('blog-link').click();
+    await expect(page).toHaveURL(/\/blog\/$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Blog de investigación QA' })).toBeVisible();
+    await expect(page.getByTestId('post-card')).toHaveCount(SLUGS.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    for (const slug of SLUGS) {
+      test(`artículo ${slug}: carga entero, con JSON-LD BlogPosting, fuentes seguras, nota de IA y sin otros dominios`, async ({
+        page,
+      }) => {
+        const external = [];
+        page.on('request', (req) => {
+          if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
+        });
+        await page.goto(`./blog/${slug}.html`);
+        await expect(page.locator('h1')).toBeVisible();
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          `https://monthorum.github.io/UserCard/blog/${slug}.html`,
+        );
+        const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+        expect(graph[0]['@type']).toBe('BlogPosting');
+        expect(graph[0].author.name).toBe(profile.name);
+        const sources = page.locator('#fuentes a');
+        expect(await sources.count()).toBeGreaterThan(0);
+        for (const rel of await sources.evaluateAll((as) => as.map((a) => a.rel))) expect(rel).toBe('noopener noreferrer');
+        await expect(page.getByTestId('ai-note')).toHaveText('Elaborado con apoyo de IA y revisado por el autor.');
+        await expect(page.locator('script[type="module"]')).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+        expect(external).toEqual([]);
+      });
+    }
+
+    test('las etiquetas son páginas estáticas que filtran los artículos', async ({ page }) => {
+      await page.goto('./blog/');
+      await page.locator('header').getByRole('link', { name: '#caso-real' }).click();
+      await expect(page).toHaveURL(/etiqueta-caso-real\.html$/);
+      await expect(page.getByTestId('post-card')).toHaveCount(1);
+      await expect(page.getByTestId('post-card')).toContainText('Ariane 5, vuelo 501');
+    });
+  });
+
+  test('el sitemap y llms.txt incluyen el blog y cada artículo', async ({ request, baseURL }) => {
+    const sitemap = await (await request.get(new URL('sitemap.xml', baseURL).href)).text();
+    const llms = await (await request.get(new URL('llms.txt', baseURL).href)).text();
+    expect(sitemap).toContain('<loc>https://monthorum.github.io/UserCard/blog/</loc>');
+    for (const slug of SLUGS) {
+      expect(sitemap).toContain(`<loc>https://monthorum.github.io/UserCard/blog/${slug}.html</loc>`);
+      expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}.html`);
+    }
+  });
+});
+
+// Spec 09: the zigzag of an extreme spin is a game. A headless GPU can't spin the card that fast by
+// mouse, so the tests spin it with window.__spinCard (only with ?debug=cinta).
+test.describe('El error oculto', () => {
+  async function spin(page) {
+    await page.goto('./?debug=cinta');
+    await expect(page.locator('[data-testid="badge-canvas"] canvas')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    // Spin until the zigzag starts (the counter shows), then a few more pushes so it lasts over the
+    // 0.5 s minimum. A fixed number of pushes was not enough on the slower CI runner (fewer frames).
+    const pill = page.getByTestId('bug-pill');
+    for (let i = 0; i < 40 && !(await pill.isVisible()); i++) {
+      await page.evaluate(() => window.__spinCard(30));
+      await page.waitForTimeout(50);
+    }
+    await expect(pill).toBeVisible();
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => window.__spinCard(30));
+      await page.waitForTimeout(150);
+    }
+  }
+
+  test('un giro extremo muestra el contador; al calmarse salen los fuegos y "¡Felicitaciones!" con el puntaje', async ({ page }) => {
+    test.setTimeout(90_000);
+    const problems = watchPage(page);
+    const hints = [];
+    page.on('console', (msg) => msg.type() === 'info' && hints.push(msg.text()));
+    await spin(page);
+    await expect(page.getByTestId('bug-pill')).toBeVisible();
+    const dialog = page.getByRole('dialog', { name: '¡Felicitaciones!' });
+    await expect(dialog).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByTestId('bug-fireworks')).toBeAttached();
+    await expect(dialog).toContainText('Encontraste el error oculto');
+    const points = Number((await page.getByTestId('bug-points').textContent()).replace(/\D/g, ''));
+    expect(points).toBeGreaterThan(0);
+    await expect(page.getByRole('button', { name: 'Otra vez' })).toBeFocused();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+    await page.getByRole('button', { name: 'Otra vez' }).click();
+    await expect(dialog).toBeHidden();
+    expect(hints).toContain('🐞 Hay un error oculto en la cinta. ¿Lo encuentras?');
+    expect(problems).toEqual([]);
+  });
+
+  test('con movimiento reducido no hay animación, y Escape cierra la tarjeta', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await spin(page);
+    const dialog = page.getByRole('dialog', { name: '¡Felicitaciones!' });
+    await expect(dialog).toBeVisible({ timeout: 45_000 });
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+  });
+
+  test('arrastrar la tarjeta con normalidad no activa el juego', async ({ page }) => {
+    await page.goto('./');
+    const canvas = page.locator('[data-testid="badge-canvas"] canvas');
+    await expect(canvas).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1500);
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.62);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.5, { steps: 10 });
+    await page.mouse.up();
+    await page.waitForTimeout(3000);
+    await expect(page.getByTestId('bug-pill')).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
 });
 
 test.describe('Casos negativos', () => {

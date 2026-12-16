@@ -135,12 +135,17 @@ describe('Hero: medición de contacto', () => {
     const seen = vi.fn();
     window.addEventListener('analitica', seen);
     render(<Hero profile={profile} />);
-    for (const name of ['Escríbeme', 'LinkedIn', 'GitHub']) fireEvent.click(screen.getByRole('link', { name }));
+    for (const name of ['Escríbeme', 'LinkedIn', 'GitHub', 'Blog']) fireEvent.click(screen.getByRole('link', { name }));
     window.removeEventListener('analitica', seen);
     expect(seen.mock.calls.map((c) => c[0].detail)).toEqual([
       { name: 'contacto', params: { destino: 'correo' } },
       { name: 'contacto', params: { destino: 'linkedin' } },
       { name: 'contacto', params: { destino: 'github' } },
+      { name: 'contacto', params: { destino: 'blog' } },
     ]);
+    // Spec 08: the blog is an internal, crawlable link (same tab), next to GitHub.
+    const blog = screen.getByTestId('blog-link');
+    expect(blog.getAttribute('href')).toBe('./blog/');
+    expect(blog.getAttribute('target')).toBeNull();
   });
 });

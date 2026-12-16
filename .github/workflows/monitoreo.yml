@@ -31,7 +31,7 @@ jobs:
           check() {
             curl -fsS --max-time 30 "$SITE" -o page.html || return 1
             grep -q "Manuel Mendoza Tapia" page.html || { echo "La página no trae el perfil en el HTML"; return 1; }
-            for path in sitemap.xml robots.txt og.png llms.txt; do
+            for path in sitemap.xml robots.txt og.png llms.txt privacidad.html; do
               curl -fsS --max-time 30 -o /dev/null "$SITE$path" || { echo "No responde $path"; return 1; }
             done
           }
@@ -53,6 +53,6 @@ jobs:
           gh label create caida -R "$REPO" --color 000000 --description "El sitio publicado no responde" 2>/dev/null || true
           if [ -z "$OPEN" ]; then
             gh issue create -R "$REPO" --label caida --title "El portafolio publicado no responde" \
-              --body "El monitoreo falló dos veces seguidas ($(date -u +%FT%TZ)) al revisar $SITE (página, sitemap.xml, robots.txt, og.png, llms.txt). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
+              --body "El monitoreo falló dos veces seguidas ($(date -u +%FT%TZ)) al revisar $SITE (página, sitemap.xml, robots.txt, og.png, llms.txt, privacidad.html). Run: ${{ github.server_url }}/$REPO/actions/runs/${{ github.run_id }}"
           fi
           exit 1

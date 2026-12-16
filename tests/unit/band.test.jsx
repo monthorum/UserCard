@@ -127,6 +127,30 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(strapStats).toEqual(expect.objectContaining({ maxTwisted: 0, maxReversed: 0 }));
   });
 
+  it('spec 09: cada cuadro alimenta el detector del error oculto con la velocidad angular y la torsión', async () => {
+    const hiddenBug = { update: vi.fn() };
+    renderer = await ReactThreeTestRenderer.create(<Band hiddenBug={hiddenBug} />);
+    await renderer.advanceFrames(2, 1 / 60);
+    expect(hiddenBug.update).toHaveBeenCalledTimes(2);
+    const [dt, speed, twist] = hiddenBug.update.mock.calls[0];
+    expect(dt).toBeCloseTo(1 / 60);
+    expect(speed).toBeCloseTo(Math.hypot(0.1, 0.2, 0.3));
+    expect(typeof twist).toBe('number');
+  });
+
+  it('con ?debug=cinta publica window.__spinCard para que las pruebas hagan girar la tarjeta', async () => {
+    const strapStats = { series: [] };
+    renderer = await ReactThreeTestRenderer.create(<Band strapStats={strapStats} />);
+    await renderer.advanceFrames(1, 1 / 60);
+    expect(strapStats.series).toHaveLength(1);
+    expect(strapStats.maxAngularSpeed).toBeCloseTo(Math.hypot(0.1, 0.2, 0.3));
+    globalThis.__spinCard(30);
+    expect(cardBody().setAngvel).toHaveBeenCalledWith({ x: 0, y: 30, z: 0 }, true);
+    await renderer.unmount();
+    renderer = null;
+    expect(globalThis.__spinCard).toBeUndefined();
+  });
+
   it.each([
     ['a', 'MeshBasicMaterial'],
     ['b', 'MeshPhysicalMaterial'],

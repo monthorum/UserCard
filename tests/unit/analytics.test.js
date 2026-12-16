@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAnalytics, GA_ID, GTAG_URL } from '../../src/lib/analytics.js';
 import { track } from '../../src/lib/track.js';
 
+const COOKIES = {
+  cookie_domain: 'localhost',
+  cookie_expires: 0,
+  cookie_flags: 'SameSite=Strict;Secure',
+  allow_google_signals: false,
+  allow_ad_personalization_signals: false,
+};
 const calls = () => window.dataLayer.map((args) => Array.from(args));
 const scripts = () => [...document.head.querySelectorAll('script')].filter((s) => s.src.startsWith(GTAG_URL));
 
@@ -39,7 +46,8 @@ describe('createAnalytics', () => {
       { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' },
     ]);
     expect(list[2][0]).toBe('js');
-    expect(list[3]).toEqual(['config', GA_ID, {}]);
+    // Spec 07: session cookies on this host, Secure + SameSite=Strict, no Google Signals or ad personalization.
+    expect(list[3]).toEqual(['config', GA_ID, COOKIES]);
     expect(list.at(-1)).toEqual(['event', 'dar_vuelta_tarjeta', { lado: 'qr' }]);
     expect(scripts()).toHaveLength(1);
     expect(scripts()[0].src).toBe(`${GTAG_URL}?id=${GA_ID}`);
@@ -51,7 +59,7 @@ describe('createAnalytics', () => {
     window.history.replaceState(null, '', '/?debug_mode=1&cinta=c');
     analytics = createAnalytics();
     analytics.grant();
-    expect(calls()).toContainEqual(['config', GA_ID, { debug_mode: true }]);
+    expect(calls()).toContainEqual(['config', GA_ID, { ...COOKIES, debug_mode: true }]);
     expect(calls()).toContainEqual(['event', 'estilo_cinta', { estilo: 'c' }]);
   });
 
