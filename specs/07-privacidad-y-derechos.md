@@ -145,7 +145,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    - (a) **de sesión**: el banner aparece en cada visita y es lo más estricto;
    - (b) **30 días**: recomendado, porque recuerda la elección sin molestar y las cookies de Google siguen siendo de sesión.
 2. **Plazo de respuesta** a solicitudes de derechos: ¿15 días hábiles está bien?
+3. **Resumen en inglés** en la página de privacidad, para visitas de la UE y EE. UU.: ¿sí o no?
 4. **HttpOnly real:**
    - (a) dejar `Secure` y `SameSite=Strict` en todas y aceptar que HttpOnly no es posible sin servidor (recomendado, costo 0);
    - (b) dominio propio y GTM del lado del servidor (Cloud Run, con un costo mensual aproximado de USD 0 a 50 según tráfico), en una spec 08 aparte.
-3. **Resumen en inglés** en la página de privacidad, para visitas de la UE y EE. UU.: ¿sí o no?
