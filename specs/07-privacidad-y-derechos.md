@@ -35,7 +35,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 |---|---|---|
 | Cifrar las cookies | No | En un sitio estático, la clave quedaría en el JavaScript público. Las cookies no guardan datos personales: `cc_cookie` guarda la elección y `_ga` un identificador al azar. |
 | Que no se puedan modificar | No es posible | Viven en el navegador del propio usuario. Si las altera, a lo más se excluye a sí mismo de la analítica. La integridad del **sitio** la dan HTTPS, la CSP y la firma/SRI (spec 06). |
-| `HttpOnly` | No es posible | Requiere un servidor que fije la cookie, y GitHub Pages no lo tiene. |
+| `HttpOnly` en `_ga`, `_ga_*` y `cc_cookie` (pedido por Manuel el 2026-12-16, con captura de DevTools) | No es posible en GitHub Pages | El navegador **no deja que JavaScript cree ni lea** una cookie HttpOnly: solo la puede fijar un servidor con la cabecera `Set-Cookie`. `gtag.js` y el banner crean y leen estas cookies desde JavaScript; si fueran HttpOnly, GA4 no podría contar visitas y el banner no recordaría la elección. La única vía es el **etiquetado del lado del servidor** (GTM server-side con la cookie `FPID` HttpOnly), que requiere dominio propio y un servidor pagado: ver la pregunta abierta 4. |
 
 ---
 
@@ -43,7 +43,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 
 **Dentro:**
 
-1. **Cookies de analítica de sesión** (OWASP A02/A05/A07):
+1. **Cookies de analítica de sesión** (OWASP A02/A05/A07). Estado en producción el 2026-12-16, según la captura de Manuel: `_ga` y `_ga_SRH9KVL93Y` llevan `Secure=false`, sin SameSite y caducan en enero de 2028; `cc_cookie` lleva `Secure=true` y `SameSite=Lax`, con 6 meses de duración. Se corrige así:
    - `gtag('config', id, { cookie_expires: 0, cookie_flags: 'SameSite=Strict;Secure', allow_google_signals: false, allow_ad_personalization_signals: false })`.
    - `_ga` y `_ga_SRH9KVL93Y` caducan al cerrar el navegador.
 2. **Cookie de elección (`cc_cookie`):** `sameSite: 'Strict'`, `secure: true`. Su duración depende de la **pregunta abierta 1**.
@@ -145,4 +145,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    - (a) **de sesión**: el banner aparece en cada visita y es lo más estricto;
    - (b) **30 días**: recomendado, porque recuerda la elección sin molestar y las cookies de Google siguen siendo de sesión.
 2. **Plazo de respuesta** a solicitudes de derechos: ¿15 días hábiles está bien?
+4. **HttpOnly real:**
+   - (a) dejar `Secure` y `SameSite=Strict` en todas y aceptar que HttpOnly no es posible sin servidor (recomendado, costo 0);
+   - (b) dominio propio y GTM del lado del servidor (Cloud Run, con un costo mensual aproximado de USD 0 a 50 según tráfico), en una spec 08 aparte.
 3. **Resumen en inglés** en la página de privacidad, para visitas de la UE y EE. UU.: ¿sí o no?
