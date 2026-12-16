@@ -1,0 +1,131 @@
+# SPEC 07 — Privacidad, cookies seguras y derechos de los usuarios
+
+> **Estado:** Borrador
+> **Aprobado por:** —
+> **Depende de:** SPEC 02 (prerender) y SPEC 03 (consentimiento y GA4)
+> **Fecha:** 2026-12-16
+> **Objetivo:** Que quien entre al portafolio sepa, en el mismo sitio y en lenguaje claro, qué datos se tratan, dónde, por cuánto tiempo y **qué derechos tiene y cómo ejercerlos**, según la ley de su región. Además, las cookies deben quedar con la configuración más estricta que permite un sitio estático, alineada con OWASP Top 10.
+
+---
+
+## Por qué existe este spec
+
+Manuel pidió estas tres cosas:
+
+- cookies que caduquen al cerrar el sitio y que no se puedan alterar;
+- cumplir la ley chilena vigente y el RGPD para visitas desde Europa, también para visitas desde EE. UU.;
+- dejar claros los derechos de los usuarios.
+
+Hoy el aviso de privacidad vive en GitHub (`docs/privacidad.md`). Además, menciona solo tres derechos y dice que las cookies `_ga` duran 2 años.
+
+### Marco legal verificado (2026-12-16; orientación, no asesoría legal)
+
+| Región | Norma | Estado hoy | ¿Aplica a Manuel? |
+|---|---|---|---|
+| Chile | **Ley 19.628** | **Vigente** | Sí: tratamiento con fines profesionales; el consentimiento debe ser expreso (art. 4) |
+| Chile | **Ley 21.719** (reforma la 19.628) | Rige desde el **15-oct-2027** (postergada por la **Ley 21.855**, DO 23-nov-2026) | Sí: cubre a personas naturales y jurídicas |
+| UE/EEE | **RGPD** | Vigente | Sí, art. 3(2)(b): GA4 supervisa el comportamiento de quienes visitan desde la UE |
+| EE. UU. (California) | CCPA/CPRA | Vigente | **No**: aplica solo a empresas con fines de lucro que superan sus umbrales (ingresos > USD 26,6 M, 100.000 o más residentes, o 50 % o más de ingresos por datos) |
+
+Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo banner y un solo aviso en todas las regiones.
+
+### Lo que no se hará, y por qué
+
+| Pedido | Decisión | Razón |
+|---|---|---|
+| Cifrar las cookies | No | En un sitio estático, la clave quedaría en el JavaScript público. Las cookies no guardan datos personales: `cc_cookie` guarda la elección y `_ga` un identificador al azar. |
+| Que no se puedan modificar | No es posible | Viven en el navegador del propio usuario. Si las altera, a lo más se excluye a sí mismo de la analítica. La integridad del **sitio** la dan HTTPS, la CSP y la firma/SRI (spec 06). |
+| `HttpOnly` | No es posible | Requiere un servidor que fije la cookie, y GitHub Pages no lo tiene. |
+
+---
+
+## Alcance
+
+**Dentro:**
+
+1. **Cookies de analítica de sesión** (OWASP A02/A05/A07):
+   - `gtag('config', id, { cookie_expires: 0, cookie_flags: 'SameSite=Strict;Secure', allow_google_signals: false, allow_ad_personalization_signals: false })`.
+   - `_ga` y `_ga_SRH9KVL93Y` caducan al cerrar el navegador.
+2. **Cookie de elección (`cc_cookie`):** `sameSite: 'Strict'`, `secure: true`. Su duración depende de la **pregunta abierta 1**.
+3. **Página `/privacidad.html` dentro del portafolio**, prerenderada como en la spec 02, sin JavaScript obligatorio y en español con resumen en inglés. Se enlaza desde:
+   - el banner y el panel de preferencias de cookies;
+   - el pie de página, junto a "Preferencias de cookies";
+   - `sitemap.xml` y `llms.txt`.
+   - `PRIVACY_URL` pasa a apuntar a esta página, no a GitHub.
+4. **Bloque "Tus derechos" visible**, primero un resumen y luego el detalle. Cada derecho incluye qué es, cómo pedirlo y el plazo:
+
+   | Derecho | Chile 19.628 (hoy) | Chile 21.719 (oct-2027) | RGPD |
+   |---|---|---|---|
+   | Información sobre el tratamiento | ✓ | ✓ | arts. 13-14 |
+   | Acceso | ✓ | ✓ | art. 15 |
+   | Rectificación | ✓ | ✓ | art. 16 |
+   | Cancelación / supresión | ✓ | ✓ | art. 17 |
+   | Bloqueo / limitación | ✓ | ✓ | art. 18 |
+   | Oposición | — | ✓ | art. 21 |
+   | Portabilidad | — | ✓ | art. 20 |
+   | Retirar el consentimiento en cualquier momento | ✓ | ✓ | art. 7(3) |
+   | Reclamar ante la autoridad | Tribunales (habeas data, art. 16) | Agencia de Protección de Datos Personales | Autoridad de control del país UE |
+
+   - **Cómo ejercerlos:** se escribe a `manuelmendozatapia02@gmail.com` con el asunto "Derechos de datos". Es **gratis**, con respuesta en un **máximo de 15 días hábiles** (el plazo más corto entre las normas). Para ubicar los datos en GA4 basta con la fecha aproximada de la visita: no se pide nada más.
+   - **Atajo inmediato:** el botón "Preferencias de cookies" retira el consentimiento y borra `_ga` al instante.
+5. **Aviso de privacidad completo** (la página y `docs/privacidad.md` con el mismo contenido):
+   - responsable y contacto;
+   - base legal: el consentimiento (19.628 art. 4; RGPD art. 6(1)(a));
+   - finalidades y eventos;
+   - tabla de cookies con la duración real;
+   - encargado: Google;
+   - transferencia internacional a EE. UU. y su garantía (Marco de Privacidad de Datos UE-EE. UU. y cláusulas contractuales de Google);
+   - retención en GA4 de **2 meses**, que Manuel debe configurar;
+   - ninguna venta de datos ni publicidad;
+   - respeto de la señal GPC;
+   - qué pasa con menores;
+   - cambios al aviso con fecha y versión;
+   - sección por región: Chile, UE/EEE y EE. UU.
+6. **SEO y AEO de la página de privacidad**, para que sea transparente y se pueda encontrar (regla `.claude/rules/seo.md`):
+   - `<title>` "Privacidad y derechos de datos — Manuel Mendoza Tapia"; `meta description` con los derechos; `canonical` propio; `lang="es-CL"` y `hreflang` para el resumen en inglés; `robots: index, follow`.
+   - JSON-LD `WebPage` (`about`: protección de datos), con `dateModified` y `version`, enlazado al `Person`/`WebSite` de la spec 02.
+   - JSON-LD `FAQPage` con preguntas que responden los buscadores con IA: "¿Qué datos recoge este sitio?", "¿Cómo ejerzo mis derechos?", "¿Dónde se procesan mis datos?", "¿Qué ley aplica?" y "¿Cuánto duran las cookies?".
+   - En el HTML: encabezados claros (`h2` por sección y por derecho), anclas (`#derechos`, `#cookies`, `#chile`, `#rgpd`, `#ee-uu`) y una tabla de cookies en HTML real.
+   - Entradas en `sitemap.xml` (con `lastmod`) y en `llms.txt` ("Privacidad y derechos").
+   - En el pie del portafolio, la página de privacidad aparece como enlace normal (`<a href>`) para que se pueda rastrear.
+   - `@seo-auditor` la revisa antes del PR a qa.
+7. **Textos del banner** con una línea fija: "Tienes derecho a acceder, corregir, eliminar y oponerte al uso de tus datos. Ver tus derechos →".
+8. **Pruebas:**
+   - **Unitarias**, con 100 % de cobertura: parámetros de `config`, opciones de `cc_cookie`, `buildPrivacyPage` y presencia de cada derecho.
+   - **E2E:** que las cookies tras aceptar no tengan `expires` (son de sesión) y lleven `SameSite=Strict` y `Secure`; que `/privacidad.html` cargue sin JS y liste los derechos; que el enlace aparezca en el banner y en el pie; que no haya peticiones a Google antes de aceptar.
+
+**Fuera:**
+
+- Servidor o backend.
+- Un formulario web para ejercer derechos: el correo basta y no agrega datos nuevos.
+- Representante en la UE (art. 27 RGPD): no aplica a un tratamiento ocasional y no a gran escala. Queda anotado para revisarlo si cambia el uso.
+
+---
+
+## Tareas de Manuel (fuera del código)
+
+- En GA4: Administrar → Recopilación y modificación de datos → **Retención de datos → 2 meses**.
+- En GA4: confirmar que **Google Signals** esté desactivado.
+
+---
+
+## Criterios de aceptación
+
+- [ ] Tras aceptar, `_ga` y `_ga_*` son cookies de sesión con `SameSite=Strict` y `Secure`.
+- [ ] `cc_cookie` lleva `SameSite=Strict` y `Secure`, con la duración elegida.
+- [ ] `/privacidad.html` existe, funciona sin JavaScript y lista todos los derechos de la tabla, con cómo ejercerlos y el plazo.
+- [ ] El banner, el panel de preferencias y el pie enlazan a la página de privacidad.
+- [ ] El aviso identifica la norma vigente en Chile (19.628) y anuncia la 21.719 desde el 15-oct-2027.
+- [ ] `/privacidad.html` tiene title, description, canonical y JSON-LD `WebPage` + `FAQPage` válidos, y aparece en `sitemap.xml` y `llms.txt`.
+- [ ] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
+- [ ] 100 % de cobertura unitaria; la E2E completa en verde.
+
+---
+
+## Preguntas abiertas para la persona
+
+1. **Duración de `cc_cookie`:**
+   - (a) **de sesión**: el banner aparece en cada visita y es lo más estricto;
+   - (b) **30 días**: recomendado, porque recuerda la elección sin molestar y las cookies de Google siguen siendo de sesión.
+2. **Plazo de respuesta** a solicitudes de derechos: ¿15 días hábiles está bien?
+3. **Resumen en inglés** en la página de privacidad, para visitas de la UE y EE. UU.: ¿sí o no?
