@@ -21,6 +21,9 @@ export function Hero({ profile }) {
         <ExternalLink className="button" href={contact.github} onClick={() => track('contacto', { destino: 'github' })}>
           GitHub
         </ExternalLink>
+        <a className="button" href="./blog/" onClick={() => track('contacto', { destino: 'blog' })} data-testid="blog-link">
+          Blog
+        </a>
       </nav>
     </header>
   );
