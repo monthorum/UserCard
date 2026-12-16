@@ -24,6 +24,9 @@ describe('Subresource Integrity (spec 06)', () => {
       '<script src="https://www.googletagmanager.com/gtag/js"></script>',
       '<link rel="stylesheet" href="//cdn.example/x.css">',
       '<script src="./ya.js" integrity="sha384-x"></script>',
+      '<SCRIPT SRC="./mayus.js"></SCRIPT>',
+      '<LINK REL="stylesheet" HREF="./m.css" CROSSORIGIN>',
+      '<script src="./otro.js" INTEGRITY="sha384-y"></script>',
     ].join('\n');
     const out = await addIntegrity(html, async (url) => `H(${url})`);
     expect(out).toContain('<script type="module" crossorigin src="./assets/a.js" integrity="H(./assets/a.js)">');
@@ -34,6 +37,10 @@ describe('Subresource Integrity (spec 06)', () => {
     expect(out).toContain('<script src="https://www.googletagmanager.com/gtag/js"></script>');
     expect(out).toContain('<link rel="stylesheet" href="//cdn.example/x.css">');
     expect(out).toContain('<script src="./ya.js" integrity="sha384-x"></script>');
+    // CodeQL: tag and attribute names in upper case are matched too.
+    expect(out).toContain('<SCRIPT SRC="./mayus.js" crossorigin integrity="H(./mayus.js)">');
+    expect(out).toContain('<LINK REL="stylesheet" HREF="./m.css" CROSSORIGIN integrity="H(./m.css)">');
+    expect(out).toContain('<script src="./otro.js" INTEGRITY="sha384-y"></script>');
   });
 
   it('protect recorre dist/ (también las subcarpetas) y escribe version.json', async () => {

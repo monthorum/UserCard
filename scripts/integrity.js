@@ -10,7 +10,8 @@ export const DIST = new URL('../dist/', import.meta.url);
 /** "sha384-…" for a file's bytes. */
 export const sri = (bytes) => `sha384-${createHash('sha384').update(bytes).digest('base64')}`;
 
-const TAG = /<(script|link)\b[^>]*>/g;
+// Case-insensitive: HTML tag and attribute names are, so <SCRIPT SRC=…> must be matched too (CodeQL).
+const TAG = /<(script|link)\b[^>]*>/gi;
 
 /**
  * Adds integrity="…" to local scripts, modulepreloads and stylesheets. `hashOf(path)` gives the hash of
@@ -21,12 +22,13 @@ export async function addIntegrity(html, hashOf) {
   let last = 0;
   for (const match of html.matchAll(TAG)) {
     const tag = match[0];
-    const isScript = match[1] === 'script' && /\bsrc="/.test(tag);
-    const isLink = match[1] === 'link' && /\brel="(stylesheet|modulepreload)"/.test(tag);
-    const url = tag.match(/\b(?:src|href)="([^"]+)"/)?.[1];
+    const name = match[1].toLowerCase();
+    const isScript = name === 'script' && /\bsrc="/i.test(tag);
+    const isLink = name === 'link' && /\brel="(stylesheet|modulepreload)"/i.test(tag);
+    const url = tag.match(/\b(?:src|href)="([^"]+)"/i)?.[1];
     let next = tag;
-    if ((isScript || isLink) && url && !/^[a-z]+:|^\/\//i.test(url) && !/\bintegrity=/.test(tag)) {
-      const extra = `${/\bcrossorigin\b/.test(tag) ? '' : ' crossorigin'} integrity="${await hashOf(url)}"`;
+    if ((isScript || isLink) && url && !/^[a-z]+:|^\/\//i.test(url) && !/\bintegrity=/i.test(tag)) {
+      const extra = `${/\bcrossorigin\b/i.test(tag) ? '' : ' crossorigin'} integrity="${await hashOf(url)}"`;
       next = tag.replace(/\s*\/?>$/, (end) => `${extra}${end}`);
     }
     out += html.slice(last, match.index) + next;

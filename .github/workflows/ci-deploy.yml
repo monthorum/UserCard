@@ -38,7 +38,9 @@ jobs:
       - name: Auditoría de dependencias (falla con vulnerabilidades altas o críticas)
         run: npm audit --audit-level=high
       - name: Firmas de los paquetes de npm (spec 06)
-        run: npm audit signatures
+        # The npm bundled with Node 22 (10.x) doesn't know the registry's newer attestation keys and
+        # fails with EMISSINGSIGNATUREKEY; a pinned npm 11 verifies them.
+        run: npx --yes npm@11.21.3 audit signatures
       - run: npm run lint
       - name: Pruebas unitarias con cobertura (exige 100 %)
         run: npm run test:coverage
