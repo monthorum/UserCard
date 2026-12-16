@@ -44,8 +44,10 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 **Dentro:**
 
 1. **Cookies de analítica de sesión** (OWASP A02/A05/A07). Estado en producción el 2026-12-16, según la captura de Manuel: `_ga` y `_ga_SRH9KVL93Y` llevan `Secure=false`, sin SameSite y caducan en enero de 2028; `cc_cookie` lleva `Secure=true` y `SameSite=Lax`, con 6 meses de duración. Se corrige así:
-   - `gtag('config', id, { cookie_expires: 0, cookie_flags: 'SameSite=Strict;Secure', allow_google_signals: false, allow_ad_personalization_signals: false })`.
+   - `gtag('config', id, { cookie_domain: location.hostname, cookie_expires: 0, cookie_flags: 'SameSite=Strict;Secure', allow_google_signals: false, allow_ad_personalization_signals: false })`.
    - `_ga` y `_ga_SRH9KVL93Y` caducan al cerrar el navegador.
+   - Con `cookie_domain: location.hostname` (`monthorum.github.io`) se evitan los rechazos en Firefox que reportó Manuel el 2026-12-16. En modo `auto`, GA intenta primero fijar la cookie en `github.io`. Ese dominio es un sufijo público (Public Suffix List), así que el navegador lo rechaza ("dominio no válido") antes de que GA pruebe con el subdominio. Ver el issue de la consola.
+   - Con `cookie_expires: 0` también desaparece el aviso "el atributo expires ha sido sobrescrito". Firefox recorta las cookies de 2 años a 400 días como máximo.
 2. **Cookie de elección (`cc_cookie`):** `sameSite: 'Strict'`, `secure: true`. Su duración depende de la **pregunta abierta 1**.
 3. **Página `/privacidad.html` dentro del portafolio**, prerenderada como en la spec 02, sin JavaScript obligatorio y en español con resumen en inglés. Se enlaza desde:
    - el banner y el panel de preferencias de cookies;
