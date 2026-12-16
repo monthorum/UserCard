@@ -1,6 +1,7 @@
 # SPEC 06 — Versiones que concuerdan con los Releases, y cada versión firmada
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 (respuestas con alternativas)
 > **Depende de:** SPEC 01 (flujo `qa → main`) y SPEC 03 (monitoreo)
 > **Fecha:** 2026-12-16
 > **Objetivo:** Que cada publicación tenga un número de versión (SemVer) que **concuerde en todas partes**: `package.json`, la etiqueta `vX.Y.Z`, el *Release* de GitHub, el `CHANGELOG.md`, el pie de la página y `/version.json`. Que cada versión vaya **firmada**, para poder comprobar que lo publicado es exactamente lo que construyó GitHub Actions desde ese commit. De todo eso se encarga un agente.
@@ -93,8 +94,8 @@ En un sitio público "encriptado" se entiende como **firma e integridad**. La p�
 - [ ] Existe `SECURITY.md`, y las opciones de Settings de arriba están activadas.
 - [ ] Lint, cobertura 100 % y E2E en verde.
 
-## Preguntas abiertas para la persona
+## Decisiones de la persona (2026-12-16)
 
-1. ¿"Encriptado" es firma e integridad, como se describe aquí? ¿O necesitas cifrar algo en particular?
-2. ¿Te parece bien partir con **v1.0.0** para lo que se publica ahora y **v1.1.0** para lo siguiente?
-3. ¿Quieres firmar tú las etiquetas con tu llave SSH (opcional)?
+1. **"Encriptado" = firma e integridad.** Cada release lleva `SHA256SUMS` y una attestation de Sigstore, que cualquiera puede verificar. No se cifra el sitio: es público y el navegador tiene que poder leerlo.
+2. **Primera versión:** **v1.0.0** para lo que ya está publicado; lo siguiente sigue SemVer (v1.1.0…).
+3. **Firma SSH de etiquetas:** no. Basta con Sigstore desde GitHub Actions, sin claves personales que guardar.
