@@ -29,6 +29,16 @@ describe('cardFlip', () => {
     expect(yawSpring(createYawTracker(), yawQuat(0), true, 1)).toBeCloseTo(Math.PI, 9);
   });
 
+  it('tras un giro extremo el empuje se limita a media vuelta (sin él la tarjeta giraba para siempre)', () => {
+    const tracker = createYawTracker();
+    for (let a = 0; a <= 30 * Math.PI; a += 0.5) trackYaw(tracker, yawQuat(a));
+    expect(tracker.yaw).toBeGreaterThan(90);
+    expect(yawSpring(tracker, yawQuat(30 * Math.PI), false)).toBeCloseTo(-Math.PI * 0.125, 9);
+    const negative = createYawTracker();
+    for (let a = 0; a >= -30 * Math.PI; a -= 0.5) trackYaw(negative, yawQuat(a));
+    expect(yawSpring(negative, yawQuat(-30 * Math.PI), true)).toBeCloseTo(Math.PI * 0.125, 9);
+  });
+
   it('al volver al frente deshace el giro en vez de completar una vuelta entera', () => {
     const tracker = createYawTracker();
     for (let a = 0; a <= Math.PI * 0.95; a += 0.1) trackYaw(tracker, yawQuat(a));
