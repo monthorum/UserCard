@@ -106,7 +106,24 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    - **Transparencia pública:** la página `/privacidad.html` enlaza:
      - el registro de gobernanza;
      - el historial de cambios del aviso (commits a `docs/privacidad.md`).
-9. **Pruebas:**
+9. **Plan de contingencia para la Ley 21.719** (pedido por Manuel el 2026-12-16): las adecuaciones quedan listas y se activan solas en la fecha de la ley.
+   - **Una sola fuente de la fecha:** `src/config/legal.js` exporta `LEY_21719_VIGENCIA = '2027-10-15'` y `REVISION_CONSENTIMIENTO`. Si hay otra postergación o un adelanto, basta cambiar esa línea en un PR `fix-*`, con el enlace a la norma en el Diario Oficial.
+   - **La elección vence antes que la ley:** `cc_cookie` dura `min(duración elegida, días que faltan para el 15-oct-2027)`, así ningún consentimiento dado con la 19.628 sigue vivo cuando cambie la ley. Las cookies de Google ya son de sesión.
+   - **Nuevo consentimiento automático:** desde esa fecha, el navegador sube la `revision` de vanilla-cookieconsent. El banner vuelve a aparecer con el texto de la 21.719, sin depender de un nuevo despliegue.
+   - **Aviso preparado de antemano:** la página de privacidad muestra "Hoy rige la Ley 19.628" y, debajo, "Desde el 15-oct-2027 rige la Ley 21.719", con los derechos nuevos (oposición y portabilidad) y la Agencia de Protección de Datos Personales como autoridad. En la fecha se invierte el orden, con un cálculo en el navegador sin JS obligatorio: el HTML prerenderado trae ambos bloques con su fecha.
+   - **Recordatorios en GitHub:** el workflow `ley-21719.yml` corre el día 1 de cada mes. A los 90, 30 y 7 días de la fecha abre un issue con la etiqueta `legal` y este checklist:
+     - [ ] confirmar en BCN y en el Diario Oficial que la fecha no cambió;
+     - [ ] revisar si hay reglamentos o instrucciones nuevas de la Agencia;
+     - [ ] actualizar `docs/gobernanza-datos.md` (el registro de actividades según la 21.719);
+     - [ ] probar el procedimiento de brechas de `SECURITY.md`, con aviso sin dilación indebida;
+     - [ ] probar una solicitud de cada derecho de punta a punta, incluidas oposición y portabilidad (GA4 → exportación de datos del usuario);
+     - [ ] ajustar los textos si el reglamento exige algo más.
+   - **Pruebas con fecha simulada** (`vi.setSystemTime` y `page.clock` en Playwright):
+     - el 14-oct-2027 rige el texto 19.628;
+     - el 15-oct-2027 el banner reaparece y muestra el texto 21.719;
+     - `cc_cookie` nunca vence después de la fecha;
+     - si se cambia `LEY_21719_VIGENCIA`, todo se mueve con ella.
+10. **Pruebas:**
    - **Unitarias**, con 100 % de cobertura: parámetros de `config`, opciones de `cc_cookie`, `buildPrivacyPage` y presencia de cada derecho.
    - **E2E:** que las cookies tras aceptar no tengan `expires` (son de sesión) y lleven `SameSite=Strict` y `Secure`; que `/privacidad.html` cargue sin JS y liste los derechos; que el enlace aparezca en el banner y en el pie; que no haya peticiones a Google antes de aceptar.
 
@@ -134,6 +151,8 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 - [ ] El aviso identifica la norma vigente en Chile (19.628) y anuncia la 21.719 desde el 15-oct-2027.
 - [ ] `/privacidad.html` tiene title, description, canonical y JSON-LD `WebPage` + `FAQPage` válidos, y aparece en `sitemap.xml` y `llms.txt`.
 - [ ] Existen `docs/gobernanza-datos.md` y el procedimiento de incidentes en `SECURITY.md`; la plantilla de spec y el checklist del PR tienen la sección "Datos personales"; el README explica la responsabilidad de quien hace un fork.
+- [ ] El consentimiento vence antes del 15-oct-2027; ese día el banner pide un nuevo consentimiento con el texto de la 21.719, probado con fecha simulada.
+- [ ] `ley-21719.yml` abre los issues de recordatorio a los 90, 30 y 7 días.
 - [ ] Sin consentimiento no sale ninguna petición a Google; GPC sigue respetándose.
 - [ ] 100 % de cobertura unitaria; la E2E completa en verde.
 
