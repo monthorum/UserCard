@@ -298,6 +298,37 @@ test.describe('SEO técnico y AEO', () => {
     });
   });
 
+  test.describe('página de privacidad sin JavaScript (spec 07)', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('muestra los derechos, cómo ejercerlos, las normas oficiales y los términos, sin recursos de otros dominios', async ({ page }) => {
+      const external = [];
+      page.on('request', (req) => {
+        if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
+      });
+      await page.goto('./privacidad.html');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/privacidad.html');
+      for (const name of ['Tus derechos', 'Cómo ejercerlos', 'Normas que protegen tus datos', 'Términos de uso', 'English summary']) {
+        await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+      }
+      const rights = page.locator('#derechos tbody tr');
+      await expect(rights).toHaveCount(9);
+      await expect(page.locator('#ejercer')).toContainText('máximo de 2 días hábiles');
+      for (const href of [
+        'https://www.bcn.cl/leychile/navegar?idNorma=141599',
+        'https://www.bcn.cl/leychile/navegar?idNorma=1209272',
+        'https://eur-lex.europa.eu/eli/reg/2016/679/oj',
+        'https://gdpr-info.eu/',
+      ]) {
+        await expect(page.locator(`#normas a[href="${href}"]`)).toHaveAttribute('rel', 'noopener noreferrer');
+      }
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+      expect(graph.map((n) => n['@type'])).toEqual(['WebPage', 'BreadcrumbList', 'FAQPage']);
+      await expect(page.locator('script[type="module"]')).toHaveCount(0);
+      expect(external).toEqual([]);
+    });
+  });
+
   test('canonical, Open Graph y JSON-LD coinciden con el perfil', async ({ page }) => {
     await page.goto('./?utm_source=prueba');
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/');
@@ -320,11 +351,20 @@ test.describe('SEO técnico y AEO', () => {
     const sitemap = await get('sitemap.xml');
     expect(sitemap.status()).toBe(200);
     expect(await sitemap.text()).toContain(`<lastmod>${profile.updatedAt}</lastmod>`);
+    expect(await sitemap.text()).toContain('<loc>https://monthorum.github.io/UserCard/privacidad.html</loc>');
+    expect((await get('privacidad.html')).status()).toBe(200);
     expect(await (await get('llms.txt')).text()).toContain(`# ${profile.name}`);
     expect(await (await get('robots.txt')).text()).toContain('Sitemap: https://monthorum.github.io/UserCard/sitemap.xml');
     const og = await get('og.png');
     expect(og.status()).toBe(200);
     expect(og.headers()['content-type']).toContain('image/png');
+  });
+
+  test('spec 07: el pie lleva a "Privacidad y términos de uso"', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('privacy-link').click();
+    await expect(page).toHaveURL(/privacidad\.html$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Privacidad y términos de uso' })).toBeVisible();
   });
 
   test('React toma el HTML prerenderizado sin errores de hidratación', async ({ page }) => {
@@ -406,6 +446,52 @@ test.describe('Cookies y Google Analytics', () => {
     await page.getByTestId('cookie-preferences').click();
     await page.locator('#cc-main .pm').getByRole('button', { name: 'Rechazar todo' }).click();
     await expect.poll(async () => (await context.cookies()).some((c) => c.name.startsWith('_ga'))).toBe(false);
+  });
+
+  test('spec 07: la elección queda en localStorage (no como cookie) y GA se configura con cookies de sesión seguras', async ({
+    page,
+    context,
+  }) => {
+    await fakeGoogle(page, []);
+    await page.goto('./');
+    await expect(page.locator('#cc-main .cm').getByRole('link', { name: 'Ver tus derechos →' })).toHaveAttribute(
+      'href',
+      './privacidad.html#derechos',
+    );
+    await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+    const stored = JSON.parse(await page.evaluate(() => localStorage.getItem('cc_cookie')));
+    expect(stored.categories).toEqual(['necessary', 'analytics']);
+    expect(stored.revision).toBe(0);
+    expect((await context.cookies()).some((c) => c.name === 'cc_cookie')).toBe(false);
+    const config = await page.evaluate(() => window.dataLayer.map((a) => Array.from(a)).find((a) => a[0] === 'config'));
+    expect(config[2]).toMatchObject({
+      cookie_domain: '127.0.0.1',
+      cookie_expires: 0,
+      cookie_flags: 'SameSite=Strict;Secure',
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+    });
+  });
+
+  test('spec 07: el 15-oct-2027 el banner vuelve a pedir el consentimiento (Ley 21.719)', async ({ context }) => {
+    // New pages of the context don't get the beforeEach init script of `page`: same visitor setup here.
+    await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
+    const before = await context.newPage();
+    await before.clock.install({ time: new Date('2027-10-14T12:00:00-03:00') });
+    await before.goto('./');
+    await before.locator('#cc-main').getByRole('button', { name: 'Rechazar todo' }).first().click();
+    // The last day before the law the choice is still saved, and it expires exactly when the law starts.
+    await expect.poll(() => before.evaluate(() => localStorage.getItem('cc_cookie'))).not.toBeNull();
+    const stored = JSON.parse(await before.evaluate(() => localStorage.getItem('cc_cookie')));
+    expect(stored.expirationTime).toBe(Date.parse('2027-10-15T00:00:00-03:00'));
+    await before.reload();
+    await before.waitForTimeout(1000);
+    await expect(before.locator('#cc-main .cm')).toBeHidden();
+    await before.close();
+    const after = await context.newPage();
+    await after.clock.install({ time: new Date('2027-10-15T09:00:00-03:00') });
+    await after.goto('./');
+    await expect(after.locator('#cc-main .cm')).toBeVisible();
   });
 
   for (const [caso, handler] of [

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
 import { readBrowser, subscribe } from './lib/browserSnapshot.js';
-import { showCookiePreferences } from './lib/consent.js';
+import { PRIVACY_URL, showCookiePreferences } from './lib/consent.js';
 import { track } from './lib/track.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -74,7 +74,11 @@ export default function App() {
           Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time> ·{' '}
           <button type="button" className="link-button" onClick={() => showCookiePreferences()} data-testid="cookie-preferences">
             Preferencias de cookies
-          </button>
+          </button>{' '}
+          ·{' '}
+          <a href={PRIVACY_URL} data-testid="privacy-link">
+            Privacidad y términos
+          </a>
         </footer>
       </main>
     </div>

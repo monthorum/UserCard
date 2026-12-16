@@ -433,3 +433,107 @@ button.button {
   text-decoration: underline;
   cursor: pointer;
 }
+
+/* Privacy and terms page (spec 07): plain static HTML, readable without JavaScript. */
+.legal {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.legal h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  margin: 0.5rem 0;
+}
+
+.legal section {
+  margin-top: 2.5rem;
+  scroll-margin-top: 1rem;
+}
+
+.legal h2 {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+}
+
+.legal a {
+  color: var(--accent);
+}
+
+.legal .toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.legal .toc a {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  text-decoration: none;
+}
+
+.legal .table-wrap {
+  overflow-x: auto;
+}
+
+.legal table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.legal caption {
+  text-align: left;
+  color: var(--muted);
+  padding-bottom: 0.5rem;
+}
+
+.legal th,
+.legal td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.legal thead th {
+  background: var(--surface);
+}
+
+.legal code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.3rem;
+}
+
+.legal .regimen {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.5rem 1.25rem;
+  margin: 1rem 0;
+  background: var(--surface);
+}
+
+.legal .laws li,
+.legal ol li {
+  margin-bottom: 0.6rem;
+}
+
+.legal dt {
+  font-weight: 700;
+  margin-top: 1rem;
+}
+
+.legal dd {
+  margin: 0.25rem 0 0;
+  color: var(--accent-soft);
+}
+
+.legal .breadcrumb {
+  margin-bottom: 1rem;
+}

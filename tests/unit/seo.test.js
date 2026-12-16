@@ -136,9 +136,10 @@ describe('buildHeadTags', () => {
 });
 
 describe('archivos generados', () => {
-  it('sitemap.xml con una URL y lastmod = updatedAt', () => {
+  it('sitemap.xml con el portafolio (lastmod = updatedAt) y la página de privacidad (lastmod = fecha del aviso)', () => {
     const xml = buildSitemap(profile);
     expect(xml).toContain(`<loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}privacidad.html</loc><lastmod>2026-12-16</lastmod>`);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 
@@ -147,6 +148,7 @@ describe('archivos generados', () => {
     expect(md.startsWith(`# ${profile.name}\n`)).toBe(true);
     for (const group of profile.skills) expect(md).toContain(`- **${group.category}:** ${group.items.join(', ')}`);
     expect(md).toContain(`- [LinkedIn](${profile.contact.linkedin})`);
+    expect(md).toContain(`- [Privacidad y términos de uso](${SITE_URL}privacidad.html)`);
     const linked = profile.projects.find((p) => p.url);
     expect(md).toContain(`[${linked.name}](${linked.url})`);
     const plain = buildLlmsTxt({ ...profile, projects: [{ name: 'P', description: 'd' }], certifications: [{ name: 'C', issuer: 'I' }] });
