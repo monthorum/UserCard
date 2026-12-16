@@ -63,6 +63,10 @@ Proyecto **público y sin fines de lucro**, pensado como aporte para que otras p
 - **No se licencia el contenido personal de Manuel**: `src/data/profile.json`, la textura de `src/assets/card.glb` (foto, nombre y QR), `public/og.png` y su foto. Reemplázalos por los tuyos.
 - **Créditos:** la credencial 3D con cinta se basa en el artículo de Paul Henschel en Vercel, [Building an interactive 3D event badge with React Three Fiber](https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber). Manuel agregó el QR en el reverso, la parte de CV y el botón Copiar skills. Detalle en `CREDITS.md`.
 
+### Si adaptas el proyecto, los datos de tu sitio son tu responsabilidad
+
+Al publicar tu versión pasas a ser el responsable del tratamiento de los datos de tus visitas. Cambia el ID de Google Analytics (`src/lib/analytics.js`), el responsable, el contacto y las normas (`src/lib/legal.js`), y revisa `docs/gobernanza-datos.md`. La página `privacidad.html` se genera con esos datos.
+
 ### Adaptarlo a tu perfil
 
 1. Haz un *fork* y cambia `src/data/profile.json` con tus datos: es la única fuente del sitio, del SEO y del texto de "Copiar skills".
