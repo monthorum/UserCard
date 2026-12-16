@@ -1,10 +1,8 @@
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useState, useSyncExternalStore } from 'react';
+import { readBrowser, subscribe } from './lib/browserSnapshot.js';
 import profileData from './data/profile.json';
-import { hasWebGL } from './lib/webgl.js';
-import { parseStrapVariant } from './components/badge/strapVariant.js';
-import { createStrapStatsSummary } from './components/badge/strapStats.js';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
-import { Certifications, Experience, Hero, Projects, Skills } from './components/ProfileSections.jsx';
+import { Certifications, Experience, Faq, Hero, Projects, Skills } from './components/ProfileSections.jsx';
 
 const BadgeScene = lazy(() => import('./components/badge/BadgeScene.jsx'));
 
@@ -21,11 +19,9 @@ function BadgeFallback({ message }) {
 }
 
 export default function App() {
-  const canRender3D = useMemo(() => hasWebGL(), []);
-  const strapVariant = useMemo(() => parseStrapVariant(window.location.search), []);
-  // ?debug=cinta: the strap's mesh measurements go to window.__strapStats (for the stress tests).
-  const strapStats = useMemo(() => createStrapStatsSummary(window.location.search), []);
+  const browser = useSyncExternalStore(subscribe, readBrowser, () => null);
   const [flipped, setFlipped] = useState(false);
+  const canRender3D = browser?.canRender3D ?? false;
   const formattedDate = new Date(`${profile.updatedAt}T12:00:00`).toLocaleDateString('es-CL', {
     day: 'numeric',
     month: 'long',
@@ -35,10 +31,12 @@ export default function App() {
   return (
     <div className="layout">
       <div className="badge-area">
-        {canRender3D ? (
+        {!browser ? (
+          <BadgeFallback message="Cargando tarjeta 3D…" />
+        ) : canRender3D ? (
           <ErrorBoundary fallback={<BadgeFallback message="La tarjeta 3D no está disponible en este dispositivo." />}>
             <Suspense fallback={<BadgeFallback message="Cargando tarjeta 3D…" />}>
-              <BadgeScene strapVariant={strapVariant} flipped={flipped} strapStats={strapStats} />
+              <BadgeScene strapVariant={browser.strapVariant} flipped={flipped} strapStats={browser.strapStats} />
             </Suspense>
           </ErrorBoundary>
         ) : (
@@ -66,6 +64,7 @@ export default function App() {
         <Projects projects={profile.projects} />
         <Experience experience={profile.experience} />
         <Certifications certifications={profile.certifications} />
+        <Faq profile={profile} />
         <footer className="muted">
           Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time>
         </footer>

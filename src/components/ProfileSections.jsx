@@ -1,5 +1,6 @@
 import CopySkills from './CopySkills.jsx';
 import ExternalLink from './ExternalLink.jsx';
+import { buildFaq } from '../lib/seo.js';
 
 export function Hero({ profile }) {
   const { name, title, location, summary, contact } = profile;
@@ -115,6 +116,23 @@ export function Certifications({ certifications }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** Frequently asked questions (spec 02, AEO): the same answers the FAQPage JSON-LD carries. */
+export function Faq({ profile }) {
+  return (
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Preguntas frecuentes</h2>
+      <dl className="faq">
+        {buildFaq(profile).map(({ question, answer }) => (
+          <div key={question} data-testid="faq-item">
+            <dt>{question}</dt>
+            <dd>{answer}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

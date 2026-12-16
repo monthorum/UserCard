@@ -116,3 +116,16 @@ describe('Secciones del perfil', () => {
     expect(screen.getByText('· Platzi', { exact: false }).textContent).not.toContain(',');
   });
 });
+
+describe('Faq', () => {
+  it('muestra las mismas preguntas y respuestas que el JSON-LD', async () => {
+    const { Faq } = await import('../../src/components/ProfileSections.jsx');
+    const { buildFaq } = await import('../../src/lib/seo.js');
+    render(<Faq profile={profile} />);
+    const items = screen.getAllByTestId('faq-item');
+    expect(items.map((item) => [item.querySelector('dt').textContent, item.querySelector('dd').textContent])).toEqual(
+      buildFaq(profile).map((q) => [q.question, q.answer]),
+    );
+    expect(screen.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeTruthy();
+  });
+});

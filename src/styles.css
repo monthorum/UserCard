@@ -376,3 +376,19 @@ button.button {
 .card-head .copy-skills {
   margin-left: auto;
 }
+
+/* Spec 02: frequently asked questions (AEO). */
+.faq {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+}
+
+.faq dt {
+  font-weight: 700;
+}
+
+.faq dd {
+  margin: 0.25rem 0 0;
+  color: #d4d4d4;
+}

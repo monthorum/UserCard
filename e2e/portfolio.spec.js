@@ -136,7 +136,9 @@ test.describe('Copiar skills', () => {
     profile.skills.forEach((group, i) => expect(lines[i + 1]).toBe(`${group.category}: ${group.items.join(', ')}`));
     expect(lines.at(-2)).toBe(`LinkedIn: ${profile.contact.linkedin}`);
     expect(lines.at(-1)).toBe(`Portafolio: ${portfolio}`);
-    await expect(button).toHaveText('Copiar skills', { timeout: 4000 });
+    // It goes back after 2 s (the unit test checks the exact time with fake timers). On CI the page
+    // shares 2 cores with a software-rendered 3D canvas and the timer can fire late: wait up to 15 s.
+    await expect(button).toHaveText('Copiar skills', { timeout: 15_000 });
   });
 
   test('con teclado (Enter y Espacio) y por categoría', async ({ page, context }) => {
@@ -279,6 +281,59 @@ test.describe('Cinta llevada al extremo (?debug=cinta)', () => {
       expect(problems).toEqual([]);
     });
   }
+});
+
+// Spec 02: search engines and AI crawlers that don't run JavaScript must still read the whole profile.
+test.describe('SEO técnico y AEO', () => {
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('el HTML publicado ya trae el perfil completo y las preguntas frecuentes', async ({ page }) => {
+      await page.goto('./');
+      await expect(page.getByRole('heading', { level: 1, name: profile.name })).toBeVisible();
+      for (const group of profile.skills) await expect(page.getByText(group.items[0], { exact: true }).first()).toBeAttached();
+      for (const job of profile.experience) await expect(page.getByText(job.company).first()).toBeAttached();
+      await expect(page.getByRole('heading', { name: 'Preguntas frecuentes' })).toBeVisible();
+      await expect(page.locator(`a[href="mailto:${profile.contact.email}"]`).first()).toBeAttached();
+    });
+  });
+
+  test('canonical, Open Graph y JSON-LD coinciden con el perfil', async ({ page }) => {
+    await page.goto('./?utm_source=prueba');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/');
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://monthorum.github.io/UserCard/og.png');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-CL');
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(blocks).toHaveLength(1);
+    const graph = JSON.parse(blocks[0])['@graph'];
+    const person = graph.find((node) => node['@type'] === 'Person');
+    expect(person.name).toBe(profile.name);
+    expect(person.sameAs).toEqual([profile.contact.linkedin, profile.contact.github]);
+    expect(person.knowsAbout).toHaveLength(profile.skills.reduce((n, g) => n + g.items.length, 0));
+    const faq = graph.find((node) => node['@type'] === 'FAQPage').mainEntity;
+    const visible = await page.getByTestId('faq-item').locator('dt').allTextContents();
+    expect(faq.map((q) => q.name)).toEqual(visible);
+  });
+
+  test('sitemap.xml, llms.txt, robots.txt y og.png se publican', async ({ request, baseURL }) => {
+    const get = (path) => request.get(new URL(path, baseURL).href);
+    const sitemap = await get('sitemap.xml');
+    expect(sitemap.status()).toBe(200);
+    expect(await sitemap.text()).toContain(`<lastmod>${profile.updatedAt}</lastmod>`);
+    expect(await (await get('llms.txt')).text()).toContain(`# ${profile.name}`);
+    expect(await (await get('robots.txt')).text()).toContain('Sitemap: https://monthorum.github.io/UserCard/sitemap.xml');
+    const og = await get('og.png');
+    expect(og.status()).toBe(200);
+    expect(og.headers()['content-type']).toContain('image/png');
+  });
+
+  test('React toma el HTML prerenderizado sin errores de hidratación', async ({ page }) => {
+    const problems = watchPage(page);
+    await page.goto('./');
+    await expect(page.getByTestId('flip-button')).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1000);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('Casos negativos', () => {

@@ -1,0 +1,174 @@
+import { SITE_URL } from './site.js';
+
+// Everything here is generated from profile.json (spec 02): never write SEO data by hand.
+export const OG_IMAGE = `${SITE_URL}og.png`;
+export const DESCRIPTION_MAX = 155;
+
+const AUTOMATION = 'Automatización de pruebas';
+const AI = 'IA aplicada a QA';
+
+const itemsOf = (profile, category) => profile.skills.find((group) => group.category === category)?.items ?? [];
+const list = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : items.join(''));
+
+/** "Santiago, Chile · Remoto o híbrido" → { place: "Santiago, Chile", city: "Santiago", country: "Chile", modality }. */
+export function parseLocation(location) {
+  const [place, modality = ''] = location.split('·').map((part) => part.trim());
+  const [city, country = ''] = place.split(',').map((part) => part.trim());
+  return { place, city, country, modality };
+}
+
+/** Meta description: name, title and the first sentence of the summary, cut at a word under 155 characters. */
+export function buildDescription(profile) {
+  const firstSentence = profile.summary.split(/(?<=\.)\s/)[0];
+  const full = `${profile.name}, ${profile.title}. ${firstSentence}`;
+  if (full.length <= DESCRIPTION_MAX) return full;
+  return `${full.slice(0, DESCRIPTION_MAX - 1).replace(/\s+\S*$/, '')}…`;
+}
+
+/**
+ * Frequently asked questions for answer engines (AEO). Each answer opens with the direct answer in
+ * one sentence, and only says what profile.json says. A question without data is left out.
+ */
+export function buildFaq(profile) {
+  const { name, title, summary, contact } = profile;
+  const { place, modality } = parseLocation(profile.location);
+  const faq = [{ question: `¿Qué hace ${name}?`, answer: `${name} es ${title} en ${place}. ${summary}` }];
+  const automation = itemsOf(profile, AUTOMATION);
+  if (automation.length) {
+    faq.push({ question: '¿Qué herramientas de automatización usa?', answer: `Automatiza pruebas con ${list(automation)}.` });
+  }
+  const ai = itemsOf(profile, AI);
+  if (ai.length) {
+    faq.push({ question: '¿Trabaja con IA aplicada a QA?', answer: `Sí. Aplica ${list(ai)} en su trabajo de QA.` });
+  }
+  if (modality) {
+    faq.push({
+      question: '¿Está disponible para trabajo remoto o híbrido?',
+      answer: `Sí. Está en ${place} y acepta trabajo ${modality.toLowerCase()}.`,
+    });
+  }
+  faq.push({
+    question: `¿Cómo contactar a ${name}?`,
+    answer: `Por correo a ${contact.email}, por LinkedIn (${contact.linkedin}) o en GitHub (${contact.github}).`,
+  });
+  return faq;
+}
+
+/** JSON-LD graph: ProfilePage → Person, WebSite and FAQPage. */
+export function buildJsonLd(profile) {
+  const { city, country } = parseLocation(profile.location);
+  const person = {
+    '@type': 'Person',
+    '@id': `${SITE_URL}#manuel`,
+    name: profile.name,
+    jobTitle: profile.title,
+    description: profile.summary,
+    url: SITE_URL,
+    image: OG_IMAGE,
+    address: { '@type': 'PostalAddress', addressLocality: city, addressCountry: country },
+    sameAs: [profile.contact.linkedin, profile.contact.github],
+    knowsAbout: profile.skills.flatMap((group) => group.items),
+    hasCredential: profile.certifications.map((cert) => ({
+      '@type': 'EducationalOccupationalCredential',
+      name: cert.name,
+      credentialCategory: 'certificate',
+      recognizedBy: { '@type': 'Organization', name: cert.issuer },
+      ...(cert.year ? { dateCreated: cert.year } : {}),
+      ...(cert.url ? { url: cert.url } : {}),
+    })),
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'ProfilePage',
+        '@id': SITE_URL,
+        url: SITE_URL,
+        name: `${profile.name} · ${profile.title}`,
+        inLanguage: 'es-CL',
+        dateModified: profile.updatedAt,
+        mainEntity: { '@id': person['@id'] },
+      },
+      person,
+      { '@type': 'WebSite', '@id': `${SITE_URL}#sitio`, url: SITE_URL, name: `${profile.name} · Portafolio`, inLanguage: 'es-CL' },
+      {
+        '@type': 'FAQPage',
+        '@id': `${SITE_URL}#preguntas`,
+        mainEntity: buildFaq(profile).map(({ question, answer }) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
+      },
+    ],
+  };
+}
+
+const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Tags for <head>: canonical, description, robots, Open Graph, Twitter Card and the JSON-LD. */
+export function buildHeadTags(profile) {
+  const title = `${profile.name} · ${profile.title}`;
+  const description = buildDescription(profile);
+  // "<" is escaped inside the JSON so no string in profile.json can close the script tag.
+  const jsonLd = JSON.stringify(buildJsonLd(profile)).replace(/</g, '\\u003c');
+  const meta = [
+    ['name', 'description', description],
+    ['name', 'robots', 'index, follow, max-image-preview:large'],
+    ['property', 'og:type', 'profile'],
+    ['property', 'og:url', SITE_URL],
+    ['property', 'og:title', title],
+    ['property', 'og:description', description],
+    ['property', 'og:image', OG_IMAGE],
+    ['property', 'og:image:width', '1200'],
+    ['property', 'og:image:height', '630'],
+    ['property', 'og:locale', 'es_CL'],
+    ['name', 'twitter:card', 'summary_large_image'],
+    ['name', 'twitter:title', title],
+    ['name', 'twitter:description', description],
+    ['name', 'twitter:image', OG_IMAGE],
+  ];
+  return [
+    `<link rel="canonical" href="${SITE_URL}" />`,
+    ...meta.map(([key, name, content]) => `<meta ${key}="${name}" content="${escapeAttr(content)}" />`),
+    `<script type="application/ld+json">${jsonLd}</script>`,
+  ].join('\n    ');
+}
+
+/** sitemap.xml with the one URL, lastmod = profile.updatedAt. */
+export function buildSitemap(profile) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    `  <url><loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod></url>`,
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+/** llms.txt (llmstxt.org): the profile as Markdown for language models. */
+export function buildLlmsTxt(profile) {
+  const lines = [`# ${profile.name}`, '', `> ${profile.title} · ${profile.location}`, '', profile.summary, '', '## Skills', ''];
+  for (const group of profile.skills) lines.push(`- **${group.category}:** ${group.items.join(', ')}`);
+  lines.push('', '## Experiencia', '');
+  for (const job of profile.experience) lines.push(`- **${job.company}** · ${job.role} (${job.period})`);
+  lines.push('', '## Proyectos', '');
+  for (const project of profile.projects)
+    lines.push(`- ${project.url ? `[${project.name}](${project.url})` : project.name}: ${project.description}`);
+  lines.push('', '## Certificaciones', '');
+  for (const cert of profile.certifications) lines.push(`- ${cert.name} · ${cert.issuer}${cert.year ? ` (${cert.year})` : ''}`);
+  lines.push('', '## Contacto', '');
+  lines.push(
+    `- [Portafolio](${SITE_URL})`,
+    `- [LinkedIn](${profile.contact.linkedin})`,
+    `- [GitHub](${profile.contact.github})`,
+    `- Correo: ${profile.contact.email}`,
+    '',
+  );
+  return lines.join('\n');
+}
+
+/** robots.txt for /UserCard/ (informative: crawlers only read the domain root's, see docs/raiz-dominio/). */
+export function buildRobots() {
+  return ['User-agent: *', 'Allow: /', '', `Sitemap: ${SITE_URL}sitemap.xml`, ''].join('\n');
+}
