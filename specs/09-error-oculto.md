@@ -1,6 +1,6 @@
 # SPEC 09 — "El error oculto": convertir el zigzag de la cinta en un juego
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 (respuestas con alternativas)
 > **Depende de:** SPEC 03 (eventos con consentimiento) y SPEC 07 (datos personales)
 > **Fecha:** 2026-12-16
@@ -65,14 +65,30 @@ Ninguno. El puntaje vive en memoria mientras dura la visita: no se guarda en `lo
 
 ## Criterios de aceptación
 
-- [ ] Los umbrales `ZIGZAG_ON` y `CALMA` están medidos con `@cinta-estres` y anotados aquí.
-- [ ] Un giro extremo suma puntos según su velocidad; al calmarse salen fuegos artificiales en blanco y negro y la tarjeta "¡Felicitaciones! Encontraste el error oculto" con el puntaje.
-- [ ] Un movimiento normal o un giro corto no activan nada.
-- [ ] Con `prefers-reduced-motion` no hay animación de fuegos.
-- [ ] Accesible: anuncio por `aria-live`, foco dentro de la tarjeta de puntaje y cierre con Escape.
-- [ ] Blanco y negro, 100 % de cobertura y E2E en verde, incluidas las de la cinta en uso normal.
+- [x] Los umbrales (`ZIGZAG_TWIST` = π y `CALMA`) están medidos con `@cinta-estres` y anotados aquí.
+- [x] Un giro extremo suma puntos según su velocidad; al calmarse salen fuegos artificiales en blanco y negro y la tarjeta "¡Felicitaciones! Encontraste el error oculto" con el puntaje.
+- [x] Un movimiento normal o un giro corto no activan nada.
+- [x] Con `prefers-reduced-motion` no hay animación de fuegos.
+- [x] Accesible: anuncio por `aria-live`, foco dentro de la tarjeta de puntaje y cierre con Escape.
+- [x] Blanco y negro, 100 % de cobertura y E2E en verde, incluidas las de la cinta en uso normal.
 
 ---
+
+## Medición (2026-12-16, `?debug=cinta`, Chrome con SwiftShader)
+
+| Caso | Velocidad angular máx. | Torsión máx. de la cinta |
+|---|---|---|
+| Arrastre normal | 1,9 rad/s | 0,76 rad |
+| Lanzamientos y latigazos con el mouse (los más fuertes que se logran a ~22 fps) | 7–10 rad/s | 2,5–3,07 rad |
+| Giro extremo (`window.__spinCard(30)` × 25) | ~58 rad/s | 20–100 rad |
+
+- **El zigzag lo dibuja la torsión, no la velocidad.** Cada media vuelta (π rad) de `path.twist` es un pico de la cinta; con la velocidad sola, sin torsión, no aparece. Por eso `ZIGZAG_TWIST = π`.
+- **`CALMA`:** menos de 0,6 rad/s durante 1,2 s. Después de un giro extremo se llega en 3 a 7 s.
+- Con el mouse, una GPU sin aceleración no alcanza el giro del video. Las E2E usan `window.__spinCard`, que solo existe con `?debug=cinta`.
+
+### Hallazgo: la tarjeta podía quedar girando para siempre
+
+En 1 de cada 3 giros extremos (en móvil) la tarjeta quedaba girando a ~50 rad/s, con una torsión de ~97 rad que no bajaba. **Causa:** `yawSpring` empujaba `0,125 × (objetivo − yaw)` en cada cuadro; con ~97 rad eso daba 12 rad/s por cuadro y se pasaba de largo en cada cuadro. **Corrección:** el error se limita a ±π, la misma fuerza que al dar vuelta la tarjeta. La prueba posterior terminó 6 de 6 giros extremos y quedó en calma. El zigzag del juego no cambia: sigue apareciendo mientras se desenrolla.
 
 ## Decisiones de la persona (2026-12-16)
 
