@@ -1,10 +1,10 @@
 # SPEC 09 — "El error oculto": convertir el zigzag de la cinta en un juego
 
-> **Estado:** Borrador
-> **Aprobado por:** —
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 (respuestas con alternativas)
 > **Depende de:** SPEC 03 (eventos con consentimiento) y SPEC 07 (datos personales)
 > **Fecha:** 2026-12-16
-> **Objetivo:** Que el zigzag de la cinta, que aparece cuando la tarjeta gira muy rápido, sea un **easter egg**: quien lo provoca suma puntos según la velocidad del giro y, cuando la tarjeta se calma, ve **fuegos artificiales** y su **puntaje** con un "¡Congratulations! Encontraste el error oculto". Es un guiño de QA: encontrar el bug es el premio.
+> **Objetivo:** Que el zigzag de la cinta, que aparece cuando la tarjeta gira muy rápido, sea un **easter egg**: quien lo provoca suma puntos según la velocidad del giro y, cuando la tarjeta se calma, ve **fuegos artificiales** y su **puntaje** con un "¡Felicitaciones! Encontraste el error oculto". Es un guiño de QA: encontrar el bug es el premio.
 
 ---
 
@@ -35,7 +35,7 @@ Es el mismo fenómeno que mide `strapStats` (quads torcidos o invertidos y salto
 4. **Al terminar:**
    - **Fuegos artificiales en blanco y negro**, dibujados en un `<canvas>` 2D encima de la escena: partículas blancas y grises, con estelas que se desvanecen, durante unos 2,5 s. Sin colores, como exige la regla del blanco y negro. Si hay `prefers-reduced-motion`, no hay animación, solo un destello estático.
    - **Tarjeta de puntaje** con el estilo de `.card`:
-     - título "¡Congratulations!";
+     - título "¡Felicitaciones!";
      - "Encontraste el error oculto";
      - el puntaje en grande;
      - "Tu mejor puntaje en esta visita: N";
@@ -66,7 +66,7 @@ Ninguno. El puntaje vive en memoria mientras dura la visita: no se guarda en `lo
 ## Criterios de aceptación
 
 - [ ] Los umbrales `ZIGZAG_ON` y `CALMA` están medidos con `@cinta-estres` y anotados aquí.
-- [ ] Un giro extremo suma puntos según su velocidad; al calmarse salen fuegos artificiales en blanco y negro y la tarjeta "¡Congratulations! Encontraste el error oculto" con el puntaje.
+- [ ] Un giro extremo suma puntos según su velocidad; al calmarse salen fuegos artificiales en blanco y negro y la tarjeta "¡Felicitaciones! Encontraste el error oculto" con el puntaje.
 - [ ] Un movimiento normal o un giro corto no activan nada.
 - [ ] Con `prefers-reduced-motion` no hay animación de fuegos.
 - [ ] Accesible: anuncio por `aria-live`, foco dentro de la tarjeta de puntaje y cierre con Escape.
@@ -74,8 +74,8 @@ Ninguno. El puntaje vive en memoria mientras dura la visita: no se guarda en `lo
 
 ---
 
-## Preguntas abiertas para la persona
+## Decisiones de la persona (2026-12-16)
 
-1. **Contador en vivo** mientras gira: ¿lo mostramos (recomendado, da pistas de que hay algo) o el puntaje aparece solo al final, como sorpresa?
-2. **Pista para descubrirlo:** ¿lo dejamos 100 % oculto o agregamos una pista discreta? Por ejemplo, en la consola del navegador: "🐞 Hay un error oculto en la cinta. ¿Lo encuentras?". Sería un guiño para otros QA y desarrolladores.
-3. **Texto de la tarjeta:** ¿"¡Congratulations!" en inglés, como lo pediste, o "¡Felicitaciones!"?
+1. **Contador en vivo:** sí. Mientras gira aparece la píldora "🐞 +N".
+2. **Pista en la consola:** sí. Al cargar la página, una sola vez: `🐞 Hay un error oculto en la cinta. ¿Lo encuentras?`
+3. **Texto:** "**¡Felicitaciones!**", en español como el resto del sitio. Reemplaza "¡Congratulations!" en el alcance y en los criterios.
