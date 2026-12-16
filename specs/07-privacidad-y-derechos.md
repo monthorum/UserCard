@@ -1,7 +1,7 @@
 # SPEC 07 — Privacidad, cookies seguras y derechos de los usuarios
 
-> **Estado:** Borrador
-> **Aprobado por:** —
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 ("ok adelante" a las 5 recomendaciones, después de las pruebas en navegador)
 > **Depende de:** SPEC 02 (prerender) y SPEC 03 (consentimiento y GA4)
 > **Fecha:** 2026-12-16
 > **Objetivo:** Que quien entre al portafolio sepa, en el mismo sitio y en lenguaje claro, qué datos se tratan, dónde, por cuánto tiempo y **qué derechos tiene y cómo ejercerlos**, según la ley de su región. Además, las cookies deben quedar con la configuración más estricta que permite un sitio estático, alineada con OWASP Top 10.
@@ -68,7 +68,7 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
    | Retirar el consentimiento en cualquier momento | ✓ | ✓ | art. 7(3) |
    | Reclamar ante la autoridad | Tribunales (habeas data, art. 16) | Agencia de Protección de Datos Personales | Autoridad de control del país UE |
 
-   - **Cómo ejercerlos:** se escribe a `manuelmendozatapia02@gmail.com` con el asunto "Derechos de datos". Es **gratis**, con respuesta en un **máximo de 15 días hábiles** (el plazo más corto entre las normas). Para ubicar los datos en GA4 basta con la fecha aproximada de la visita: no se pide nada más.
+   - **Cómo ejercerlos:** se escribe a `manuelmendozatapia02@gmail.com` con el asunto "Derechos de datos". Es **gratis**, con respuesta en un **máximo de 2 días hábiles** (Ley 19.628, art. 16). Para ubicar los datos en GA4 basta con la fecha aproximada de la visita: no se pide nada más.
    - **Atajo inmediato:** el botón "Preferencias de cookies" retira el consentimiento y borra `_ga` al instante.
 5. **Aviso de privacidad completo** (la página y `docs/privacidad.md` con el mismo contenido):
    - responsable y contacto;
@@ -187,13 +187,24 @@ Se elige el **estándar del RGPD**, el más exigente, para cumplir con un solo b
 
 ---
 
-## Preguntas abiertas para la persona
+## Decisiones de la persona (2026-12-16, tras pruebas en Chrome real)
 
-1. **Duración de `cc_cookie`:**
-   - (a) **de sesión**: el banner aparece en cada visita y es lo más estricto;
-   - (b) **30 días**: recomendado, porque recuerda la elección sin molestar y las cookies de Google siguen siendo de sesión.
-2. **Plazo de respuesta** a solicitudes de derechos: ¿15 días hábiles está bien?
-3. **Resumen en inglés** en la página de privacidad, para visitas de la UE y EE. UU.: ¿sí o no?
-4. **HttpOnly real:**
-   - (a) dejar `Secure` y `SameSite=Strict` en todas y aceptar que HttpOnly no es posible sin servidor (recomendado, costo 0);
-   - (b) dominio propio y GTM del lado del servidor (Cloud Run, con un costo mensual aproximado de USD 0 a 50 según tráfico), en una spec 08 aparte.
+Pruebas hechas: perfil persistente de Chrome, cerrar y reabrir, HTTPS local y vanilla-cookieconsent 3.3.1.
+
+| Prueba | Resultado |
+|---|---|
+| `expiresAfterDays: 0` | Cookie sin `expires`. Al reabrir el navegador, el banner vuelve a salir. |
+| `expiresAfterDays: 30` | Vence en 30 días y el banner no vuelve. |
+| Tope de la ley con fecha simulada 2027-10-01 | Dura 13 días y vence antes del 15-oct-2027. |
+| Tope de la ley con fecha simulada 2027-10-15 | Duraba 0 días: el banner salía en cada visita después de la ley. **Corregido:** el tope solo aplica antes de la fecha. |
+| `document.cookie` con `HttpOnly` | **El navegador la rechaza**: queda confirmado que HttpOnly no es posible sin servidor. |
+| `SameSite=Strict` y `Secure` | Se aplican en los tres casos. |
+| Contenido de `cc_cookie` | Categorías, revisión, fechas del consentimiento, idioma y un UUID al azar: ningún dato personal. |
+
+1. **Duración de la elección:** 30 días, con tope en la fecha de la Ley 21.719, solo mientras esa fecha no llegue.
+2. **Plazo de respuesta:** **2 días hábiles**. Es el plazo del art. 16 de la Ley 19.628 (vigente). La 21.719 lo amplía a 30 días corridos, prorrogables, y el RGPD da 1 mes: se mantienen los 2 días porque es el más estricto. (Corrige la propuesta anterior de 15 días hábiles, que no cumplía la ley vigente.)
+3. **Cookies:** `Secure` y `SameSite=Strict`, sin servidor. HttpOnly no es posible (ver la prueba).
+4. **Pedido de "cifrar los valores":** no se cifra, porque la clave quedaría en el JavaScript público (OWASP A02: no dejar claves en el código). En su lugar, **la elección se guarda en `localStorage`** (`useLocalStorage: true`): deja de viajar en cada petición a los servidores de GitHub y sigue venciendo con el tope de la ley. Las cookies de Google son de sesión.
+5. **Resumen en inglés:** sí, en la misma página (`#english`, con `hreflang`).
+
+Ajuste en la implementación: en el aviso, el bloque de la Ley 19.628 y el de la 21.719 se muestran **los dos, cada uno con su fecha**. No se usa JavaScript para invertir el orden, porque la página de privacidad no carga JS.
