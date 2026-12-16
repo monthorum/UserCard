@@ -43,6 +43,17 @@ En un sitio público "encriptado" se entiende como **firma e integridad**. La p�
   - **Atestación de procedencia** (`actions/attest-build-provenance`, firmada con Sigstore por GitHub): certifica qué commit y qué workflow construyeron el sitio. Se comprueba con `gh attestation verify dist.zip -R monthorum/UserCard`.
   - **Subresource Integrity** (`integrity="sha384-…"` y `crossorigin`) en los `<script>` y `<link rel="stylesheet">` de `index.html`, calculado en el build después del prerender. Así el navegador rechaza un archivo alterado.
   - **Etiquetas firmadas** (opcional): Manuel puede firmar la etiqueta con su llave SSH de GitHub. Claude nunca usa llaves de Manuel.
+- **Buenas prácticas de desarrollo seguro en cada versión** (pedido de Manuel, 2026-12-16; basadas en SLSA, OpenSSF Scorecard y OWASP):
+  - **SBOM** (lista de componentes) en formato CycloneDX, generado en el build y adjunto a cada Release. Así se sabe exactamente qué dependencias trae cada versión.
+  - **Actions fijadas por SHA** (no por `@v4`), con comentario de versión, en todos los workflows. Dependabot las mantiene actualizadas.
+  - **Permisos mínimos**: `permissions: {}` por defecto y en cada job solo lo necesario. Por ejemplo, `contents: write` solo en el job que crea el Release, e `id-token: write` y `attestations: write` solo en el job que firma.
+  - **Revisión de dependencias en cada PR** (`actions/dependency-review-action`): falla si un PR suma una dependencia con vulnerabilidad alta o crítica, o con una licencia no compatible con MIT.
+  - **`npm audit --audit-level=high`** y **`npm ci`** con `package-lock.json`, como hoy, más `npm audit signatures`, que verifica que los paquetes instalados vengan firmados desde el registro de npm.
+  - **CodeQL** para JavaScript en los PR y semanal (análisis estático de seguridad).
+  - **OpenSSF Scorecard** semanal. Publica el puntaje del repositorio y abre issues con lo que falte.
+  - **`SECURITY.md`**: cómo reportar una vulnerabilidad en privado (*GitHub Private Vulnerability Reporting*) y qué versiones reciben arreglos (solo la última).
+  - **Versiones de seguridad**: un arreglo de seguridad sale como PATCH con la etiqueta `security` en el CHANGELOG y su aviso (*GitHub Security Advisory*).
+  - **Lo que activa Manuel en Settings** (Claude no tiene permisos de administración): *Secret scanning* con *push protection*, *Dependabot security updates*, *Private vulnerability reporting* y, en el ruleset de `main`, que solo GitHub Actions pueda crear etiquetas `v*`.
 - **Agente `@versionador`** (`.claude/agents/versionador.md`):
   - lee los commits y specs desde la última etiqueta y **propone** el tipo de subida, explicando por qué;
   - revisa que el PR de release-please tenga notas claras en español, con enlaces a specs, issues y PR, y que la concordancia pase;
@@ -78,6 +89,8 @@ En un sitio público "encriptado" se entiende como **firma e integridad**. La p�
 - [ ] Cada Release trae `SHA256SUMS` y su atestación verificable con `gh attestation verify`.
 - [ ] `index.html` publicado tiene SRI en todos sus scripts y estilos.
 - [ ] `@versionador` propone y verifica, pero no etiqueta ni mergea.
+- [ ] Cada Release trae su SBOM. Todos los workflows usan Actions fijadas por SHA y permisos mínimos. Dependency review, CodeQL y Scorecard corren y están en verde.
+- [ ] Existe `SECURITY.md`, y las opciones de Settings de arriba están activadas.
 - [ ] Lint, cobertura 100 % y E2E en verde.
 
 ## Preguntas abiertas para la persona
