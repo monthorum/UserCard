@@ -438,6 +438,20 @@ test.describe('Cookies y Google Analytics', () => {
     await expect(panel).toBeHidden();
   });
 
+  test('issue #54: una _ga que quedó de otra visita se borra al cargar si no hay consentimiento válido', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await context.addCookies([
+      { name: '_ga', value: 'GA1.1.111', url: baseURL },
+      { name: '_ga_SRH9KVL93Y', value: 'GS2.1.s1', url: baseURL },
+    ]);
+    await page.goto('./');
+    await expect(page.locator('#cc-main .cm')).toBeVisible();
+    await expect.poll(async () => (await context.cookies()).filter((c) => c.name.startsWith('_ga')).map((c) => c.name)).toEqual([]);
+  });
+
   test('rechazar después de aceptar borra las cookies _ga, y el pie vuelve a abrir el panel', async ({ page, context }) => {
     await fakeGoogle(page, []);
     await page.goto('./');
