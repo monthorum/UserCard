@@ -54,3 +54,18 @@ npm run test:e2e       # pruebas E2E (Playwright) sobre el build
 ## Créditos
 
 La física de la credencial se basa en el ejemplo open source de React Three Fiber y Rapier (lanyard). Diseño de la tarjeta, datos y pruebas: Manuel Mendoza Tapia.
+
+## Licencia y créditos
+
+Proyecto **público y sin fines de lucro**, pensado como aporte para que otras personas mejoren su perfil profesional: métricas de ATS, SEO y posicionamiento.
+
+- **El código es MIT** (`LICENSE`). Puedes usarlo, adaptarlo a tus skills y tu CV, y publicarlo.
+- **No se licencia el contenido personal de Manuel**: `src/data/profile.json`, la textura de `src/assets/card.glb` (foto, nombre y QR), `public/og.png` y su foto. Reemplázalos por los tuyos.
+- **Créditos:** la credencial 3D con cinta se basa en el artículo de Paul Henschel en Vercel, [Building an interactive 3D event badge with React Three Fiber](https://vercel.com/blog/building-an-interactive-3d-event-badge-with-react-three-fiber). Manuel agregó el QR en el reverso, la parte de CV y el botón Copiar skills. Detalle en `CREDITS.md`.
+
+### Adaptarlo a tu perfil
+
+1. Haz un *fork* y cambia `src/data/profile.json` con tus datos: es la única fuente del sitio, del SEO y del texto de "Copiar skills".
+2. Cambia la textura de `src/assets/card.glb` por tu tarjeta y tu QR (`tests/unit/cardQr.test.js` comprueba que el QR apunte a tu LinkedIn).
+3. Cambia la URL en `src/lib/site.js`, el ID de Analytics en `src/lib/analytics.js` (o quítalo) y `public/og.png`.
+4. Activa GitHub Pages con *GitHub Actions* y publica.
