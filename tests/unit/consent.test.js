@@ -2,7 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { PRIVACY_URL, removeLegacyCookie, setupConsent, showCookiePreferences, TRANSLATION } from '../../src/lib/consent.js';
 import { CONTACT_EMAIL } from '../../src/lib/legal.js';
 
-const fakeCc = (accepted) => ({ run: vi.fn((config) => config), acceptedCategory: vi.fn(() => accepted), showPreferences: vi.fn() });
+const fakeCc = (accepted, valid = true) => ({
+  run: vi.fn((config) => config),
+  acceptedCategory: vi.fn(() => accepted),
+  validConsent: vi.fn(() => valid),
+  showPreferences: vi.fn(),
+});
 const fakeAnalytics = () => ({ grant: vi.fn(), revoke: vi.fn() });
 const fakeDoc = () => {
   const writes = [];
@@ -90,6 +95,18 @@ describe('setupConsent', () => {
     expect(where).toContain(CONTACT_EMAIL);
     expect(where).toContain('2 días hábiles');
     expect(TRANSLATION.preferencesModal.sections[1].cookieTable.body.every((c) => c.duration === 'Hasta cerrar el navegador')).toBe(true);
+  });
+
+  it.each([
+    ['sin consentimiento válido', false, false, 1],
+    ['con consentimiento válido pero sin analítica', false, true, 1],
+    ['con analítica aceptada', true, true, 0],
+  ])('issue #54: al iniciar, %s borra las _ga que quedaron (revoke %i vez)', async (_, accepted, valid, revokes) => {
+    const analytics = fakeAnalytics();
+    setupConsent({ analytics, cc: fakeCc(accepted, valid), nav: {}, doc });
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(analytics.revoke).toHaveBeenCalledTimes(revokes);
   });
 
   it('el enlace del pie abre las preferencias', () => {
