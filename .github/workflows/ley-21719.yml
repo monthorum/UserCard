@@ -1,0 +1,48 @@
+# Spec 07: contingency plan for Ley 21.719. Every day it checks whether today is 90, 30 or 7 days
+# before the law takes effect and opens a reminder issue with the checklist. On the 1st of each month
+# it checks that every official law link on the privacy page answers; if one fails, it opens an issue.
+name: Ley 21.719 y enlaces legales
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ley-21719
+  cancel-in-progress: false
+
+jobs:
+  revisar:
+    name: Recordatorios y enlaces legales
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Recordatorio de la fecha de vigencia
+        run: |
+          REMINDER=$(node scripts/legal-check.js reminder)
+          [ -z "$REMINDER" ] && { echo "Hoy no toca recordatorio."; exit 0; }
+          gh label create legal -R "$REPO" --color 000000 --description "Privacidad y normas" 2>/dev/null || true
+          TITLE=$(echo "$REMINDER" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0)).title)")
+          echo "$REMINDER" | node -e "process.stdout.write(JSON.parse(require('fs').readFileSync(0)).body)" > body.md
+          gh issue create -R "$REPO" --label legal --title "$TITLE" --body-file body.md
+
+      - name: Revisar enlaces a las normas (día 1 de cada mes)
+        run: |
+          [ "$(date -u +%d)" = "01" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ] || { echo "No es día 1."; exit 0; }
+          if node scripts/legal-check.js links > rotos.md; then echo "Todos los enlaces responden."; exit 0; fi
+          gh label create legal -R "$REPO" --color 000000 --description "Privacidad y normas" 2>/dev/null || true
+          { echo "Estos enlaces de la página de privacidad no respondieron. Se mantienen visibles: buscar la URL oficial vigente y actualizar \`src/lib/legal.js\` en un PR fix-*."; echo; cat rotos.md; } > body.md
+          gh issue create -R "$REPO" --label legal --title "Enlace a una norma no responde ($(date -u +%F))" --body-file body.md

@@ -8,7 +8,7 @@ const webgl = vi.hoisted(() => ({ value: true }));
 
 vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
 const cookies = vi.hoisted(() => ({ show: vi.fn() }));
-vi.mock('../../src/lib/consent.js', () => ({ showCookiePreferences: cookies.show }));
+vi.mock('../../src/lib/consent.js', () => ({ showCookiePreferences: cookies.show, PRIVACY_URL: './privacidad.html' }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
   default: function BadgeSceneMock({ strapVariant, flipped, strapStats }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
@@ -116,6 +116,13 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
     warn.mockRestore();
     error.mockRestore();
+  });
+
+  it('el pie enlaza la página de privacidad y términos (spec 07)', () => {
+    render(<App />);
+    const link = screen.getByTestId('privacy-link');
+    expect(link.getAttribute('href')).toBe('./privacidad.html');
+    expect(link.textContent).toBe('Privacidad y términos');
   });
 
   it('el pie abre las preferencias de cookies', async () => {

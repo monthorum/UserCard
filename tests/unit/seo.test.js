@@ -46,29 +46,33 @@ describe('buildDescription', () => {
 });
 
 describe('buildFaq', () => {
-  it('responde 5 preguntas solo con datos del perfil, y cada respuesta abre con la respuesta directa', () => {
+  it('responde 6 preguntas solo con datos del perfil, y cada respuesta abre con la respuesta directa', () => {
     const faq = buildFaq(profile);
     expect(faq.map((item) => item.question)).toEqual([
       `¿Qué hace ${profile.name}?`,
       '¿Qué herramientas de automatización usa?',
       '¿Trabaja con IA aplicada a QA?',
       '¿Está disponible para trabajo remoto o híbrido?',
+      `¿Dónde puedo leer los artículos de ${profile.name}?`,
       `¿Cómo contactar a ${profile.name}?`,
     ]);
     expect(faq[0].answer).toContain(profile.summary);
     expect(faq[1].answer).toBe('Automatiza pruebas con Playwright, Cypress, Selenium WebDriver, Appium, WebdriverIO y Page Object Model.');
     expect(faq[2].answer.startsWith('Sí. Aplica Claude Code')).toBe(true);
     expect(faq[3].answer).toBe('Sí. Está en Santiago, Chile y acepta trabajo remoto o híbrido.');
-    expect(faq[4].answer).toContain(profile.contact.email);
-    expect(faq[4].answer).toContain(profile.contact.linkedin);
+    expect(faq[4].answer).toBe(
+      `En su blog de investigación QA (${SITE_URL}blog/), con técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
+    );
+    expect(faq[5].answer).toContain(profile.contact.email);
+    expect(faq[5].answer).toContain(profile.contact.linkedin);
   });
 
   it('deja fuera las preguntas sin datos, y una sola herramienta no lleva "y"', () => {
     const small = { ...profile, location: 'Lima, Perú', skills: [{ category: 'Automatización de pruebas', items: ['Cypress'] }] };
     const faq = buildFaq(small);
-    expect(faq).toHaveLength(3);
+    expect(faq).toHaveLength(4);
     expect(faq[1].answer).toBe('Automatiza pruebas con Cypress.');
-    expect(buildFaq({ ...small, skills: [] })).toHaveLength(2);
+    expect(buildFaq({ ...small, skills: [] })).toHaveLength(3);
   });
 });
 
@@ -136,9 +140,17 @@ describe('buildHeadTags', () => {
 });
 
 describe('archivos generados', () => {
-  it('sitemap.xml con una URL y lastmod = updatedAt', () => {
+  it('sitemap.xml con el portafolio (lastmod = updatedAt) y la página de privacidad (lastmod = fecha del aviso)', () => {
     const xml = buildSitemap(profile);
     expect(xml).toContain(`<loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}privacidad.html</loc><lastmod>2026-12-16</lastmod>`);
+    expect(xml).not.toContain('/blog/');
+    const withPosts = buildSitemap(profile, [
+      { slug: 'b', date: '2026-12-20' },
+      { slug: 'a', date: '2026-12-01' },
+    ]);
+    expect(withPosts).toContain(`<loc>${SITE_URL}blog/</loc><lastmod>2026-12-20</lastmod>`);
+    expect(withPosts).toContain(`<loc>${SITE_URL}blog/a.html</loc><lastmod>2026-12-01</lastmod>`);
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 
@@ -147,6 +159,11 @@ describe('archivos generados', () => {
     expect(md.startsWith(`# ${profile.name}\n`)).toBe(true);
     for (const group of profile.skills) expect(md).toContain(`- **${group.category}:** ${group.items.join(', ')}`);
     expect(md).toContain(`- [LinkedIn](${profile.contact.linkedin})`);
+    expect(md).toContain(`- [Privacidad y términos de uso](${SITE_URL}privacidad.html)`);
+    expect(md).not.toContain('## Blog');
+    const withPosts = buildLlmsTxt(profile, [{ slug: 'a', title: 'A', description: 'd' }]);
+    expect(withPosts).toContain('## Blog de investigación QA');
+    expect(withPosts).toContain(`- [A](${SITE_URL}blog/a.html): d`);
     const linked = profile.projects.find((p) => p.url);
     expect(md).toContain(`[${linked.name}](${linked.url})`);
     const plain = buildLlmsTxt({ ...profile, projects: [{ name: 'P', description: 'd' }], certifications: [{ name: 'C', issuer: 'I' }] });

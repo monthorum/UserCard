@@ -9,3 +9,7 @@ test-results
 *.log
 coverage
 dist-ssr
+
+# Datos de visitas o exportaciones: nunca al repo público (spec 07)
+*.csv
+exports/

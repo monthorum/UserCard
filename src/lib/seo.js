@@ -1,3 +1,4 @@
+import { NOTICE_DATE } from './legal.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -48,6 +49,10 @@ export function buildFaq(profile) {
     });
   }
   faq.push({
+    question: `¿Dónde puedo leer los artículos de ${name}?`,
+    answer: `En su blog de investigación QA (${SITE_URL}blog/), con técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
+  });
+  faq.push({
     question: `¿Cómo contactar a ${name}?`,
     answer: `Por correo a ${contact.email}, por LinkedIn (${contact.linkedin}) o en GitHub (${contact.github}).`,
   });
@@ -90,7 +95,14 @@ export function buildJsonLd(profile) {
         mainEntity: { '@id': person['@id'] },
       },
       person,
-      { '@type': 'WebSite', '@id': `${SITE_URL}#sitio`, url: SITE_URL, name: `${profile.name} · Portafolio`, inLanguage: 'es-CL' },
+      {
+        '@type': 'WebSite',
+        '@id': `${SITE_URL}#sitio`,
+        url: SITE_URL,
+        name: `${profile.name} · Portafolio`,
+        inLanguage: 'es-CL',
+        hasPart: { '@type': 'Blog', '@id': `${SITE_URL}blog/`, url: `${SITE_URL}blog/` },
+      },
       {
         '@type': 'FAQPage',
         '@id': `${SITE_URL}#preguntas`,
@@ -135,19 +147,23 @@ export function buildHeadTags(profile) {
   ].join('\n    ');
 }
 
-/** sitemap.xml with the one URL, lastmod = profile.updatedAt. */
-export function buildSitemap(profile) {
+/** sitemap.xml: the portfolio, the privacy page and, with posts, the blog and each post (spec 08). */
+export function buildSitemap(profile, posts = []) {
+  const newest = posts[0]?.date;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod></url>`,
+    `  <url><loc>${SITE_URL}privacidad.html</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
+    ...(newest ? [`  <url><loc>${SITE_URL}blog/</loc><lastmod>${newest}</lastmod></url>`] : []),
+    ...posts.map((p) => `  <url><loc>${SITE_URL}blog/${p.slug}.html</loc><lastmod>${p.date}</lastmod></url>`),
     '</urlset>',
     '',
   ].join('\n');
 }
 
 /** llms.txt (llmstxt.org): the profile as Markdown for language models. */
-export function buildLlmsTxt(profile) {
+export function buildLlmsTxt(profile, posts = []) {
   const lines = [`# ${profile.name}`, '', `> ${profile.title} · ${profile.location}`, '', profile.summary, '', '## Skills', ''];
   for (const group of profile.skills) lines.push(`- **${group.category}:** ${group.items.join(', ')}`);
   lines.push('', '## Experiencia', '');
@@ -163,6 +179,19 @@ export function buildLlmsTxt(profile) {
     `- [LinkedIn](${profile.contact.linkedin})`,
     `- [GitHub](${profile.contact.github})`,
     `- Correo: ${profile.contact.email}`,
+    '',
+    ...(posts.length
+      ? [
+          '## Blog de investigación QA',
+          '',
+          `- [Blog](${SITE_URL}blog/): técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
+          ...posts.map((p) => `- [${p.title}](${SITE_URL}blog/${p.slug}.html): ${p.description}`),
+          '',
+        ]
+      : []),
+    '## Privacidad y derechos',
+    '',
+    `- [Privacidad y términos de uso](${SITE_URL}privacidad.html): qué datos se tratan, cookies, normas aplicables y cómo ejercer tus derechos.`,
     '',
   );
   return lines.join('\n');
