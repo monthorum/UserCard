@@ -1,8 +1,8 @@
 # SPEC 08 — Blog de investigación QA (ISTQB y caso Ariane 5)
 
-> **Estado:** Borrador
-> **Aprobado por:** —
-> **Depende de:** SPEC 02 (SEO/AEO y prerender) y SPEC 03 (eventos)
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 ("ok adelante")
+> **Depende de:** SPEC 02 (SEO/AEO y prerender), SPEC 03 (eventos) y SPEC 07 (generador de páginas estáticas `page()`)
 > **Fecha:** 2026-12-16
 > **Objetivo:** Publicar un **blog** propio de Manuel, con su propia página y un botón "Blog" junto a Escríbeme, LinkedIn y GitHub, que liste todos sus artículos. Ahí va su investigación propia y técnicas ISTQB Foundation, con aporte para QA, desarrollo y equipos que trabajan con IA. El primer caso es el fallo del Ariane 5.
 
@@ -73,10 +73,10 @@ Manuel pidió el 2026-12-16 tres cosas:
    - En móvil cabe en la misma fila o pasa a una segunda fila sin desbordar (E2E a 390 px).
 3. **Página `/blog/`**, prerenderada y sin JS obligatorio:
    - Lista **todos** los artículos, del más nuevo al más viejo: título, fecha, descripción, etiquetas y la marca "Asistido con IA".
-   - Filtro por etiqueta (`?tag=istqb`), que funciona con JS y, sin JS, como enlaces.
+   - Filtro por etiqueta como **páginas estáticas** `blog/etiqueta-<tag>.html`, que funcionan sin JS y Google puede indexar. Ajuste de la implementación: reemplaza al filtro `?tag=`, que sin JS no puede filtrar.
    - Tiene un enlace de vuelta al portafolio.
 4. **Una página por artículo, `/blog/<slug>.html`**, prerenderada:
-   - Markdown convertido a HTML con **`marked`**, sin HTML crudo (se desactiva el `html` del markdown). Así no hay XSS ni recursos externos y se respeta la CSP.
+   - Markdown convertido a HTML con **`marked`** (MIT) y frontmatter leído con **`yaml`** (ISC), ambos con versión exacta y solo en el build: no llegan al navegador. El HTML crudo del markdown se escapa. Así no hay XSS ni recursos externos y se respeta la CSP.
    - Tablas y bloques de código en blanco y negro.
    - Si `aiAssisted` es true, una nota discreta al pie: "Elaborado con apoyo de IA y revisado por el autor". No nombra herramientas, pero mantiene la transparencia de la spec 05.
    - Un bloque "Fuentes" con enlaces oficiales.
