@@ -4,13 +4,13 @@
 > **Aprobado por:** —
 > **Depende de:** SPEC 02 (SEO/AEO y prerender) y SPEC 03 (eventos)
 > **Fecha:** 2026-12-16
-> **Objetivo:** Publicar un **blog** propio de Manuel, con su propia página y un botón "Blog" junto a Escríbeme, LinkedIn y GitHub, que liste todos sus artículos. Mostrar ahí la formación ISTQB de Manuel y su investigación propia. Como primer caso va el fallo del Ariane 5, con un resumen hecho con IA y marcado como tal, para demostrar criterio de QA más allá del CV.
+> **Objetivo:** Publicar un **blog** propio de Manuel, con su propia página y un botón "Blog" junto a Escríbeme, LinkedIn y GitHub, que liste todos sus artículos. Ahí va su investigación propia y técnicas ISTQB Foundation, con aporte para QA, desarrollo y equipos que trabajan con IA. El primer caso es el fallo del Ariane 5.
 
 ---
 
 ## Por qué existe este spec
 
-Manuel pidió agregar una sección con el curso ISTQB que hizo y su investigación propia, enlazando su presentación en Gamma: https://ariane-5-cuando-un-simpl-wk4qx1q.gamma.site/
+Manuel pidió una sección con su estudio de ISTQB y su investigación propia. El material de origen es su presentación de estudio, que no se enlaza ni se menciona en el sitio.
 
 La presentación cuenta:
 
