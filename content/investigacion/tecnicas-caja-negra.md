@@ -82,4 +82,26 @@ Cobertura:
 - **Todas las transiciones válidas.**
 - **Transiciones inválidas**, por ejemplo intentar entrar estando Bloqueado.
 
-> Resumen hecho con apoyo de IA a partir de mis apuntes del curso de preparación ISTQB CTFL (Udemy). Revisado por Manuel Mendoza Tapia.
+## Cómo lo aplico en automatización
+
+La partición y los valores límite se traducen directo en pruebas parametrizadas. Este ejemplo usa Playwright con TypeScript:
+
+```ts
+const casos = [
+  { edad: 17, valido: false }, // límite inferior − 1
+  { edad: 18, valido: true }, // límite inferior
+  { edad: 65, valido: true }, // límite superior
+  { edad: 66, valido: false }, // límite superior + 1
+];
+
+for (const { edad, valido } of casos) {
+  test(`edad ${edad} → ${valido ? 'aceptada' : 'rechazada'}`, async ({ page }) => {
+    await page.goto('/registro');
+    await page.getByLabel('Edad').fill(String(edad));
+    await page.getByRole('button', { name: 'Continuar' }).click();
+    await expect(page.getByText('Edad fuera de rango')).toBeVisible({ visible: !valido });
+  });
+}
+```
+
+Cada fila de la tabla es un caso y el nombre de la prueba dice qué valor se probó. Cuando falla, el reporte ya indica cuál límite se rompió.

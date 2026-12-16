@@ -49,15 +49,17 @@ Manuel pidió el 2026-12-16 tres cosas:
 
 **Dentro:**
 
-1. **El contenido vive en `content/investigacion/*.md`**, con frontmatter: `slug`, `title`, `description`, `date`, `tags`, `aiAssisted`, `presentation?` y `sources[]`.
+1. **El contenido vive en `content/investigacion/*.md`**, con frontmatter: `slug`, `title`, `description`, `date`, `tags`, `aiAssisted` y `sources[]`.
    - Un validador en el build (igual que `validate-profile`) exige todos los campos, al menos una fuente y fechas válidas, y prohíbe slugs repetidos.
    - Agregar un artículo nuevo = agregar un `.md`. El listado y el sitemap se actualizan solos.
    - **Borradores incluidos en este PR, que Manuel debe revisar:**
-     - `ariane-5.md`: el caso, con la causa corregida, las lecciones y las técnicas ISTQB que lo habrían detectado.
-     - `tecnicas-caja-negra.md`: partición de equivalencia (con los 2 ejercicios de su Gamma), valores límite, tablas de decisión y transición de estados.
+     - `ariane-5.md`: "Ariane 5, vuelo 501: análisis de una falla de integración de software", con la causa raíz, las lecciones y las técnicas ISTQB. Manuel pidió un título profesional, sin "cuando un simple error".
+     - `siete-principios.md`: los 7 principios con ejemplos, verificación y validación, y pruebas estáticas y dinámicas.
+     - `niveles-y-defectos.md`: niveles de prueba, la pirámide, confirmación y regresión, y cómo escribir un informe de defectos.
+     - `tecnicas-caja-negra.md`: partición de equivalencia (con 2 ejercicios resueltos), valores límite, tablas de decisión, transición de estados y un ejemplo en Playwright.
      - `caja-blanca-y-experiencia.md`: cobertura de sentencias y de ramas con código, predicción de errores, exploratorias con charter y listas de comprobación.
      - `estimacion-y-riesgos.md`: PERT con un ejemplo, métricas y expertos, riesgo = probabilidad × impacto, y los cuadrantes de Marick.
-   - Los artículos están escritos con palabras propias, sin copiar el syllabus. Se basan en la presentación de Gamma de Manuel, que se extrajo el 2026-12-16 (70 diapositivas).
+   - Los artículos están escritos con palabras propias, sin copiar el syllabus. Se basan en el material de estudio de Manuel (curso de Udemy y su investigación), que se extrajo el 2026-12-16 y se mejoró. Por pedido de Manuel, **no se nombran las herramientas usadas ni se enlaza la presentación**: solo se publica el contenido mejorado.
 2. **Botón "Blog"** en el hero, después de GitHub:
    - Mismo estilo que LinkedIn y GitHub (borde gris, blanco y negro), con un `<a href="./blog/">` interno y rastreable, no `ExternalLink`.
    - Evento GA `contacto` con `destino: 'blog'`, solo con consentimiento.
@@ -70,14 +72,14 @@ Manuel pidió el 2026-12-16 tres cosas:
 4. **Una página por artículo, `/blog/<slug>.html`**, prerenderada:
    - Markdown convertido a HTML con **`marked`**, sin HTML crudo (se desactiva el `html` del markdown). Así no hay XSS ni recursos externos y se respeta la CSP.
    - Tablas y bloques de código en blanco y negro.
-   - Una etiqueta visible: "Resumen asistido con IA · revisado por Manuel".
-   - Un bloque "Fuentes" con enlaces oficiales y un botón "Ver presentación" cuando hay `presentation`.
+   - Si `aiAssisted` es true, una nota discreta al pie: "Elaborado con apoyo de IA y revisado por el autor". No nombra herramientas, pero mantiene la transparencia de la spec 05.
+   - Un bloque "Fuentes" con enlaces oficiales.
    - Navegación: anterior/siguiente y volver al blog.
    - Evento GA `ver_investigacion` con el slug, solo con consentimiento.
 5. **SEO y AEO:**
    - `/blog/`: un `Blog` con `blogPost[]`.
    - Cada artículo:
-     - `BlogPosting` con `author` = el `Person` de la spec 02, más `datePublished`, `dateModified`, `keywords`, `citation` (sus fuentes) y `isBasedOn` (la Gamma, si existe);
+     - `BlogPosting` con `author` = el `Person` de la spec 02, más `datePublished`, `dateModified`, `keywords`, y `citation` (sus fuentes);
      - `BreadcrumbList`, canonical propio, `og:type=article` y una `meta description` propia.
    - El `Person` suma la formación como `EducationalOccupationalCredential` y agrega el blog a `sameAs` o `mainEntityOfPage`.
    - `sitemap.xml`, `llms.txt` y la FAQ ("¿Dónde puedo leer los artículos de Manuel?") incluyen el blog y cada artículo.
@@ -85,9 +87,9 @@ Manuel pidió el 2026-12-16 tres cosas:
    - Unitarias, con 100 % de cobertura: el validador de frontmatter, el orden y el filtro del listado, el render del markdown (incluido que el HTML crudo se escape), el botón Blog, la etiqueta de IA y los eventos.
    - E2E (escritorio y móvil):
      - el botón Blog está junto a GitHub y lleva a `/blog/`;
-     - el listado muestra los 4 artículos;
+     - el listado muestra los 6 artículos;
      - cada artículo carga sin JS, con su JSON-LD válido;
-     - el enlace de Gamma tiene `rel="noopener noreferrer"`;
+     - los enlaces de las fuentes tienen `rel="noopener noreferrer"`;
      - no se piden recursos de otros dominios.
    - `@seo-auditor` revisa `/blog/` y cada artículo.
 
@@ -121,6 +123,6 @@ Ninguno nuevo. Los eventos `ver_investigacion` y `contacto` (destino blog) solo 
    - el año aproximado;
    - el nombre del curso o del instructor, si lo recuerda;
    - si rindió el examen oficial CTFL. Udemy no entrega esa certificación: la da ISTQB o una entidad acreditada.
-2. **Corregir la presentación en Gamma** (64 bits → 16 bits con signo, y Marick): ¿la corriges tú en Gamma o en el portafolio solo dejamos el texto corregido?
-3. **Los 4 borradores** en `content/investigacion/`: ¿los revisas tú, o los dejamos tal cual con la etiqueta "asistido con IA · revisado"? La etiqueta solo se publica si de verdad los revisaste.
+2. **Nota de IA al pie de cada artículo** ("Elaborado con apoyo de IA y revisado por el autor", sin nombrar herramientas): ¿la dejamos (recomendado) o la quitamos?
+3. **Los 6 borradores** en `content/investigacion/`: ¿los revisas tú, o los dejamos tal cual con la etiqueta "asistido con IA · revisado"? La etiqueta solo se publica si de verdad los revisaste.
 4. **Las fuentes:** al implementar se verifica cada enlace (informe de la ESA, syllabus ISTQB y Marick 2003). Si alguno no existe, se cambia por la fuente oficial vigente.

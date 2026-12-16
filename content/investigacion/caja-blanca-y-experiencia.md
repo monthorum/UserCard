@@ -48,5 +48,3 @@ Complementan a las técnicas de caja negra y de caja blanca, y su eficacia depen
 | Riesgos conocidos del dominio       | Predicción de errores y listas de comprobación |
 
 Ninguna técnica basta sola: se combinan según el riesgo.
-
-> Resumen hecho con apoyo de IA a partir de mis apuntes del curso ISTQB CTFL. Revisado por Manuel Mendoza Tapia.

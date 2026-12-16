@@ -1,11 +1,10 @@
 ---
 slug: ariane-5
-title: 'Ariane 5: el desborde de 16 bits que destruyó un cohete en 37 segundos'
-description: 'Análisis de QA del vuelo 501 del Ariane 5 (1996): software reutilizado sin pruebas de integración en condiciones reales, y qué técnicas ISTQB lo habrían detectado.'
+title: 'Ariane 5, vuelo 501: análisis de una falla de integración de software'
+description: 'Estudio de caso del vuelo 501 del Ariane 5 (1996): causa raíz, fallas del proceso de verificación y validación, y las técnicas ISTQB que habrían mitigado el riesgo.'
 date: 2026-12-16
 tags: [caso-real, integracion, valores-limite, riesgos]
 aiAssisted: true
-presentation: https://ariane-5-cuando-un-simpl-wk4qx1q.gamma.site/
 sources:
   - title: 'ARIANE 5 Flight 501 Failure — Report by the Inquiry Board (ESA/CNES, 19-jul-1996)'
     url: https://www.esa.int/Newsroom/Press_Releases/Ariane_501_-_Presentation_of_Inquiry_Board_report
@@ -25,7 +24,7 @@ El 4 de junio de 1996, el primer Ariane 5 se desvió y se autodestruyó unos 37 
 - El SRI de respaldo tenía el mismo software y falló igual, milisegundos antes.
 - El computador de vuelo interpretó los datos de diagnóstico como datos de vuelo y ordenó una corrección extrema de la trayectoria.
 
-Un detalle que duele: esa rutina **ni siquiera era necesaria después del despegue**. Seguía activa por un requisito heredado del Ariane 4.
+Un hallazgo clave del informe: esa rutina **ni siquiera era necesaria después del despegue**. Seguía activa por un requisito heredado del Ariane 4.
 
 ## Lecciones de QA
 
@@ -42,5 +41,3 @@ Un detalle que duele: esa rutina **ni siquiera era necesaria después del despeg
 - **Pruebas de integración de sistemas** con el perfil de vuelo real.
 - **Análisis estático** para encontrar conversiones sin protección.
 - **Pruebas basadas en riesgos** para priorizar los componentes críticos para la misión.
-
-> Resumen hecho con apoyo de IA y revisado por Manuel Mendoza Tapia. Los datos técnicos vienen del informe oficial de la comisión investigadora.

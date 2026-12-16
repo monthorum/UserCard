@@ -49,5 +49,3 @@ Los popularizaron Lisa Crispin y Janet Gregory.
 | ----------------- | ------------------------------ | ----------------------------------- |
 | **De negocio**    | Q2: ejemplos, BDD y ATDD       | Q3: exploratorias, usabilidad y UAT |
 | **De tecnología** | Q1: unitarias y de componentes | Q4: rendimiento, carga y seguridad  |
-
-> Resumen hecho con apoyo de IA a partir de mis apuntes del curso ISTQB CTFL. Revisado por Manuel Mendoza Tapia.
