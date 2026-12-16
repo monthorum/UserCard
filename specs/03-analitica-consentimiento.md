@@ -1,6 +1,6 @@
 # SPEC 03 — Google Analytics 4 con aviso de consentimiento
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-15
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-12-15
@@ -20,16 +20,19 @@ Hoy el sitio tiene una CSP estricta (`default-src 'self'`) y una prueba E2E que 
 
 **Dentro:**
 
-- **ID de medición** de GA4 (`G-…`):
+- **ID de medición** de GA4: **`G-SRH9KVL93Y`** (flujo web "UserCard", `https://monthorum.github.io`, creado por Manuel el 2026-12-16 con "Ocultar datos → correo" activo):
   - Va en `src/config/analytics.js`. Es público por naturaleza, así que no es un secreto.
   - Sin ID, el aviso no aparece y no se mide nada.
-- **Aviso de consentimiento:**
-  - En blanco y negro, abajo de la pantalla, sin tapar la tarjeta en el S23.
-  - Texto: "Uso Google Analytics para saber qué secciones del portafolio interesan. ¿Aceptas?", con los botones **Aceptar** y **Rechazar**, del mismo peso visual.
-  - Accesible: rol `dialog`, foco en el primer botón, se navega con teclado y no bloquea el resto de la página.
-  - La decisión se guarda en `localStorage` (`analitica: aceptada|rechazada`, con fecha), con `try/catch` por si el navegador lo bloquea.
-  - Un enlace "Preferencias de analítica" en el pie vuelve a abrir el aviso.
-  - Si el navegador envía *Global Privacy Control* (`navigator.globalPrivacyControl`), se trata como rechazo y el aviso no aparece.
+- **Banner y panel de cookies con [vanilla-cookieconsent](https://github.com/orestbida/cookieconsent)** (MIT, v3), instalado con npm y servido desde el propio sitio (sin dominios externos). *Ajuste pedido por Manuel el 2026-12-16:* además de aceptar o rechazar, la persona puede **configurar** sus cookies y leer dónde se procesan sus datos.
+  - Banner abajo, en blanco y negro, sin tapar la tarjeta en el S23: "Uso cookies de Google Analytics para saber qué secciones del portafolio interesan." con **Aceptar todo**, **Rechazar todo** (el mismo peso visual) y **Configurar**.
+  - **Panel de preferencias** por categoría:
+    - **Necesarias** (siempre activas): guardan la decisión de cookies (`cc_cookie`, 6 meses).
+    - **Analítica** (apagada por defecto): Google Analytics 4, cookies `_ga` y `_ga_SRH9KVL93Y` (2 años).
+    - Una sección **"¿Dónde se procesan tus datos?"**: el responsable es Manuel Mendoza Tapia; Google actúa como encargado del tratamiento y puede procesar los datos en servidores fuera de Chile, incluido EE. UU.; no se usan para publicidad ni se venden; cómo retirar el consentimiento y a quién escribir para pedir su eliminación, con enlace a `docs/privacidad.md`.
+  - Accesible: rol `dialog`, foco atrapado en el panel, se navega con teclado y Esc cierra.
+  - La decisión la guarda la librería en la cookie `cc_cookie`; si el navegador la bloquea, el banner sigue funcionando y simplemente no la recuerda.
+  - Un enlace **"Preferencias de cookies"** en el pie vuelve a abrir el panel.
+  - Con *Global Privacy Control* (`navigator.globalPrivacyControl`) la analítica queda rechazada y el banner no aparece.
 - **Carga de GA4 solo después de aceptar:**
   - Un módulo propio (`src/lib/analytics.js`) crea `dataLayer` y `gtag` sin script en línea e inserta `https://www.googletagmanager.com/gtag/js?id=…` recién al aceptar.
   - Consent Mode v2: `analytics_storage: granted`; `ad_storage`, `ad_user_data` y `ad_personalization` siempre `denied`.
@@ -92,6 +95,14 @@ Hoy el sitio tiene una CSP estricta (`default-src 'self'`) y una prueba E2E que 
 
 ---
 
+## Implementación (2026-12-16)
+
+- `src/lib/analytics.js`: GA4 con Consent Mode v2. `gtag.js` se inserta solo al aceptar; al rechazar se borran las cookies `_ga`. Los eventos llegan como `CustomEvent('analitica')` desde `src/lib/track.js`.
+- `src/lib/consent.js`: vanilla-cookieconsent 3.3.1 con banner, panel "Configurar" y la sección "¿Dónde se procesan tus datos?". El pie tiene "Preferencias de cookies". La librería oculta el banner a los bots (`navigator.webdriver`), así que las E2E de cookies se presentan como visita normal y las demás nunca ven el banner.
+- Eventos: `copiar_skills`, `dar_vuelta_tarjeta`, `contacto` y `estilo_cinta`.
+- Workflows: `monitoreo.yml` (cada 6 h; abre o cierra el issue `caida`) y `ga-validacion.yml` (semanal; endpoint de validación del Measurement Protocol). **Pendiente de Manuel:** crear el secreto `GA_API_SECRET`; sin él, el job avisa y no valida.
+- `docs/privacidad.md`: aviso de privacidad.
+
 ## Criterios de aceptación
 
 - [ ] Sin aceptar, la pestaña Red no muestra ninguna petición a Google.
@@ -104,5 +115,5 @@ Hoy el sitio tiene una CSP estricta (`default-src 'self'`) y una prueba E2E que 
 
 ## Preguntas abiertas para la persona
 
-1. Falta el ID de medición `G-…`. Lo obtienes al terminar de crear la propiedad en analytics.google.com.
+1. ~~Falta el ID de medición~~: `G-SRH9KVL93Y` (2026-12-16).
 2. Para la validación contra Google hace falta un **secreto de la API de Measurement Protocol** (`GA_API_SECRET`). Lo creas en GA y lo guardas tú en *Settings → Secrets and variables → Actions*. Nunca lo pegues en el chat.

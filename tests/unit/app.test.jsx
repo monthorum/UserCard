@@ -7,6 +7,8 @@ const sceneMode = vi.hoisted(() => ({ value: 'ok' }));
 const webgl = vi.hoisted(() => ({ value: true }));
 
 vi.mock('../../src/lib/webgl.js', () => ({ hasWebGL: () => webgl.value }));
+const cookies = vi.hoisted(() => ({ show: vi.fn() }));
+vi.mock('../../src/lib/consent.js', () => ({ showCookiePreferences: cookies.show }));
 vi.mock('../../src/components/badge/BadgeScene.jsx', () => ({
   default: function BadgeSceneMock({ strapVariant, flipped, strapStats }) {
     if (sceneMode.value === 'error') throw new Error('WebGL context lost');
@@ -114,5 +116,25 @@ describe('App', () => {
     expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
     warn.mockRestore();
     error.mockRestore();
+  });
+
+  it('el pie abre las preferencias de cookies', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByTestId('cookie-preferences'));
+    expect(cookies.show).toHaveBeenCalled();
+  });
+
+  it('dar vuelta la tarjeta anuncia el evento dar_vuelta_tarjeta con el lado que se muestra', async () => {
+    const seen = vi.fn();
+    window.addEventListener('analitica', seen);
+    render(<App />);
+    const button = await screen.findByTestId('flip-button');
+    fireEvent.click(button);
+    fireEvent.click(button);
+    window.removeEventListener('analitica', seen);
+    expect(seen.mock.calls.map((c) => c[0].detail)).toEqual([
+      { name: 'dar_vuelta_tarjeta', params: { lado: 'qr' } },
+      { name: 'dar_vuelta_tarjeta', params: { lado: 'frente' } },
+    ]);
   });
 });
