@@ -67,6 +67,25 @@ describe('strapStats', () => {
     expect(stats.reversedAt).toBe(0);
   });
 
+  it('spec 09: guarda la velocidad angular y la torsión máximas y, con series, cada cuadro', () => {
+    const summary = { series: [] };
+    const path = strip(
+      [up, [0, 1, 0]],
+      [
+        [1, 0, 0],
+        [1, 0, 0],
+      ],
+    );
+    recordStrapStats(summary, path, 0.2);
+    recordStrapStats(summary, { ...path, twist: -4.567 }, 0.2, 12.34);
+    expect(summary.maxAngularSpeed).toBe(12.34);
+    expect(summary.maxTwist).toBe(4.567);
+    expect(summary.series).toEqual([
+      [0, 0, 0, 0, 0],
+      [12.3, 0, 0, 0, -4.57],
+    ]);
+  });
+
   it('cuenta en el resumen los peores valores de cada cuadro', () => {
     const summary = {};
     recordStrapStats(

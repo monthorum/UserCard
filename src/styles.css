@@ -633,3 +633,89 @@ button.button {
   min-width: 0;
   overflow-x: auto;
 }
+
+/* "El error oculto" (spec 09): live counter, fireworks and score card over the 3D card. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.bug-icon {
+  /* Emoji are drawn in colour by the system font: grey it, the site is black and white. */
+  filter: grayscale(1);
+}
+
+.bug-pill {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  z-index: 3;
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.bug-fireworks {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.bug-score {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  width: min(22rem, calc(100% - 2rem));
+  transform: translate(-50%, -50%);
+  text-align: center;
+  background: var(--surface);
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
+}
+
+.bug-score h2 {
+  margin: 0.25rem 0;
+  font-size: 2rem;
+}
+
+.bug-points {
+  margin: 0.75rem 0;
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.bug-points span {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bug-qa {
+  font-size: 0.9rem;
+}
+
+.bug-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}

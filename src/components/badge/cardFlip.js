@@ -29,5 +29,8 @@ export function trackYaw(tracker, q) {
  */
 export function yawSpring(tracker, q, flipped, gain = 0.125) {
   const target = flipped ? Math.PI : 0;
-  return (target - trackYaw(tracker, q)) * gain;
+  // At most half a turn of pull, the same as a flip. After an extreme spin (spec 09) the yaw can be
+  // ~100 rad away: an unbounded push (12 rad/s per frame) overshot every frame and the card never stopped.
+  const error = Math.max(-Math.PI, Math.min(Math.PI, target - trackYaw(tracker, q)));
+  return error * gain;
 }
