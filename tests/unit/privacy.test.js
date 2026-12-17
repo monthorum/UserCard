@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
 import { CONTACT_EMAIL, LAWS, RIGHTS } from '../../src/lib/legal.js';
 import {
+  PRIVACY_PATH,
+  PRIVACY_REDIRECT,
   PRIVACY_URL_ABS,
   buildPrivacyFaq,
   buildPrivacyHead,
@@ -101,5 +103,15 @@ describe('página de privacidad y términos (spec 07)', () => {
     const page = buildPrivacyPage(profile);
     expect(page.title).toBe('Privacidad y términos de uso · Manuel Mendoza Tapia');
     expect(page.html).toBe(html);
+  });
+
+  it('spec 10: vive en privacidad/, enlaza la línea de tiempo y deja privacidad.html como redirección', () => {
+    expect(PRIVACY_PATH).toBe('privacidad/index.html');
+    expect(PRIVACY_URL_ABS).toBe('https://monthorum.github.io/UserCard/privacidad/');
+    expect(PRIVACY_REDIRECT).toEqual(['privacidad.html', 'privacidad/']);
+    expect(html).toContain('<a href="../">← Volver al portafolio</a>');
+    expect(html).toContain('al pie del <a href="../">portafolio</a>');
+    expect(html).toContain('<a href="../proteccion-de-datos/linea-de-tiempo/" data-testid="timeline-link">');
+    expect(html).not.toContain('href="./"');
   });
 });

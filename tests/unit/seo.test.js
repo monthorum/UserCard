@@ -140,17 +140,20 @@ describe('buildHeadTags', () => {
 });
 
 describe('archivos generados', () => {
-  it('sitemap.xml con el portafolio (lastmod = updatedAt) y la página de privacidad (lastmod = fecha del aviso)', () => {
+  it('sitemap.xml con el portafolio (lastmod = updatedAt), la privacidad (fecha del aviso) y la línea de tiempo (fecha de verificación)', () => {
     const xml = buildSitemap(profile);
     expect(xml).toContain(`<loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod>`);
-    expect(xml).toContain(`<loc>${SITE_URL}privacidad.html</loc><lastmod>2026-12-16</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}privacidad/</loc><lastmod>2026-12-16</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}proteccion-de-datos/linea-de-tiempo/</loc><lastmod>2026-12-17</lastmod>`);
+    expect(xml).not.toContain('.html');
     expect(xml).not.toContain('/blog/');
     const withPosts = buildSitemap(profile, [
       { slug: 'b', date: '2026-12-20' },
       { slug: 'a', date: '2026-12-01' },
     ]);
     expect(withPosts).toContain(`<loc>${SITE_URL}blog/</loc><lastmod>2026-12-20</lastmod>`);
-    expect(withPosts).toContain(`<loc>${SITE_URL}blog/a.html</loc><lastmod>2026-12-01</lastmod>`);
+    expect(withPosts).toContain(`<loc>${SITE_URL}blog/a/</loc><lastmod>2026-12-01</lastmod>`);
+    expect(withPosts).not.toContain('etiqueta');
     expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
   });
 
@@ -159,11 +162,12 @@ describe('archivos generados', () => {
     expect(md.startsWith(`# ${profile.name}\n`)).toBe(true);
     for (const group of profile.skills) expect(md).toContain(`- **${group.category}:** ${group.items.join(', ')}`);
     expect(md).toContain(`- [LinkedIn](${profile.contact.linkedin})`);
-    expect(md).toContain(`- [Privacidad y términos de uso](${SITE_URL}privacidad.html)`);
+    expect(md).toContain(`- [Privacidad y términos de uso](${SITE_URL}privacidad/)`);
+    expect(md).toContain(`- [Línea de tiempo de la protección de datos personales en Chile](${SITE_URL}proteccion-de-datos/linea-de-tiempo/)`);
     expect(md).not.toContain('## Blog');
     const withPosts = buildLlmsTxt(profile, [{ slug: 'a', title: 'A', description: 'd' }]);
     expect(withPosts).toContain('## Blog de investigación QA');
-    expect(withPosts).toContain(`- [A](${SITE_URL}blog/a.html): d`);
+    expect(withPosts).toContain(`- [A](${SITE_URL}blog/a/): d`);
     const linked = profile.projects.find((p) => p.url);
     expect(md).toContain(`[${linked.name}](${linked.url})`);
     const plain = buildLlmsTxt({ ...profile, projects: [{ name: 'P', description: 'd' }], certifications: [{ name: 'C', issuer: 'I' }] });
