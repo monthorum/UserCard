@@ -23,9 +23,10 @@ describe('legal (spec 07)', () => {
 
   it.each([
     ['2026-12-16T12:00:00-03:00', 30],
-    ['2027-09-20T12:00:00-03:00', 24.5],
-    ['2027-10-01T12:00:00-03:00', 13.5],
-    ['2027-10-14T23:00:00-03:00', 1 / 24],
+    ['2027-09-20T12:00:00-03:00', 24.5 - 1 / 1440],
+    ['2027-10-01T12:00:00-03:00', 13.5 - 1 / 1440],
+    ['2027-10-14T23:00:00-03:00', 1 / 24 - 1 / 1440],
+    ['2027-10-14T23:59:30-03:00', 0],
     ['2027-10-15T00:00:00-03:00', 30],
     ['2028-01-01T00:00:00-03:00', 30],
   ])('el %s la elección dura %f días: vence justo al empezar la ley, y después de la ley vuelve a 30', (iso, days) => {
@@ -36,7 +37,8 @@ describe('legal (spec 07)', () => {
     const vigencia = at(`${LEY_21719_VIGENCIA}T00:00:00-03:00`);
     for (let t = at('2027-08-01T00:00:00-03:00'); t < vigencia; t += 6 * 3600e3) {
       expect(consentDays(t)).toBeGreaterThan(0);
-      expect(t + consentDays(t) * 864e5).toBeLessThanOrEqual(vigencia);
+      // Even read a few ms later (as the library does), the choice expires before the law.
+      expect(t + 50 + consentDays(t) * 864e5).toBeLessThanOrEqual(vigencia);
     }
   });
 
