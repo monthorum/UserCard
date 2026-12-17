@@ -1,12 +1,12 @@
 # SPEC 10 — Línea de tiempo de la protección de datos y rutas limpias para el blog
 
-> **Estado:** Borrador
-> **Aprobado por:** pendiente (Manuel Mendoza Tapia aprueba en el chat)
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-17 (respuestas con alternativas, después de ver el mockup)
 > **Depende de:** SPEC 02 (SEO/AEO y prerender), SPEC 07 (privacidad y `legal.js`) y SPEC 08 (blog)
 > **Fecha:** 2026-12-17
 > **Objetivo:**
-> 1. Publicar una página propia, `/linea-de-tiempo/`, que explique con tarjetas cómo cambió la protección de datos personales en Chile, desde la Ley 19.628 (1999) hasta el último plazo de la Ley 21.719 (2028). Cada hito cita su texto en la Biblioteca del Congreso Nacional (BCN).
-> 2. Darle al blog rutas limpias (`/blog/ariane-5/` en vez de `/blog/ariane-5.html`), sin perder lo que Google ya indexó.
+> 1. Publicar una página propia, `/proteccion-de-datos/linea-de-tiempo/`, que explique con tarjetas cómo cambió la protección de datos personales en Chile, desde la Ley 19.628 (1999) hasta el último plazo de la Ley 21.719 (2028). Cada hito cita su texto en la Biblioteca del Congreso Nacional (BCN).
+> 2. Darle al blog y a la página de privacidad rutas limpias (`/blog/ariane-5/` en vez de `/blog/ariane-5.html`, `/privacidad/` en vez de `/privacidad.html`), sin perder lo que Google ya indexó.
 
 ---
 
@@ -42,7 +42,7 @@ En el chat se aprobó un prototipo en blanco y negro con 10 hitos.
 
 **Dentro:**
 
-### A. Página `/linea-de-tiempo/`
+### A. Página `/proteccion-de-datos/linea-de-tiempo/`
 
 1. **Datos** en `src/lib/legal.js`: un `TIMELINE` con:
    - `id`, `fecha` (ISO) o `desde`/`hasta` (rango);
@@ -91,7 +91,8 @@ En el chat se aprobó un prototipo en blanco y negro con 10 hitos.
    - un enlace visible "Este artículo se movió a …".
 
    Esas páginas no entran en el sitemap.
-3. `privacidad.html` **no cambia de ruta**: el banner, el registro de gobernanza y los avisos ya la enlazan (ver decisión 2).
+3. `privacidad.html` pasa a `/privacidad/` (decisión 2), con la misma página de redirección. El banner, el pie, el monitoreo y la documentación pasan a la ruta nueva.
+4. Las páginas de etiqueta llevan `noindex, follow` y no entran en el sitemap (decisión 1).
 
 ### C. Pruebas
 
@@ -114,7 +115,6 @@ En el chat se aprobó un prototipo en blanco y negro con 10 hitos.
 - Animaciones y bibliotecas de gráficos.
 - Hitos sin texto de la BCN.
 - Interpretar cómo se aplica la ley a terceros.
-- Cambiar la ruta de `privacidad.html`, salvo que Manuel lo pida.
 
 ---
 
@@ -129,21 +129,26 @@ En el chat se aprobó un prototipo en blanco y negro con 10 hitos.
 
 ---
 
-## Decisiones para Manuel
+## Decisiones de Manuel (2026-12-17)
 
-1. **Página de etiqueta del blog:** ¿se indexa en Google o queda `noindex, follow`, porque son listas cortas que repiten los resúmenes? Recomendado: `noindex, follow` mientras tenga menos de 3 artículos.
-2. **Ruta de privacidad:** ¿se mantiene `privacidad.html` (recomendado: ya está enlazada en el banner y en los avisos) o pasa a `/privacidad/` con redirección?
-3. **Ruta de la línea de tiempo:** `/linea-de-tiempo/` (recomendado, corta) o `/proteccion-de-datos/linea-de-tiempo/`.
+1. **Páginas de etiqueta:** `noindex, follow` por ahora. Son listas cortas que repiten los resúmenes, y Google sigue igual sus enlaces.
+2. **Ruta de privacidad:** pasa a `/privacidad/`, con redirección desde `privacidad.html`. La redirección por `meta refresh` no conserva el `#ancla` de la URL antigua: quien llegue desde `privacidad.html#derechos` ve la página desde arriba.
+3. **Ruta de la línea de tiempo:** `/proteccion-de-datos/linea-de-tiempo/`. Deja espacio para más páginas del tema.
+
+**Ajuste al implementar:** los hitos tienen tres estados en vez de dos:
+- `hecho`;
+- `fecha`: una fecha que fija la ley, como la vigencia del 15-oct-2027. Pasa a mostrarse como `hecho` cuando llega el día;
+- `plazo`: una acción que alguien debe cumplir. Cuando pasa la fecha se muestra "plazo vencido: cumplimiento no verificado".
 
 ---
 
 ## Criterios de aceptación
 
-- [ ] `/linea-de-tiempo/` muestra los 10 hitos, cada uno con el tipo de fecha, el resumen, "Para ti en este sitio", el enlace a la BCN y "Resumen no oficial".
+- [ ] `/proteccion-de-datos/linea-de-tiempo/` muestra los 10 hitos, cada uno con el tipo de fecha, el resumen, "Para ti en este sitio", el enlace a la BCN y "Resumen no oficial".
 - [ ] Ningún plazo aparece como cumplido. Los vencidos dicen "cumplimiento no verificado".
 - [ ] Cambiar `LEY_21719_VIGENCIA` sin cambiar la timeline hace fallar una prueba.
 - [ ] La página se lee con JavaScript apagado y no agrega ningún `<script>`.
-- [ ] Los 6 artículos y las etiquetas responden en sus rutas nuevas, y las URL antiguas llegan a las nuevas.
-- [ ] `sitemap.xml` y `llms.txt` tienen solo URL nuevas e incluyen `/linea-de-tiempo/`.
+- [ ] Los 6 artículos, las etiquetas y la privacidad responden en sus rutas nuevas, y las URL antiguas llegan a las nuevas.
+- [ ] `sitemap.xml` y `llms.txt` tienen solo URL nuevas e incluyen `/proteccion-de-datos/linea-de-tiempo/`.
 - [ ] El recorrido de enlaces internos no encuentra ningún 404.
 - [ ] Lint, Vitest al 100 % y Playwright en verde.
