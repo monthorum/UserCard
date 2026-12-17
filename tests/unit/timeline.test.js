@@ -38,7 +38,8 @@ describe('datos de la línea de tiempo (spec 10)', () => {
   it('cada hito tiene sus campos, un estado válido, una norma con enlace oficial y va en orden', () => {
     const ids = new Set();
     for (const i of TIMELINE) {
-      for (const key of ['id', 'fecha', 'estado', 'tipo', 'titulo', 'resumen', 'paraTi', 'norma']) expect(i[key], `${i.id}.${key}`).toBeTruthy();
+      for (const key of ['id', 'fecha', 'estado', 'tipo', 'titulo', 'resumen', 'paraTi', 'norma'])
+        expect(i[key], `${i.id}.${key}`).toBeTruthy();
       expect(['hecho', 'fecha', 'plazo']).toContain(i.estado);
       expect(i.fecha).toMatch(ISO);
       if (i.desde) expect(i.desde < i.fecha).toBe(true);
@@ -117,7 +118,12 @@ describe('página de la línea de tiempo (spec 10)', () => {
 
   it('dice "situación al" día del build, nunca "hoy", y la ubica después de lo que ya empezó', () => {
     expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/\bhoy\b/i);
-    const order = (n) => [...timelineItems(n).join('').matchAll(/ id="([a-z0-9-]+)"/g)].map((m) => m[1]);
+    const order = (n) =>
+      [
+        ...timelineItems(n)
+          .join('')
+          .matchAll(/ id="([a-z0-9-]+)"/g),
+      ].map((m) => m[1]);
     expect(order(now).indexOf('situacion')).toBe(order(now).indexOf('ley-21855') + 1);
     expect(order(at('1990-01-01'))[0]).toBe('situacion');
     expect(order(at('2030-01-01')).at(-1)).toBe('situacion');

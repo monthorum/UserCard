@@ -3,16 +3,7 @@
 // reader and with JavaScript off, and the CSP stays default-src 'self'. The page never says "hoy":
 // the HTML is fixed at build time, so it says "situación al <día del build>".
 import { author, breadcrumb, headTags, longDate } from './blog.js';
-import {
-  HISTORY_LAWS,
-  LAWS,
-  LEY_21719_VIGENCIA,
-  TIMELINE,
-  TIMELINE_VERIFIED_AT,
-  isLey21719,
-  itemStartMs,
-  timelineState,
-} from './legal.js';
+import { HISTORY_LAWS, LAWS, LEY_21719_VIGENCIA, TIMELINE, TIMELINE_VERIFIED_AT, isLey21719, itemStartMs, timelineState } from './legal.js';
 import { escapeHtml } from './privacy.js';
 import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, relative } from './routes.js';
 import { SITE_URL } from './site.js';

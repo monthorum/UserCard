@@ -163,7 +163,9 @@ describe('archivos generados', () => {
     for (const group of profile.skills) expect(md).toContain(`- **${group.category}:** ${group.items.join(', ')}`);
     expect(md).toContain(`- [LinkedIn](${profile.contact.linkedin})`);
     expect(md).toContain(`- [Privacidad y términos de uso](${SITE_URL}privacidad/)`);
-    expect(md).toContain(`- [Línea de tiempo de la protección de datos personales en Chile](${SITE_URL}proteccion-de-datos/linea-de-tiempo/)`);
+    expect(md).toContain(
+      `- [Línea de tiempo de la protección de datos personales en Chile](${SITE_URL}proteccion-de-datos/linea-de-tiempo/)`,
+    );
     expect(md).not.toContain('## Blog');
     const withPosts = buildLlmsTxt(profile, [{ slug: 'a', title: 'A', description: 'd' }]);
     expect(withPosts).toContain('## Blog de investigación QA');

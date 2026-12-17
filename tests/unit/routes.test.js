@@ -49,6 +49,8 @@ describe('rutas limpias (spec 10)', () => {
   });
 
   it('redirectFiles arma un archivo por dirección antigua', () => {
-    expect(redirectFiles([['privacidad.html', 'privacidad/']])).toEqual({ 'privacidad.html': redirectPage('privacidad.html', 'privacidad/') });
+    expect(redirectFiles([['privacidad.html', 'privacidad/']])).toEqual({
+      'privacidad.html': redirectPage('privacidad.html', 'privacidad/'),
+    });
   });
 });

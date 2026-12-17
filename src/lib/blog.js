@@ -100,7 +100,8 @@ export function renderMarkdown(markdown) {
 
 export const allTags = (posts) => [...new Set(posts.flatMap((p) => p.tags))].sort();
 
-export const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+export const longDate = (iso) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 /** Tag links as seen from the page in folder `from`. */
 const tagLinks = (tags, from) =>

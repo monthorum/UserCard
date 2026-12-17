@@ -211,7 +211,8 @@ export const TIMELINE = [
     estado: 'hecho',
     tipo: 'Entrada en vigencia',
     titulo: 'Rige la Ley 21.504',
-    resumen: 'Rige 180 días después de su publicación. Desde ese día corre la versión de la Ley 19.628 que se aplica hasta el 14 de octubre de 2027.',
+    resumen:
+      'Rige 180 días después de su publicación. Desde ese día corre la versión de la Ley 19.628 que se aplica hasta el 14 de octubre de 2027.',
     paraTi: 'Es la versión de la ley que se aplica a este sitio hasta esa fecha.',
     norma: 'ley-21504',
     articulo: 'artículo transitorio',
@@ -255,7 +256,8 @@ export const TIMELINE = [
     estado: 'plazo',
     tipo: 'Plazo legal',
     titulo: 'Designación del Consejo de la Agencia',
-    resumen: 'La primera designación de los consejeros de la Agencia debe hacerse, a más tardar, nueve meses antes de que rija la Ley 21.719.',
+    resumen:
+      'La primera designación de los consejeros de la Agencia debe hacerse, a más tardar, nueve meses antes de que rija la Ley 21.719.',
     paraTi: 'Sin efecto directo en este sitio.',
     norma: 'ley-21719',
     articulo: 'art. cuarto transitorio',
