@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Quaternion, Vector3 } from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { BallCollider, CuboidCollider, RigidBody, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
+import { BallCollider, CuboidCollider, RigidBody, useBeforePhysicsStep, useRopeJoint, useSphericalJoint } from '@react-three/rapier';
 import cardModelUrl from '../../assets/card.glb?url';
 import { createFabricMap, createStitchMap, createWeaveNormalMap } from './fabricTexture.js';
 import { lerpFactor } from './lerpFactor.js';
@@ -34,7 +34,17 @@ export default function Band({
   const card = useRef();
 
   // Reused every frame: allocating inside useFrame would create garbage at 60 fps.
-  const vectors = useMemo(() => ({ vec: new Vector3(), ang: new Vector3(), dir: new Vector3(), quat: new Quaternion() }), []);
+  const vectors = useMemo(
+    () => ({
+      vec: new Vector3(),
+      ang: new Vector3(),
+      dir: new Vector3(),
+      quat: new Quaternion(),
+      stepAng: new Vector3(),
+      stepQuat: new Quaternion(),
+    }),
+    [],
+  );
   const path = useMemo(() => createStrapPath(), []);
   const yaw = useMemo(() => createYawTracker(), []);
   const fabric = useMemo(() => createFabricMap(BAND_LABEL), []);
@@ -100,13 +110,26 @@ export default function Band({
     strap.current.update(path);
     const angularSpeed = ang.copy(card.current.angvel()).length();
     // Spec 09: the zigzag of a hard spin is a game, not a bug to fix.
-    hiddenBug?.update(delta, angularSpeed, path.twist);
+    // The back (QR) rests half a turn away: the twist is measured from the side the card rests on,
+    // or flipping the card would count as the zigzag (issue #60: the game started on every flip).
+    hiddenBug?.update(delta, angularSpeed, path.twist - (flipped ? Math.PI : 0));
     if (strapStats) recordStrapStats(strapStats, path, STRAP_WIDTH, angularSpeed);
+  });
 
-    // Turn toward the front, or toward the back (QR) when flipped. The card is woken up so the
-    // turn also starts when the physics had put it to sleep.
-    ang.copy(card.current.angvel());
-    card.current.setAngvel({ x: ang.x, y: ang.y + yawSpring(yaw, quat, flipped), z: ang.z }, true);
+  // Turn toward the front, or toward the back (QR) when flipped, once per physics step (fixed 1/60 s),
+  // not once per rendered frame: a per-frame nudge made a slow device, or the CI runner that was
+  // measured 2× slower (issue #60), turn and unwind the card more slowly. The card is woken up so
+  // the turn also starts when the physics had put it to sleep.
+  const flippedRef = useRef(flipped);
+  useEffect(() => {
+    flippedRef.current = flipped;
+  }, [flipped]);
+  useBeforePhysicsStep(() => {
+    if (!card.current) return;
+    const { stepAng, stepQuat } = vectors;
+    stepAng.copy(card.current.angvel());
+    stepQuat.copy(card.current.rotation());
+    card.current.setAngvel({ x: stepAng.x, y: stepAng.y + yawSpring(yaw, stepQuat, flippedRef.current), z: stepAng.z }, true);
   });
 
   const startDrag = (event) => {
