@@ -1,6 +1,6 @@
 # SPEC 10 — Línea de tiempo de la protección de datos y rutas limpias para el blog
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-17 (respuestas con alternativas, después de ver el mockup)
 > **Depende de:** SPEC 02 (SEO/AEO y prerender), SPEC 07 (privacidad y `legal.js`) y SPEC 08 (blog)
 > **Fecha:** 2026-12-17
@@ -144,11 +144,11 @@ En el chat se aprobó un prototipo en blanco y negro con 10 hitos.
 
 ## Criterios de aceptación
 
-- [ ] `/proteccion-de-datos/linea-de-tiempo/` muestra los 10 hitos, cada uno con el tipo de fecha, el resumen, "Para ti en este sitio", el enlace a la BCN y "Resumen no oficial".
-- [ ] Ningún plazo aparece como cumplido. Los vencidos dicen "cumplimiento no verificado".
-- [ ] Cambiar `LEY_21719_VIGENCIA` sin cambiar la timeline hace fallar una prueba.
-- [ ] La página se lee con JavaScript apagado y no agrega ningún `<script>`.
-- [ ] Los 6 artículos, las etiquetas y la privacidad responden en sus rutas nuevas, y las URL antiguas llegan a las nuevas.
-- [ ] `sitemap.xml` y `llms.txt` tienen solo URL nuevas e incluyen `/proteccion-de-datos/linea-de-tiempo/`.
-- [ ] El recorrido de enlaces internos no encuentra ningún 404.
-- [ ] Lint, Vitest al 100 % y Playwright en verde.
+- [x] `/proteccion-de-datos/linea-de-tiempo/` muestra los 10 hitos, cada uno con el tipo de fecha, el resumen, "Para ti en este sitio", el enlace a la BCN y "Resumen no oficial".
+- [x] Ningún plazo aparece como cumplido. Los vencidos dicen "cumplimiento no verificado".
+- [x] Cambiar `LEY_21719_VIGENCIA` sin cambiar la timeline hace fallar una prueba.
+- [x] La página se lee con JavaScript apagado y no agrega ningún `<script>`.
+- [x] Los 6 artículos, las etiquetas y la privacidad responden en sus rutas nuevas, y las URL antiguas llegan a las nuevas.
+- [x] `sitemap.xml` y `llms.txt` tienen solo URL nuevas e incluyen `/proteccion-de-datos/linea-de-tiempo/`.
+- [x] El recorrido de enlaces internos no encuentra ningún 404.
+- [x] Lint, Vitest al 100 % y Playwright en verde.
