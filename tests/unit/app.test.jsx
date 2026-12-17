@@ -125,6 +125,14 @@ describe('App', () => {
     expect(link.textContent).toBe('Privacidad y términos');
   });
 
+  it('el pie muestra la versión y enlaza a su Release (spec 06)', () => {
+    render(<App />);
+    const link = screen.getByTestId('version-link');
+    expect(link.textContent).toMatch(/^v\d+\.\d+\.\d+ · \S+$/);
+    expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\/monthorum\/UserCard\/releases\/tag\/v\d+\.\d+\.\d+$/);
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+  });
+
   it('el pie abre las preferencias de cookies', async () => {
     render(<App />);
     fireEvent.click(await screen.findByTestId('cookie-preferences'));

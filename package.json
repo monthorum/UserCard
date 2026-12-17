@@ -12,14 +12,16 @@
     "dev": "vite",
     "validate:profile": "node scripts/validate-profile.js",
     "prebuild": "npm run validate:profile",
-    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir dist-ssr && node scripts/prerender.js && node scripts/integrity.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
-    "check": "npm run lint && npm run test:coverage && npm run build"
+    "check": "npm run lint && npm run test:coverage && npm run build",
+    "version:check": "node scripts/version.js check",
+    "version:prepare": "node scripts/version.js prepare"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -31,6 +33,7 @@
     "vanilla-cookieconsent": "3.3.1"
   },
   "devDependencies": {
+    "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.0",
     "@react-three/test-renderer": "9.1.1",

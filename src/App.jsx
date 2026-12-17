@@ -2,6 +2,7 @@ import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import { readBrowser, subscribe } from './lib/browserSnapshot.js';
 import { PRIVACY_URL, showCookiePreferences } from './lib/consent.js';
 import { track } from './lib/track.js';
+import { VERSION, releaseUrl, versionLabel } from './lib/version.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import HiddenBug from './components/HiddenBug.jsx';
@@ -82,6 +83,10 @@ export default function App() {
           ·{' '}
           <a href={PRIVACY_URL} data-testid="privacy-link">
             Privacidad y términos
+          </a>{' '}
+          ·{' '}
+          <a href={releaseUrl(VERSION)} target="_blank" rel="noopener noreferrer" data-testid="version-link">
+            {versionLabel()}
           </a>
         </footer>
       </main>

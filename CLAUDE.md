@@ -27,6 +27,7 @@ npm run test:coverage  # Vitest, exige 100 % en todo
 npm run build          # valida profile.json y genera dist/
 npm run test:e2e       # Playwright sobre el build (escritorio + móvil)
 npm run check          # lint + cobertura + build
+npm run version:check  # package.json = CHANGELOG = version.json = pie (después del build)
 ```
 
 En el entorno de Claude, Playwright usa el Chrome del sistema: `CI=true CHROME_PATH=/usr/bin/google-chrome npx playwright test`.
@@ -82,4 +83,5 @@ Se implementa lo que dice la spec aprobada. Si algo cambia, primero se cambia la
 
 - **Skills de spec:** `/spec` y `/spec-impl` vienen de `Klerith/fernando-skills`, fijadas por commit en `skills-lock.json`. Viven en `.agents/skills/` y se enlazan desde `.claude/skills/`. Si hay que cambiarlas, se editan en `.agents/skills/`.
 - **`@cinta-estres`:** prueba de estrés de la cinta con Playwright y `?debug=cinta`. Deja un informe y no arregla.
+- **`@versionador`** (spec 06): prepara el PR de versión con `npm run version:prepare` y verifica la firma y los SHA-256 después de publicar. Nunca etiqueta ni mergea.
 - **`@seo-auditor`:** revisa el HTML generado (meta, canonical, JSON-LD, sitemap, robots). Deja issues con la etiqueta `seo`.
