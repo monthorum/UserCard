@@ -9,6 +9,9 @@ const bodies = vi.hoisted(() => new Map());
 const mode = vi.hoisted(() => ({ hideFixed: false }));
 const joints = vi.hoisted(() => ({ rope: vi.fn(), spherical: vi.fn() }));
 const texture = vi.hoisted(() => ({ current: null, stitches: null }));
+// The physics step callbacks (useBeforePhysicsStep): the tests run them by hand with physics.step().
+const physics = vi.hoisted(() => ({ callbacks: new Set(), step: () => {} }));
+physics.step = () => physics.callbacks.forEach((cb) => cb());
 
 function makeBody(position = [0, 0, 0]) {
   const pos = new Vector3(...position);
@@ -35,6 +38,10 @@ vi.mock('@react-three/rapier', () => ({
   CuboidCollider: () => null,
   useRopeJoint: joints.rope,
   useSphericalJoint: joints.spherical,
+  useBeforePhysicsStep: (cb) => {
+    physics.callbacks.clear();
+    physics.callbacks.add(cb);
+  },
 }));
 
 vi.mock('@react-three/drei', () => {
@@ -136,6 +143,12 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(dt).toBeCloseTo(1 / 60);
     expect(speed).toBeCloseTo(Math.hypot(0.1, 0.2, 0.3));
     expect(typeof twist).toBe('number');
+    // Issue #60: with the card flipped (resting half a turn away) the twist is measured from the back,
+    // so flipping never starts the game.
+    const front = twist;
+    await renderer.update(<Band hiddenBug={hiddenBug} flipped />);
+    await renderer.advanceFrames(1, 1 / 60);
+    expect(hiddenBug.update.mock.calls.at(-1)[2]).toBeCloseTo(front - Math.PI, 6);
   });
 
   it('con ?debug=cinta publica window.__spinCard para que las pruebas hagan girar la tarjeta', async () => {
@@ -163,12 +176,16 @@ describe('Band (cinta y tarjeta 3D)', () => {
     expect(strap.instance.material.depthTest).toBe(true);
   });
 
-  it('en cada cuadro actualiza la cinta y amortigua el giro de la tarjeta', async () => {
+  it('en cada cuadro actualiza la cinta, y en cada paso de la física amortigua el giro de la tarjeta', async () => {
     renderer = await ReactThreeTestRenderer.create(<Band />);
     await renderer.advanceFrames(3, 1 / 60);
     const strap = findStrap(renderer);
     expect(strap.instance.geometry.drawRange.count).toBeGreaterThan(0);
     expect(Array.from(strap.instance.geometry.attributes.position.array).every(Number.isFinite)).toBe(true);
+    // Issue #60: the turn is no longer applied per rendered frame…
+    expect(cardBody().setAngvel).not.toHaveBeenCalled();
+    // …but per physics step (fixed 1/60 s), so it is the same at any frame rate.
+    physics.step();
     // The card's yaw (from the mocked quaternion) is pulled back toward the front (0), waking the body.
     const yaw = 2 * Math.atan2(0.5, 1);
     expect(cardBody().setAngvel).toHaveBeenLastCalledWith({ x: 0.1, y: expect.closeTo(0.2 - yaw * 0.125, 6), z: 0.3 }, true);
@@ -193,6 +210,7 @@ describe('Band (cinta y tarjeta 3D)', () => {
   it('al dar vuelta la tarjeta, la gira hacia su reverso (QR) en vez de hacia el frente', async () => {
     renderer = await ReactThreeTestRenderer.create(<Band flipped />);
     await renderer.advanceFrames(1, 1 / 60);
+    physics.step();
     const yaw = 2 * Math.atan2(0.5, 1);
     expect(cardBody().setAngvel).toHaveBeenLastCalledWith({ x: 0.1, y: expect.closeTo(0.2 + (Math.PI - yaw) * 0.125, 6), z: 0.3 }, true);
   });
@@ -260,6 +278,19 @@ describe('Band (cinta y tarjeta 3D)', () => {
     renderer = await ReactThreeTestRenderer.create(<Band />);
     await renderer.advanceFrames(2, 1 / 60);
     expect(cardBody().setAngvel).not.toHaveBeenCalled();
+  });
+
+  it('el paso de la física no hace nada si la tarjeta aún no existe, y sigue el cambio de lado', async () => {
+    renderer = await ReactThreeTestRenderer.create(<Band />);
+    const body = cardBody();
+    await renderer.update(<Band flipped />);
+    physics.step();
+    const yaw = 2 * Math.atan2(0.5, 1);
+    expect(body.setAngvel).toHaveBeenLastCalledWith({ x: 0.1, y: expect.closeTo(0.2 + (Math.PI - yaw) * 0.125, 6), z: 0.3 }, true);
+    await renderer.unmount();
+    renderer = null;
+    body.setAngvel.mockClear();
+    expect(() => physics.step()).not.toThrow();
   });
 
   it('libera las texturas de la cinta y de la costura al desmontarse', async () => {

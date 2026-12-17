@@ -14,6 +14,7 @@ export const NOTICE_DATE = '2026-12-16';
 export const REPO_URL = 'https://github.com/monthorum/UserCard';
 
 const DAY_MS = 864e5;
+const MARGIN_MS = 60_000;
 
 /** True from the day Ley 21.719 takes effect. */
 export const isLey21719 = (now = Date.now()) => now >= VIGENCIA_MS;
@@ -26,7 +27,9 @@ export function consentDays(now = Date.now()) {
   if (isLey21719(now)) return CONSENT_DAYS;
   // Fractions of a day, not whole days: with Math.floor the last day gave 0 and the choice was not saved
   // (found by the E2E test). The revision going up that day also invalidates any older choice.
-  return Math.min(CONSENT_DAYS, (VIGENCIA_MS - now) / DAY_MS);
+  // One minute of margin: the library adds the days to its own Date.now(), read a few ms after this
+  // one, so without it the choice expired 1 ms after the law (E2E, issue #60).
+  return Math.min(CONSENT_DAYS, Math.max(0, (VIGENCIA_MS - now - MARGIN_MS) / DAY_MS));
 }
 
 /** Consent revision: it goes up the day Ley 21.719 takes effect, so the banner asks again. */
