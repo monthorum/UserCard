@@ -2,7 +2,7 @@
 //   node scripts/legal-check.js reminder → prints the reminder (90, 30 or 7 days before) or nothing
 //   node scripts/legal-check.js links    → checks that every official law link answers
 import { pathToFileURL } from 'node:url';
-import { LAWS, LEY_21719_VIGENCIA, daysToLey21719 } from '../src/lib/legal.js';
+import { LEGAL_LINKS, LEY_21719_VIGENCIA, daysToLey21719 } from '../src/lib/legal.js';
 
 export const REMINDER_DAYS = [90, 30, 7];
 
@@ -32,7 +32,7 @@ export function reminderFor(now = Date.now()) {
 /** Checks every law link; returns the ones that do not answer with a 2xx/3xx status. */
 export async function brokenLinks(fetcher = globalThis.fetch) {
   const broken = [];
-  for (const law of LAWS) {
+  for (const law of LEGAL_LINKS) {
     try {
       const res = await fetcher(law.url, { method: 'GET', redirect: 'follow' });
       if (res.status >= 400) broken.push({ ...law, reason: `HTTP ${res.status}` });

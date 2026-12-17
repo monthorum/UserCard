@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PRIVACY_URL, removeLegacyCookie, setupConsent, showCookiePreferences, TRANSLATION } from '../../src/lib/consent.js';
+
+it('spec 10: el banner enlaza la ruta limpia de la privacidad', () => {
+  expect(PRIVACY_URL).toBe('./privacidad/');
+});
 import { CONTACT_EMAIL } from '../../src/lib/legal.js';
 
 const fakeCc = (accepted, valid = true) => ({

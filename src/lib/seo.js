@@ -1,4 +1,5 @@
-import { NOTICE_DATE } from './legal.js';
+import { NOTICE_DATE, TIMELINE_VERIFIED_AT } from './legal.js';
+import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, postDir } from './routes.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -147,16 +148,20 @@ export function buildHeadTags(profile) {
   ].join('\n    ');
 }
 
-/** sitemap.xml: the portfolio, the privacy page and, with posts, the blog and each post (spec 08). */
+/**
+ * sitemap.xml: the portfolio, the privacy page, the law timeline (spec 10) and, with posts, the blog
+ * and each post (spec 08). Only the clean folder routes: tag pages are noindex and redirects are left out.
+ */
 export function buildSitemap(profile, posts = []) {
   const newest = posts[0]?.date;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
     `  <url><loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod></url>`,
-    `  <url><loc>${SITE_URL}privacidad.html</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
-    ...(newest ? [`  <url><loc>${SITE_URL}blog/</loc><lastmod>${newest}</lastmod></url>`] : []),
-    ...posts.map((p) => `  <url><loc>${SITE_URL}blog/${p.slug}.html</loc><lastmod>${p.date}</lastmod></url>`),
+    `  <url><loc>${absolute(PRIVACY_DIR)}</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
+    `  <url><loc>${absolute(TIMELINE_DIR)}</loc><lastmod>${TIMELINE_VERIFIED_AT}</lastmod></url>`,
+    ...(newest ? [`  <url><loc>${absolute(BLOG_DIR)}</loc><lastmod>${newest}</lastmod></url>`] : []),
+    ...posts.map((p) => `  <url><loc>${absolute(postDir(p.slug))}</loc><lastmod>${p.date}</lastmod></url>`),
     '</urlset>',
     '',
   ].join('\n');
@@ -184,14 +189,15 @@ export function buildLlmsTxt(profile, posts = []) {
       ? [
           '## Blog de investigación QA',
           '',
-          `- [Blog](${SITE_URL}blog/): técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
-          ...posts.map((p) => `- [${p.title}](${SITE_URL}blog/${p.slug}.html): ${p.description}`),
+          `- [Blog](${absolute(BLOG_DIR)}): técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
+          ...posts.map((p) => `- [${p.title}](${absolute(postDir(p.slug))}): ${p.description}`),
           '',
         ]
       : []),
     '## Privacidad y derechos',
     '',
-    `- [Privacidad y términos de uso](${SITE_URL}privacidad.html): qué datos se tratan, cookies, normas aplicables y cómo ejercer tus derechos.`,
+    `- [Privacidad y términos de uso](${absolute(PRIVACY_DIR)}): qué datos se tratan, cookies, normas aplicables y cómo ejercer tus derechos.`,
+    `- [Línea de tiempo de la protección de datos personales en Chile](${absolute(TIMELINE_DIR)}): de la Ley 19.628 (1999) a la Ley 21.719, con cada fecha citada a la Biblioteca del Congreso Nacional.`,
     '',
   );
   return lines.join('\n');

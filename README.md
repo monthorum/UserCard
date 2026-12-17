@@ -65,7 +65,7 @@ Proyecto **público y sin fines de lucro**, pensado como aporte para que otras p
 
 ### Si adaptas el proyecto, los datos de tu sitio son tu responsabilidad
 
-Al publicar tu versión pasas a ser el responsable del tratamiento de los datos de tus visitas. Cambia el ID de Google Analytics (`src/lib/analytics.js`), el responsable, el contacto y las normas (`src/lib/legal.js`), y revisa `docs/gobernanza-datos.md`. La página `privacidad.html` se genera con esos datos.
+Al publicar tu versión pasas a ser el responsable del tratamiento de los datos de tus visitas. Cambia el ID de Google Analytics (`src/lib/analytics.js`), el responsable, el contacto y las normas (`src/lib/legal.js`), y revisa `docs/gobernanza-datos.md`. La página `privacidad/` (y la línea de tiempo `proteccion-de-datos/linea-de-tiempo/`) se genera con esos datos.
 
 ### Adaptarlo a tu perfil
 
