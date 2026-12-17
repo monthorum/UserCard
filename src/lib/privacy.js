@@ -12,10 +12,14 @@ import {
   RESPONSE_BUSINESS_DAYS,
   RIGHTS,
 } from './legal.js';
+import { LEGACY_PRIVACY_PATH, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, relative } from './routes.js';
 import { SITE_URL } from './site.js';
 
-export const PRIVACY_PATH = 'privacidad.html';
-export const PRIVACY_URL_ABS = `${SITE_URL}${PRIVACY_PATH}`;
+/** The page lives in privacidad/ (spec 10); privacidad.html is a redirect to it. */
+export const PRIVACY_PATH = fileOf(PRIVACY_DIR);
+export const PRIVACY_URL_ABS = absolute(PRIVACY_DIR);
+export const PRIVACY_REDIRECT = [LEGACY_PRIVACY_PATH, PRIVACY_DIR];
+const HOME = relative(PRIVACY_DIR, '');
 export const PRIVACY_TITLE = 'Privacidad y términos de uso · Manuel Mendoza Tapia';
 export const PRIVACY_DESCRIPTION =
   'Qué datos trata el portafolio de Manuel Mendoza Tapia, dónde, por cuánto tiempo y cómo ejercer tus derechos de acceso, rectificación, supresión, oposición, portabilidad y bloqueo.';
@@ -164,7 +168,7 @@ ${LAWS.map((law) => `<li id="${law.id}">${external(law.url, law.name)}. <strong>
 export function buildPrivacyHtml(profile) {
   const ley = longDate(LEY_21719_VIGENCIA);
   return `<main class="content legal" id="contenido">
-<nav class="breadcrumb" aria-label="Ruta"><a href="./">← Volver al portafolio</a></nav>
+<nav class="breadcrumb" aria-label="Ruta"><a href="${HOME}">← Volver al portafolio</a></nav>
 <header>
 <h1>Privacidad y términos de uso</h1>
 <p class="muted">Versión ${NOTICE_VERSION} · actualizada el <time datetime="${NOTICE_DATE}">${longDate(NOTICE_DATE)}</time> · <a href="${REPO_URL}/commits/main/src/lib/privacy.js" target="_blank" rel="noopener noreferrer">historial de cambios</a></p>
@@ -183,7 +187,7 @@ ${rightsTable()}</section>
 
 <section id="ejercer"><h2>Cómo ejercerlos</h2>
 <ol>
-<li><strong>Para dejar de ser medido al instante:</strong> abre "Preferencias de cookies" al pie del <a href="./">portafolio</a> y apaga la analítica. Se borran las cookies <code>_ga</code> de tu navegador.</li>
+<li><strong>Para dejar de ser medido al instante:</strong> abre "Preferencias de cookies" al pie del <a href="${HOME}">portafolio</a> y apaga la analítica. Se borran las cookies <code>_ga</code> de tu navegador.</li>
 <li><strong>Para acceso, rectificación, supresión, bloqueo, oposición o portabilidad:</strong> escribe a <a href="mailto:${CONTACT_EMAIL}?subject=Derechos%20de%20datos">${CONTACT_EMAIL}</a> con el asunto "Derechos de datos". Indica qué derecho quieres ejercer y la fecha aproximada de tu visita: es lo único que se necesita para ubicar los datos, que son anónimos.</li>
 <li><strong>Plazo:</strong> recibes respuesta en un máximo de ${RESPONSE_BUSINESS_DAYS} días hábiles (${external(lawUrl('ley-19628'), 'Ley 19.628, art. 16')}).</li>
 <li><strong>Si no recibes respuesta o no estás de acuerdo:</strong> en Chile puedes recurrir a los tribunales (art. 16 de la Ley 19.628) y, desde el ${ley}, a la Agencia de Protección de Datos Personales. Desde la Unión Europea puedes reclamar ante la autoridad de protección de datos de tu país.</li>
@@ -212,7 +216,8 @@ ${cookiesTable()}
 <div class="regimen" data-desde="hoy"><h3>Hoy: Ley 19.628</h3>
 <p>Rige la ${external(lawUrl('ley-19628'), 'Ley 19.628')}. El tratamiento requiere tu consentimiento expreso, y tienes derecho a información, acceso, rectificación, cancelación y bloqueo, con respuesta en ${RESPONSE_BUSINESS_DAYS} días hábiles.</p></div>
 <div class="regimen" data-desde="${LEY_21719_VIGENCIA}"><h3>Desde el ${ley}: Ley 21.719</h3>
-<p>Empieza a regir la ${external(lawUrl('ley-21719'), 'Ley 21.719')}, postergada por la ${external(lawUrl('ley-21855'), 'Ley 21.855')}. Suma los derechos de oposición y portabilidad, y crea la Agencia de Protección de Datos Personales. Ese día el aviso de cookies vuelve a pedir tu consentimiento con el nuevo texto.</p></div></section>
+<p>Empieza a regir la ${external(lawUrl('ley-21719'), 'Ley 21.719')}, postergada por la ${external(lawUrl('ley-21855'), 'Ley 21.855')}. Suma los derechos de oposición y portabilidad, y crea la Agencia de Protección de Datos Personales. Ese día el aviso de cookies vuelve a pedir tu consentimiento con el nuevo texto.</p></div>
+<p><a href="${relative(PRIVACY_DIR, TIMELINE_DIR)}" data-testid="timeline-link">Ver la línea de tiempo de estas leyes, desde 1999 →</a></p></section>
 
 <section id="rgpd"><h2>Si visitas desde la Unión Europea o el EEE</h2>
 <p>Aplica el ${external(lawUrl('rgpd'), 'Reglamento General de Protección de Datos')} (${external(lawUrl('rgpd-articulos'), 'versión por artículo')}), porque Google Analytics mide visitas desde la Unión (art. 3.2.b). Tienes los derechos de los artículos 15 a 21, puedes retirar tu consentimiento cuando quieras (art. 7.3) y puedes reclamar ante la autoridad de control de tu país (art. 77).</p></section>
@@ -252,11 +257,11 @@ ${buildPrivacyFaq()
   .join('\n')}
 </dl></section>
 
-<footer class="muted"><a href="./">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${HOME}">Volver al portafolio</a> · <a href="${relative(PRIVACY_DIR, TIMELINE_DIR)}">Línea de tiempo de estas leyes</a></footer>
 </main>`;
 }
 
-/** Everything prerender needs to write privacidad.html. */
+/** Everything prerender needs to write privacidad/index.html. */
 export function buildPrivacyPage(profile) {
   return { title: PRIVACY_TITLE, head: buildPrivacyHead(profile), html: buildPrivacyHtml(profile) };
 }

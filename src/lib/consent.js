@@ -3,7 +3,7 @@ import { GA_ID } from './analytics.js';
 import { CONTACT_EMAIL, RESPONSE_BUSINESS_DAYS, consentDays, consentRevision } from './legal.js';
 
 /** The privacy and terms page, inside the portfolio (spec 07). */
-export const PRIVACY_URL = './privacidad.html';
+export const PRIVACY_URL = './privacidad/';
 const RIGHTS_LINK = `<a href="${PRIVACY_URL}#derechos">Ver tus derechos →</a>`;
 const GA_COOKIE_SUFFIX = GA_ID.replace(/^G-/, '');
 

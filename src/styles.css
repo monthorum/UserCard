@@ -719,3 +719,148 @@ button.button {
   gap: 0.6rem;
   margin-top: 1rem;
 }
+
+/* Law timeline (spec 10): <details> cards on a vertical line. Filled dot = done, outline = a date the
+   law fixes, dashed = a legal deadline (never shown as met), thick ring = the build day. */
+.timeline-page .lead {
+  font-size: 1.15rem;
+  color: var(--accent-soft);
+}
+
+.timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.timeline-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.hitos {
+  position: relative;
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+
+.hitos::before {
+  content: '';
+  position: absolute;
+  left: 0.55rem;
+  top: 0.75rem;
+  bottom: 0.75rem;
+  width: 1px;
+  background: var(--border);
+}
+
+.hitos .hito {
+  position: relative;
+  padding: 0 0 0.75rem 2.25rem;
+  scroll-margin-top: 1rem;
+}
+
+.punto,
+.hitos .hito::before {
+  display: inline-block;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: var(--bg);
+}
+
+.hitos .hito::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.85rem;
+}
+
+.punto-hecho,
+.hitos .hito-hecho::before {
+  background: var(--accent);
+}
+
+.punto-plazo,
+.hitos .hito-plazo::before,
+.hitos .hito-en-curso::before,
+.hitos .hito-vencido::before {
+  border-style: dashed;
+}
+
+.punto-hoy,
+.hitos .hito-hoy::before {
+  border-width: 5px;
+}
+
+.hitos details {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.hitos summary {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.hitos summary::-webkit-details-marker {
+  display: none;
+}
+
+.hitos summary::after {
+  content: 'Ver detalle ▾';
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.hitos details[open] summary::after {
+  content: 'Ocultar ▴';
+}
+
+.hitos summary:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+
+.hitos .hito-fecha {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hitos .hito-tipo,
+.hitos .hito-estado {
+  justify-self: start;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  font-size: 0.8rem;
+  color: var(--accent-soft);
+}
+
+.hitos .hito-estado {
+  border-style: dashed;
+}
+
+.hitos .hito-titulo {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+
+.hitos .hito-detalle {
+  padding: 0 1rem 0.75rem;
+  border-top: 1px solid var(--border);
+}

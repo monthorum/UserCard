@@ -18,11 +18,11 @@ export function inject(template, { head, html }) {
 }
 
 /**
- * Builds a static page (privacidad.html, later the blog) from the built index.html: same CSP, icons
+ * Builds a static page (privacidad/, the blog, the law timeline) from the built index.html: same CSP, icons
  * and stylesheet, its own title and head, and no app script (nor the app's <noscript> notice).
  */
 export function page(template, { title, head, html }, depth = 0) {
-  // A page in a subfolder (blog/…) needs the template's "./" links (CSS, icons) one level up per folder.
+  // A page in a subfolder (blog/…/index.html) needs the template's "./" links (CSS, icons) one level up per folder.
   const base = depth ? template.replace(/(href|src)="\.\//g, `$1="${'../'.repeat(depth)}`) : template;
   const shell = inject(base, { head, html }).replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
   return shell
@@ -42,7 +42,11 @@ export async function prerender({ dist = DIST, ssrEntry = SSR_ENTRY } = {}) {
     await mkdir(new URL('./', target), { recursive: true });
     await writeFile(target, page(template, content, name.split('/').length - 1));
   }
-  for (const [name, content] of Object.entries(files)) await writeFile(new URL(name, dist), content);
+  for (const [name, content] of Object.entries(files)) {
+    const target = new URL(name, dist);
+    await mkdir(new URL('./', target), { recursive: true });
+    await writeFile(target, content);
+  }
   return [...Object.keys(pages), ...Object.keys(files)];
 }
 
