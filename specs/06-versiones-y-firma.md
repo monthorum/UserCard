@@ -1,6 +1,6 @@
 # SPEC 06 — Versiones que concuerdan con los Releases, y cada versión firmada
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-16 (respuestas con alternativas)
 > **Depende de:** SPEC 01 (flujo `qa → main`) y SPEC 03 (monitoreo)
 > **Fecha:** 2026-12-16
@@ -86,13 +86,35 @@ En un sitio público "encriptado" se entiende como **firma e integridad**. La p�
 
 ## Criterios de aceptación
 
-- [ ] La versión de `package.json`, la etiqueta, el Release, el CHANGELOG, el pie y `/version.json` coinciden. El job de concordancia falla si una no coincide.
-- [ ] Cada Release trae `SHA256SUMS` y su atestación verificable con `gh attestation verify`.
-- [ ] `index.html` publicado tiene SRI en todos sus scripts y estilos.
-- [ ] `@versionador` propone y verifica, pero no etiqueta ni mergea.
-- [ ] Cada Release trae su SBOM. Todos los workflows usan Actions fijadas por SHA y permisos mínimos. Dependency review, CodeQL y Scorecard corren y están en verde.
-- [ ] Existe `SECURITY.md`, y las opciones de Settings de arriba están activadas.
-- [ ] Lint, cobertura 100 % y E2E en verde.
+- [x] La versión de `package.json`, la etiqueta, el Release, el CHANGELOG, el pie y `/version.json` coinciden. El job de concordancia falla si una no coincide.
+- [ ] (se verifica con el primer Release en `main`) Cada Release trae `SHA256SUMS` y su atestación verificable con `gh attestation verify`.
+- [x] `index.html` publicado tiene SRI en todos sus scripts y estilos.
+- [x] `@versionador` propone y verifica, pero no etiqueta ni mergea.
+- [ ] (se verifica con el primer Release y la primera corrida en `main`) Cada Release trae su SBOM. Todos los workflows usan Actions fijadas por SHA y permisos mínimos. Dependency review, CodeQL y Scorecard corren y están en verde.
+- [ ] Existe `SECURITY.md` (hecho), y las opciones de Settings (tarea de Manuel) de arriba están activadas.
+- [x] Lint, cobertura 100 % y E2E en verde.
+
+## Ajuste de diseño al implementar (2026-12-16)
+
+Se revisó antes de escribir código y **release-please no sirve con este repositorio**, por dos razones:
+
+1. Los rulesets solo permiten *merge commit*. El mensaje de esos commits es "Merge pull request #N from …", que no es un Conventional Commit, así que release-please nunca vería un `feat:` ni un `fix:` y no subiría la versión.
+2. GitHub **no corre workflows en los PR que abre `GITHUB_TOKEN`**. El PR de release-please quedaría sin el check obligatorio de `qa` y no se podría mergear.
+
+**Reemplazo**, sin cambiar el resultado:
+
+- **`npm run version:prepare`** (`scripts/version.js`) lee los **títulos de los PR** mergeados a `qa` desde la última etiqueta. Esos títulos sí son convencionales, porque los revisa el check `Título del PR`. Con ellos:
+  - calcula la subida (`fix` → PATCH, `feat` → MINOR, `!` o `BREAKING` → MAJOR);
+  - escribe la sección del `CHANGELOG.md`;
+  - sube `package.json` y `package-lock.json`.
+- **`@versionador`** corre ese script en una rama `release-vX.Y.Z` y abre el PR a `qa` como cualquier PR: el CI corre y Manuel lo mergea. El agente nunca etiqueta ni mergea.
+- **Formatos de título aceptados:**
+  - `tipo(alcance)!: descripción`, con tipo `feat`, `fix`, `docs`, `test`, `chore`, `refactor`, `perf`, `ci`, `build` o `style`;
+  - `Spec NN: …` cuenta como `feat`;
+  - `fix #NN: …` cuenta como `fix`;
+  - el PR `qa → main` (`Publicar: …`) y el de versión (`chore(release): vX.Y.Z`) no suben la versión.
+- **v1.0.0** será la primera etiqueta que se cree en `main` después de esta spec. Incluye todo lo publicado hasta ahora, de las specs 01 a la 09 más el fix #54, y su `CHANGELOG.md` lo resume. Coincide con el `1.0.0` que ya tiene `package.json`.
+- **SRI:** cubre los `<script>`, los `modulepreload` y las hojas de estilo de cada HTML generado. Los chunks que se cargan con `import()` en tiempo de ejecución, como la escena 3D, no admiten `integrity` en el navegador. Quedan cubiertos por `SHA256SUMS` y la atestación del Release.
 
 ## Decisiones de la persona (2026-12-16)
 
