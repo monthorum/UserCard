@@ -6,6 +6,8 @@ import { buildPrivacyPage } from '../../src/lib/privacy.js';
 import { redirectPage } from '../../src/lib/routes.js';
 import { buildHeadTags } from '../../src/lib/seo.js';
 import { buildTimelinePage } from '../../src/lib/timeline.js';
+import { buildVersionsPage } from '../../src/lib/versions.js';
+import changelog from '../../CHANGELOG.md?raw';
 
 describe('entry-server (prerender del build)', () => {
   const now = Date.parse('2026-12-17T12:00:00-03:00');
@@ -27,8 +29,10 @@ describe('entry-server (prerender del build)', () => {
     expect(pages).toEqual({
       'privacidad/index.html': buildPrivacyPage(profile),
       'proteccion-de-datos/linea-de-tiempo/index.html': buildTimelinePage(profile, now),
+      'versiones/index.html': buildVersionsPage(profile, changelog),
       ...buildBlogPages(profile, posts),
     });
+    expect(files['sitemap.xml']).toContain('/versiones/</loc>');
     expect(files['sitemap.xml']).toContain('/blog/ariane-5/</loc>');
   });
 

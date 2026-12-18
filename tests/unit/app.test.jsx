@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import profile from '../../src/data/profile.json';
+import { BUILD_DATE, COMMIT, VERSION, buildDay, shortCommit } from '../../src/lib/version.js';
 
 const sceneMode = vi.hoisted(() => ({ value: 'ok' }));
 const webgl = vi.hoisted(() => ({ value: true }));
@@ -125,12 +126,19 @@ describe('App', () => {
     expect(link.textContent).toBe('Privacidad y términos');
   });
 
-  it('el pie muestra la versión y enlaza a su Release (spec 06)', () => {
+  it('el pie muestra versión · commit · fecha; la versión enlaza a /versiones/ (spec 06 y 11)', () => {
     render(<App />);
+    const footer = screen.getByTestId('version-footer');
+    expect(footer.dataset.version).toBe(VERSION);
+    expect(footer.dataset.commit).toBe(COMMIT);
+    expect(footer.textContent).toBe(`v${VERSION} · ${shortCommit(COMMIT)} · ${buildDay()}`);
     const link = screen.getByTestId('version-link');
-    expect(link.textContent).toMatch(/^v\d+\.\d+\.\d+ · \S+$/);
-    expect(link.getAttribute('href')).toMatch(/^https:\/\/github\.com\/monthorum\/UserCard\/releases\/tag\/v\d+\.\d+\.\d+$/);
-    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(link.textContent).toBe(`v${VERSION}`);
+    expect(link.getAttribute('href')).toBe('./versiones/');
+    const commit = footer.querySelectorAll('a')[1];
+    expect(commit.getAttribute('href')).toBe(`https://github.com/monthorum/UserCard/commit/${COMMIT}`);
+    expect(commit.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(footer.querySelector('time').getAttribute('datetime')).toBe(BUILD_DATE);
   });
 
   it('el pie abre las preferencias de cookies', async () => {

@@ -155,6 +155,7 @@ describe('página de la línea de tiempo (spec 10)', () => {
   it('enlaza la privacidad, el blog y el portafolio con rutas relativas a su carpeta', () => {
     expect(html).toContain('<a href="../../">Portafolio</a> / <a href="../../privacidad/">Privacidad</a>');
     expect(html).toContain('<a href="../../blog/">Blog</a>');
+    expect(html).toContain('<a href="../../versiones/" data-testid="version-link">');
   });
 
   it('SEO: canonical, Open Graph, indexable y JSON-LD Article + ItemList + BreadcrumbList', () => {

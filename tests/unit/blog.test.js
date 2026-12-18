@@ -169,6 +169,7 @@ describe('blog: páginas', () => {
     expect(page.html).toContain('<a href="../privacidad/">Privacidad y términos</a>');
     expect(page.html).toContain('<a href="../">← Volver al portafolio</a>');
     expect(page.head).toContain('content="index, follow, max-image-preview:large"');
+    expect(page.html).toContain('<a href="../versiones/" data-testid="version-link">');
   });
 
   it('cada artículo: BlogPosting con autor y fuentes, nota de IA solo si corresponde, y navegación', () => {
@@ -182,6 +183,7 @@ describe('blog: páginas', () => {
     expect(first.head).toContain('<link rel="canonical" href="https://monthorum.github.io/UserCard/blog/a/" />');
     expect(first.html).toContain('<a href="../../">Portafolio</a> / <a href="../">Blog</a>');
     expect(first.html).toContain('<a href="../etiqueta/riesgos/">#riesgos</a>');
+    expect(first.html).toContain('<a href="../../versiones/" data-testid="version-link">');
     expect(first.html).not.toContain('rel="next"');
     expect(first.head).toContain('content="article"');
     const middle = buildPostPage(profile, posts, posts[1]);
@@ -203,6 +205,7 @@ describe('blog: páginas', () => {
     expect(page.html).toContain('<a href="../istqb/">#istqb</a>');
     expect(page.html).toContain('<a href="../../">← Volver al blog</a>');
     expect(page.html).toContain('<a href="../../../">Volver al portafolio</a>');
+    expect(page.html).toContain('<a href="../../../versiones/" data-testid="version-link">');
   });
 
   it('buildBlogPages arma el índice, un archivo por artículo y uno por etiqueta', () => {
