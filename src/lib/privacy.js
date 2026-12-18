@@ -14,6 +14,7 @@ import {
 } from './legal.js';
 import { LEGACY_PRIVACY_PATH, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, relative } from './routes.js';
 import { SITE_URL } from './site.js';
+import { versionFooter } from './version.js';
 
 /** The page lives in privacidad/ (spec 10); privacidad.html is a redirect to it. */
 export const PRIVACY_PATH = fileOf(PRIVACY_DIR);
@@ -171,7 +172,7 @@ export function buildPrivacyHtml(profile) {
 <nav class="breadcrumb" aria-label="Ruta"><a href="${HOME}">← Volver al portafolio</a></nav>
 <header>
 <h1>Privacidad y términos de uso</h1>
-<p class="muted">Versión ${NOTICE_VERSION} · actualizada el <time datetime="${NOTICE_DATE}">${longDate(NOTICE_DATE)}</time> · <a href="${REPO_URL}/commits/main/src/lib/privacy.js" target="_blank" rel="noopener noreferrer">historial de cambios</a></p>
+<p class="muted">Versión del aviso ${NOTICE_VERSION} · actualizada el <time datetime="${NOTICE_DATE}">${longDate(NOTICE_DATE)}</time> · <a href="${REPO_URL}/commits/main/src/lib/privacy.js" target="_blank" rel="noopener noreferrer">historial de cambios</a></p>
 <p><strong>En corto:</strong> este portafolio solo mide visitas si tú lo aceptas, no guarda tu nombre ni tu correo, y puedes pedir acceso, corrección o eliminación de tus datos cuando quieras, gratis, con respuesta en un máximo de ${RESPONSE_BUSINESS_DAYS} días hábiles.</p>
 <nav aria-label="En esta página"><ul class="toc">
 <li><a href="#derechos">Tus derechos</a></li><li><a href="#ejercer">Cómo ejercerlos</a></li><li><a href="#datos">Qué datos se tratan</a></li><li><a href="#cookies">Cookies</a></li><li><a href="#donde">Dónde se procesan</a></li><li><a href="#chile">Chile</a></li><li><a href="#rgpd">Unión Europea</a></li><li><a href="#ee-uu">EE. UU.</a></li><li><a href="#normas">Normas</a></li><li><a href="#terminos">Términos de uso</a></li><li><a href="#english">English</a></li>
@@ -257,7 +258,7 @@ ${buildPrivacyFaq()
   .join('\n')}
 </dl></section>
 
-<footer class="muted"><a href="${HOME}">Volver al portafolio</a> · <a href="${relative(PRIVACY_DIR, TIMELINE_DIR)}">Línea de tiempo de estas leyes</a></footer>
+<footer class="muted"><a href="${HOME}">Volver al portafolio</a> · <a href="${relative(PRIVACY_DIR, TIMELINE_DIR)}">Línea de tiempo de estas leyes</a> · ${versionFooter(PRIVACY_DIR)}</footer>
 </main>`;
 }
 

@@ -6,6 +6,7 @@ import { SITE_URL } from './site.js';
 export const PRIVACY_DIR = 'privacidad/';
 export const BLOG_DIR = 'blog/';
 export const TIMELINE_DIR = 'proteccion-de-datos/linea-de-tiempo/';
+export const VERSIONS_DIR = 'versiones/';
 export const LEGACY_PRIVACY_PATH = 'privacidad.html';
 
 export const postDir = (slug) => `${BLOG_DIR}${slug}/`;

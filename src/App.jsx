@@ -2,7 +2,7 @@ import { lazy, Suspense, useMemo, useState, useSyncExternalStore } from 'react';
 import { readBrowser, subscribe } from './lib/browserSnapshot.js';
 import { PRIVACY_URL, showCookiePreferences } from './lib/consent.js';
 import { track } from './lib/track.js';
-import { VERSION, releaseUrl, versionLabel } from './lib/version.js';
+import { BUILD_DATE, COMMIT, VERSION, buildDay, commitUrl, shortCommit } from './lib/version.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import HiddenBug from './components/HiddenBug.jsx';
@@ -85,9 +85,16 @@ export default function App() {
             Privacidad y términos
           </a>{' '}
           ·{' '}
-          <a href={releaseUrl(VERSION)} target="_blank" rel="noopener noreferrer" data-testid="version-link">
-            {versionLabel()}
-          </a>
+          <span className="version-footer" data-testid="version-footer" data-version={VERSION} data-commit={COMMIT}>
+            <a href="./versiones/" data-testid="version-link">
+              v{VERSION}
+            </a>{' '}
+            ·{' '}
+            <a href={commitUrl(COMMIT)} target="_blank" rel="noopener noreferrer">
+              {shortCommit(COMMIT)}
+            </a>{' '}
+            · <time dateTime={BUILD_DATE}>{buildDay()}</time>
+          </span>
         </footer>
       </main>
     </div>
