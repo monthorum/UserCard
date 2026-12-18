@@ -1,6 +1,6 @@
 # SPEC 11 — Versión nueva en cada despliegue, página de versiones y tres compromisos verificables
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-18. Respondió con alternativas y agregó: "crear una página con las versiones que sea trascendental a los cambios y fechas y número de versión, e incluir 3 tipos de archivos compromisos donde la versión debe concordar de manera encriptada con los estándares que pide hoy la industria".
 > **Depende de:** SPEC 06 (versiones firmadas), SPEC 07 (aviso de privacidad) y SPEC 10 (rutas limpias)
 > **Fecha:** 2026-12-18
@@ -117,9 +117,9 @@ gh attestation verify sitio.zip -R monthorum/UserCard --bundle atestacion.sigsto
 
 ## Criterios de aceptación
 
-- [ ] Un PR `qa → main` sin subir la versión, o con una etiqueta que ya existe, hace fallar el check `Origen qa` con un mensaje claro.
-- [ ] Las páginas de `dist/` (portafolio, privacidad, blog, etiquetas, línea de tiempo y versiones) muestran la misma versión y el mismo commit que `version.json`, y `npm run version:check` lo verifica.
-- [ ] La privacidad dice "Versión del aviso 2.0".
-- [ ] `/versiones/` muestra cada versión del `CHANGELOG.md` con su fecha, cambios y enlaces a los tres compromisos, y se lee sin JavaScript.
-- [ ] `release.yml` verifica la concordancia antes de firmar y publica `SHA256SUMS`, `sbom.cdx.json` y `atestacion.sigstore.json`.
-- [ ] Lint, Vitest al 100 % y Playwright en verde.
+- [x] Un PR `qa → main` sin subir la versión, o con una etiqueta que ya existe, hace fallar el check `Origen qa` con un mensaje claro.
+- [x] Las páginas de `dist/` (portafolio, privacidad, blog, etiquetas, línea de tiempo y versiones) muestran la misma versión y el mismo commit que `version.json`, y `npm run version:check` lo verifica.
+- [x] La privacidad dice "Versión del aviso 2.0".
+- [x] `/versiones/` muestra cada versión del `CHANGELOG.md` con su fecha, cambios y enlaces a los tres compromisos, y se lee sin JavaScript.
+- [x] `release.yml` verifica la concordancia antes de firmar y publica `SHA256SUMS`, `sbom.cdx.json` y `atestacion.sigstore.json`.
+- [x] Lint, Vitest al 100 % y Playwright en verde.
