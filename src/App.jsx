@@ -28,11 +28,6 @@ export default function App() {
   const [flipped, setFlipped] = useState(false);
   const hiddenBug = useMemo(() => createHiddenBug(), []);
   const canRender3D = browser?.canRender3D ?? false;
-  const formattedDate = new Date(`${profile.updatedAt}T12:00:00`).toLocaleDateString('es-CL', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
 
   return (
     <div className="layout">
@@ -76,7 +71,6 @@ export default function App() {
         <Certifications certifications={profile.certifications} />
         <Faq profile={profile} />
         <footer className="muted">
-          Actualizado el <time dateTime={profile.updatedAt}>{formattedDate}</time> ·{' '}
           <button type="button" className="link-button" onClick={() => showCookiePreferences()} data-testid="cookie-preferences">
             Preferencias de cookies
           </button>{' '}

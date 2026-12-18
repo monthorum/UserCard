@@ -45,12 +45,9 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(profile.name);
     expect(await screen.findByTestId('badge-canvas')).toBeTruthy();
-    expect(
-      screen
-        .getByText(/Actualizado el/)
-        .querySelector('time')
-        .getAttribute('datetime'),
-    ).toBe(profile.updatedAt);
+    // One date in the footer: the version's (the profile date stays in JSON-LD and the sitemap).
+    expect(screen.queryByText(/Actualizado el/)).toBeNull();
+    expect(document.querySelectorAll('footer time')).toHaveLength(1);
   });
 
   it.each([
