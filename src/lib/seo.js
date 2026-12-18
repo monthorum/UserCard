@@ -6,12 +6,6 @@ import { SITE_URL } from './site.js';
 export const OG_IMAGE = `${SITE_URL}og.png`;
 export const DESCRIPTION_MAX = 155;
 
-const AUTOMATION = 'Automatización de pruebas';
-const AI = 'IA aplicada a QA';
-
-const itemsOf = (profile, category) => profile.skills.find((group) => group.category === category)?.items ?? [];
-const list = (items) => (items.length > 1 ? `${items.slice(0, -1).join(', ')} y ${items.at(-1)}` : items.join(''));
-
 /** "Santiago, Chile · Remoto o híbrido" → { place: "Santiago, Chile", city: "Santiago", country: "Chile", modality }. */
 export function parseLocation(location) {
   const [place, modality = ''] = location.split('·').map((part) => part.trim());
@@ -30,18 +24,19 @@ export function buildDescription(profile) {
 /**
  * Frequently asked questions for answer engines (AEO). Each answer opens with the direct answer in
  * one sentence, and only says what profile.json says. A question without data is left out.
+ * The answers do not repeat the summary or the skills, which are already on the page: each one
+ * adds something the page does not say in one line (where, how to see the work, how to reach him).
  */
 export function buildFaq(profile) {
-  const { name, title, summary, contact } = profile;
+  const { name, title, contact } = profile;
   const { place, modality } = parseLocation(profile.location);
-  const faq = [{ question: `¿Qué hace ${name}?`, answer: `${name} es ${title} en ${place}. ${summary}` }];
-  const automation = itemsOf(profile, AUTOMATION);
-  if (automation.length) {
-    faq.push({ question: '¿Qué herramientas de automatización usa?', answer: `Automatiza pruebas con ${list(automation)}.` });
-  }
-  const ai = itemsOf(profile, AI);
-  if (ai.length) {
-    faq.push({ question: '¿Trabaja con IA aplicada a QA?', answer: `Sí. Aplica ${list(ai)} en su trabajo de QA.` });
+  const faq = [{ question: `¿Qué hace ${name}?`, answer: `${name} es ${title} en ${place}.` }];
+  const withPage = profile.projects.filter((project) => project.page).map((project) => project.name);
+  if (withPage.length) {
+    faq.push({
+      question: '¿Dónde se ve cómo trabaja?',
+      answer: `En las páginas de proyecto (${absolute(PROJECTS_DIR)}): cómo se hizo ${withPage.join(' y ')}, con sus decisiones, evidencia en video e imagen y limitaciones conocidas.`,
+    });
   }
   if (modality) {
     faq.push({

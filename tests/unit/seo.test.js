@@ -46,33 +46,40 @@ describe('buildDescription', () => {
 });
 
 describe('buildFaq', () => {
-  it('responde 6 preguntas solo con datos del perfil, y cada respuesta abre con la respuesta directa', () => {
+  it('responde 5 preguntas solo con datos del perfil, sin repetir el resumen ni las skills', () => {
     const faq = buildFaq(profile);
     expect(faq.map((item) => item.question)).toEqual([
       `¿Qué hace ${profile.name}?`,
-      '¿Qué herramientas de automatización usa?',
-      '¿Trabaja con IA aplicada a QA?',
+      '¿Dónde se ve cómo trabaja?',
       '¿Está disponible para trabajo remoto o híbrido?',
       `¿Dónde puedo leer los artículos de ${profile.name}?`,
       `¿Cómo contactar a ${profile.name}?`,
     ]);
-    expect(faq[0].answer).toContain(profile.summary);
-    expect(faq[1].answer).toBe('Automatiza pruebas con Playwright, Cypress, Selenium WebDriver, Appium, WebdriverIO y Page Object Model.');
-    expect(faq[2].answer.startsWith('Sí. Aplica Claude Code')).toBe(true);
-    expect(faq[3].answer).toBe('Sí. Está en Santiago, Chile y acepta trabajo remoto o híbrido.');
-    expect(faq[4].answer).toBe(
+    expect(faq[0].answer).toBe(`${profile.name} es ${profile.title} en Santiago, Chile.`);
+    expect(faq[1].answer).toBe(
+      `En las páginas de proyecto (${SITE_URL}proyectos/): cómo se hizo Arcade Vault y Tarjeta 3D de presentación, con sus decisiones, evidencia en video e imagen y limitaciones conocidas.`,
+    );
+    expect(faq[2].answer).toBe('Sí. Está en Santiago, Chile y acepta trabajo remoto o híbrido.');
+    expect(faq[3].answer).toBe(
       `En su blog de investigación QA (${SITE_URL}blog/), con técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
     );
-    expect(faq[5].answer).toContain(profile.contact.email);
-    expect(faq[5].answer).toContain(profile.contact.linkedin);
+    expect(faq[4].answer).toContain(profile.contact.email);
+    expect(faq[4].answer).toContain(profile.contact.linkedin);
+    const skills = profile.skills.flatMap((group) => group.items);
+    for (const { answer } of faq) {
+      expect(answer).not.toContain(profile.summary.split('.')[0]);
+      // At most one skill named in passing (the blog mentions ISTQB): no answer is a list of tools.
+      expect(skills.filter((skill) => answer.includes(skill)).length, answer).toBeLessThanOrEqual(1);
+    }
   });
 
-  it('deja fuera las preguntas sin datos, y una sola herramienta no lleva "y"', () => {
-    const small = { ...profile, location: 'Lima, Perú', skills: [{ category: 'Automatización de pruebas', items: ['Cypress'] }] };
-    const faq = buildFaq(small);
-    expect(faq).toHaveLength(4);
-    expect(faq[1].answer).toBe('Automatiza pruebas con Cypress.');
-    expect(buildFaq({ ...small, skills: [] })).toHaveLength(3);
+  it('deja fuera las preguntas sin datos (sin modalidad ni páginas de proyecto)', () => {
+    const small = { ...profile, location: 'Lima, Perú', projects: profile.projects.map((project) => ({ ...project, page: undefined })) };
+    expect(buildFaq(small).map((item) => item.question)).toEqual([
+      `¿Qué hace ${profile.name}?`,
+      `¿Dónde puedo leer los artículos de ${profile.name}?`,
+      `¿Cómo contactar a ${profile.name}?`,
+    ]);
   });
 });
 

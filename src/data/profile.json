@@ -65,7 +65,7 @@
     },
     {
       "name": "Tarjeta 3D de presentación",
-      "period": "2024 – actualidad",
+      "period": "2024 (base) · 2026 (reconstrucción)",
       "description": "Este sitio: una credencial 3D con física que se arrastra, con datos editables, pruebas automatizadas positivas y negativas, CSP y despliegue continuo en GitHub Pages.",
       "tech": ["React", "Three.js", "Rapier", "Vite", "Vitest", "Playwright", "GitHub Actions"],
       "url": "https://github.com/monthorum/UserCard",
