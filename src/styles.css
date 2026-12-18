@@ -391,6 +391,8 @@ button.button {
 .faq dd {
   margin: 0.25rem 0 0;
   color: #d4d4d4;
+  /* The answers carry full URLs (AEO): let them break so they never widen the page on a phone. */
+  overflow-wrap: anywhere;
 }
 
 /* Spec 03: cookie banner and panel (vanilla-cookieconsent) in the site's black and white. */
