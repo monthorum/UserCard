@@ -709,7 +709,7 @@ test.describe('Línea de tiempo y rutas limpias', () => {
       if (refresh) queue.push(new URL(refresh[1], url).href);
     }
     expect(broken).toEqual([]);
-    expect(listed).toHaveLength(11);
+    expect(listed).toHaveLength(14);
     for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });
@@ -813,6 +813,9 @@ test.describe('Versión e integridad', () => {
       './blog/etiqueta/istqb/',
       './proteccion-de-datos/linea-de-tiempo/',
       './versiones/',
+      './proyectos/',
+      './proyectos/arcade-vault/',
+      './proyectos/usercard/',
     ];
     const seen = new Set();
     for (const path of paths) {
@@ -842,7 +845,15 @@ test.describe('Versión e integridad', () => {
     });
   });
 
-  for (const path of ['./', './privacidad/', './blog/', './blog/ariane-5/', './proteccion-de-datos/linea-de-tiempo/', './versiones/']) {
+  for (const path of [
+    './',
+    './privacidad/',
+    './blog/',
+    './blog/ariane-5/',
+    './proteccion-de-datos/linea-de-tiempo/',
+    './versiones/',
+    './proyectos/arcade-vault/',
+  ]) {
     test(`${path}: cada script y hoja de estilo local lleva integrity (SRI)`, async ({ page }) => {
       await page.goto(path);
       const tags = await page
@@ -864,6 +875,59 @@ test.describe('Versión e integridad', () => {
     await page.goto('./privacidad/');
     await expect.poll(() => errors.some((e) => /integrity/i.test(e))).toBe(true);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(1, 2, 3)');
+  });
+});
+
+// Spec 12: one page per project, readable without JavaScript, with its own SEO and evidence.
+test.describe('Páginas de proyecto (spec 12)', () => {
+  test('desde el portafolio se llega a la página de cada proyecto', async ({ page }) => {
+    await page.goto('./');
+    const links = page.getByTestId('project-page-link');
+    await expect(links).toHaveCount(2);
+    await links.first().click();
+    await expect(page).toHaveURL(/\/proyectos\/arcade-vault\/$/);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Arcade Vault');
+  });
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('/proyectos/ lista los proyectos de profile.json y enlaza los que tienen página', async ({ page }) => {
+      await page.goto('./proyectos/');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/proyectos/');
+      await expect(page.getByRole('link', { name: 'Arcade Vault', exact: true })).toHaveAttribute('href', './arcade-vault/');
+      await expect(page.getByRole('link', { name: 'Tarjeta 3D de presentación', exact: true })).toHaveAttribute('href', './usercard/');
+    });
+
+    for (const slug of ['arcade-vault', 'usercard']) {
+      test(`/proyectos/${slug}/: secciones, evidencia, SEO y limitaciones visibles`, async ({ page, request }) => {
+        await page.goto(`./proyectos/${slug}/`);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+          'href',
+          `https://monthorum.github.io/UserCard/proyectos/${slug}/`,
+        );
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          'content',
+          new RegExp(`/proyectos/${slug}/[a-z0-9-]+\\.png$`),
+        );
+        const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent())['@graph'];
+        expect(graph[0]['@type']).toContain('CreativeWork');
+        expect(graph[0].video.length).toBeGreaterThan(0);
+        for (const title of ['Cómo trabajé: metodología agéntica y decisiones', 'Limitaciones conocidas'])
+          await expect(page.getByRole('heading', { level: 2, name: title })).toBeVisible();
+        const videos = page.locator('.evidencia video');
+        expect(await videos.count()).toBeGreaterThan(0);
+        for (const video of await videos.all()) {
+          await expect(video).toHaveAttribute('preload', 'none');
+          await expect(video.locator('track[kind="captions"][srclang="es"]')).toHaveCount(1);
+        }
+        for (const src of await page
+          .locator('.evidencia img, .evidencia video, .evidencia track')
+          .evaluateAll((els) => els.map((el) => el.src || el.poster)))
+          expect((await request.get(src)).status(), src).toBe(200);
+        await expect(page.locator('script[type="module"]')).toHaveCount(0);
+      });
+    }
   });
 });
 

@@ -90,12 +90,23 @@ describe('Secciones del perfil', () => {
     });
   });
 
-  it('Projects enlaza solo los proyectos que tienen URL', () => {
-    render(<Projects projects={profile.projects} />);
-    const linked = profile.projects.filter((p) => p.url);
-    expect(screen.getAllByRole('link')).toHaveLength(linked.length);
-    const unlinked = profile.projects.find((p) => !p.url);
-    expect(screen.getByRole('heading', { name: unlinked.name })).toBeTruthy();
+  it('Projects: con página enlaza a su detalle y al repositorio; sin página, al repositorio o a nada (spec 12)', () => {
+    const projects = [
+      { name: 'Con página', period: '2026', description: 'd', tech: ['a'], url: 'https://github.com/x/y', page: 'con-pagina' },
+      { name: 'Página sin repo', period: '2026', description: 'd', tech: ['a'], page: 'sin-repo' },
+      { name: 'Solo repo', period: '2026', description: 'd', tech: ['a'], url: 'https://github.com/x/z' },
+      { name: 'Sin nada', period: '2026', description: 'd', tech: ['a'] },
+    ];
+    render(<Projects projects={projects} />);
+    expect(screen.getByRole('link', { name: 'Con página' }).getAttribute('href')).toBe('./proyectos/con-pagina/');
+    expect(screen.getAllByRole('link', { name: 'Cómo se hizo →' }).map((a) => a.getAttribute('href'))).toEqual([
+      './proyectos/con-pagina/',
+      './proyectos/sin-repo/',
+    ]);
+    expect(screen.getAllByRole('link', { name: 'Repositorio ↗' })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Solo repo ↗' }).getAttribute('href')).toBe('https://github.com/x/z');
+    expect(screen.getByRole('heading', { name: 'Sin nada' })).toBeTruthy();
+    expect(screen.getAllByRole('link')).toHaveLength(6);
   });
 
   it('Experience lista cada trabajo con sus logros', () => {

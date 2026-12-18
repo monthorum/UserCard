@@ -120,7 +120,15 @@ ${tagLinks(post.tags, from)}
 const jsonLdScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
 /** Head tags of a static page: canonical, description, robots, Open Graph and its JSON-LD. */
-export function headTags({ url, title, description, type, jsonLd, robots = 'index, follow, max-image-preview:large' }) {
+export function headTags({
+  url,
+  title,
+  description,
+  type,
+  jsonLd,
+  robots = 'index, follow, max-image-preview:large',
+  image = `${SITE_URL}og.png`,
+}) {
   const meta = [
     ['name', 'description', description],
     ['name', 'robots', robots],
@@ -128,7 +136,7 @@ export function headTags({ url, title, description, type, jsonLd, robots = 'inde
     ['property', 'og:url', url],
     ['property', 'og:title', title],
     ['property', 'og:description', description],
-    ['property', 'og:image', `${SITE_URL}og.png`],
+    ['property', 'og:image', image],
     ['property', 'og:locale', 'es_CL'],
     ['name', 'twitter:card', 'summary_large_image'],
   ];

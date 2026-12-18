@@ -76,6 +76,9 @@ export function validateProfile(profile) {
       }
       checkTextList(project?.tech, `projects[${i}].tech`, errors);
       checkOptionalUrl(project?.url, `projects[${i}].url`, errors);
+      // Spec 12: the slug of its page in /proyectos/<slug>/ (content/proyectos/<slug>.md).
+      if (project?.page !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(project.page))
+        errors.push(`projects[${i}].page debe ser minúsculas-con-guiones`);
     });
     checkUniqueNames(profile.projects, 'name', 'projects', errors);
   }
