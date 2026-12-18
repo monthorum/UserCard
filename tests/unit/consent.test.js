@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PRIVACY_URL, removeLegacyCookie, setupConsent, showCookiePreferences, TRANSLATION } from '../../src/lib/consent.js';
+
+it('spec 10: el banner enlaza la ruta limpia de la privacidad', () => {
+  expect(PRIVACY_URL).toBe('./privacidad/');
+});
 import { CONTACT_EMAIL } from '../../src/lib/legal.js';
 
 const fakeCc = (accepted, valid = true) => ({
@@ -65,7 +69,7 @@ describe('setupConsent', () => {
       now: () => Date.parse('2027-10-01T12:00:00-03:00'),
     });
     expect(before.cookie).toMatchObject({ name: 'cc_cookie', useLocalStorage: true, sameSite: 'Strict', secure: true });
-    expect(before.cookie.expiresAfterDays()).toBe(13.5);
+    expect(before.cookie.expiresAfterDays()).toBeCloseTo(13.5 - 1 / 1440, 9);
     expect(before.revision).toBe(0);
     const after = setupConsent({
       analytics: fakeAnalytics(),

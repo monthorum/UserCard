@@ -52,9 +52,11 @@ describe('prerender', () => {
 
   it('escribe las páginas extra antes que los archivos SEO', async () => {
     const { dist, ssrEntry, dir } = await fixture(
-      `export function render() { return { head: '', html: '<main>perfil</main>', files: { 'sitemap.xml': 's' }, pages: { 'privacidad.html': { title: 'P', head: '<meta p>', html: '<main>aviso</main>' }, 'blog/index.html': { title: 'B', head: '', html: '<main>blog</main>' } } }; }`,
+      `export function render() { return { head: '', html: '<main>perfil</main>', files: { 'sitemap.xml': 's', 'viejo/x.html': 'r' }, pages: { 'privacidad.html': { title: 'P', head: '<meta p>', html: '<main>aviso</main>' }, 'blog/index.html': { title: 'B', head: '', html: '<main>blog</main>' } } }; }`,
     );
-    await expect(prerender({ dist, ssrEntry })).resolves.toEqual(['privacidad.html', 'blog/index.html', 'sitemap.xml']);
+    await expect(prerender({ dist, ssrEntry })).resolves.toEqual(['privacidad.html', 'blog/index.html', 'sitemap.xml', 'viejo/x.html']);
+    // Spec 10: a file in a folder no page created (a redirect) gets its folder too.
+    expect(await readFile(join(dir, 'viejo', 'x.html'), 'utf8')).toBe('r');
     expect(await readFile(join(dir, 'blog', 'index.html'), 'utf8')).toContain('<main>blog</main>');
     const privacy = await readFile(join(dir, 'privacidad.html'), 'utf8');
     expect(privacy).toContain('<title>P</title>');

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { CHECKLIST, brokenLinks, main, reminderFor } from '../../scripts/legal-check.js';
-import { LAWS } from '../../src/lib/legal.js';
+import { LEGAL_LINKS as LAWS } from '../../src/lib/legal.js';
 
 const at = (iso) => Date.parse(iso);
 const log = () => ({ log: vi.fn(), error: vi.fn() });

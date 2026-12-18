@@ -45,6 +45,9 @@ test.describe('Casos positivos', () => {
 
   // Also on mobile: a Galaxy S23 report showed the strap coming loose from the ring while dragging.
   test('la tarjeta se puede arrastrar sin romper la página', async ({ page }) => {
+    // 45 mouse steps over WebGL: on the runner of 2026-12-17 (2× slower, E2E 9.1 min vs 4.4 min) the
+    // default 30 s was not enough. Same budget as the other heavy 3D tests.
+    test.setTimeout(90_000);
     const problems = watchPage(page);
     await page.goto('./');
     const canvas = page.locator('[data-testid="badge-canvas"] canvas');
@@ -198,11 +201,16 @@ test.describe('Dar vuelta la tarjeta', () => {
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await expect(button).toHaveText('Ver frente');
 
-    // Scan the real 3D render, like a phone camera would, until the turn has settled.
+    // Scan the real 3D render like a phone camera would: framed on the card (the middle of the canvas),
+    // until the turn has settled. Issue #60: on the whole canvas jsQR missed the QR once the card rests
+    // squarely in front (the strap lettering and the button confuse its finder search); it only passed
+    // when a frame happened to catch the card mid-turn. The cropped frame reads it every time.
+    const box = await canvas.boundingBox();
+    const clip = { x: box.x + box.width * 0.2, y: box.y + box.height * 0.3, width: box.width * 0.6, height: box.height * 0.6 };
     let decoded = null;
     for (let attempt = 0; attempt < 12 && !decoded; attempt += 1) {
       await page.waitForTimeout(700);
-      const shot = jpeg.decode(await canvas.screenshot({ type: 'jpeg', quality: 95 }), { useTArray: true, formatAsRGBA: true });
+      const shot = jpeg.decode(await page.screenshot({ type: 'jpeg', quality: 95, clip }), { useTArray: true, formatAsRGBA: true });
       decoded = jsQR(new Uint8ClampedArray(shot.data), shot.width, shot.height, { inversionAttempts: 'attemptBoth' })?.data ?? null;
     }
     expect(decoded).toBe(profile.contact.linkedin);
@@ -307,8 +315,8 @@ test.describe('SEO técnico y AEO', () => {
       page.on('request', (req) => {
         if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
       });
-      await page.goto('./privacidad.html');
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/privacidad.html');
+      await page.goto('./privacidad/');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/privacidad/');
       for (const name of ['Tus derechos', 'Cómo ejercerlos', 'Normas que protegen tus datos', 'Términos de uso', 'English summary']) {
         await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
       }
@@ -352,8 +360,8 @@ test.describe('SEO técnico y AEO', () => {
     const sitemap = await get('sitemap.xml');
     expect(sitemap.status()).toBe(200);
     expect(await sitemap.text()).toContain(`<lastmod>${profile.updatedAt}</lastmod>`);
-    expect(await sitemap.text()).toContain('<loc>https://monthorum.github.io/UserCard/privacidad.html</loc>');
-    expect((await get('privacidad.html')).status()).toBe(200);
+    expect(await sitemap.text()).toContain('<loc>https://monthorum.github.io/UserCard/privacidad/</loc>');
+    expect((await get('privacidad/')).status()).toBe(200);
     expect(await (await get('llms.txt')).text()).toContain(`# ${profile.name}`);
     expect(await (await get('robots.txt')).text()).toContain('Sitemap: https://monthorum.github.io/UserCard/sitemap.xml');
     const og = await get('og.png');
@@ -364,7 +372,7 @@ test.describe('SEO técnico y AEO', () => {
   test('spec 07: el pie lleva a "Privacidad y términos de uso"', async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('privacy-link').click();
-    await expect(page).toHaveURL(/privacidad\.html$/);
+    await expect(page).toHaveURL(/\/privacidad\/$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Privacidad y términos de uso' })).toBeVisible();
   });
 
@@ -471,7 +479,7 @@ test.describe('Cookies y Google Analytics', () => {
     await page.goto('./');
     await expect(page.locator('#cc-main .cm').getByRole('link', { name: 'Ver tus derechos →' })).toHaveAttribute(
       'href',
-      './privacidad.html#derechos',
+      './privacidad/#derechos',
     );
     await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
     const stored = JSON.parse(await page.evaluate(() => localStorage.getItem('cc_cookie')));
@@ -498,7 +506,9 @@ test.describe('Cookies y Google Analytics', () => {
     // The last day before the law the choice is still saved, and it expires exactly when the law starts.
     await expect.poll(() => before.evaluate(() => localStorage.getItem('cc_cookie'))).not.toBeNull();
     const stored = JSON.parse(await before.evaluate(() => localStorage.getItem('cc_cookie')));
-    expect(stored.expirationTime).toBe(Date.parse('2027-10-15T00:00:00-03:00'));
+    const law = Date.parse('2027-10-15T00:00:00-03:00');
+    expect(stored.expirationTime).toBeLessThanOrEqual(law);
+    expect(stored.expirationTime).toBeGreaterThan(law - 2 * 60_000);
     await before.reload();
     await before.waitForTimeout(1000);
     await expect(before.locator('#cc-main .cm')).toBeHidden();
@@ -562,12 +572,9 @@ test.describe('Blog de investigación QA', () => {
         page.on('request', (req) => {
           if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
         });
-        await page.goto(`./blog/${slug}.html`);
+        await page.goto(`./blog/${slug}/`);
         await expect(page.locator('h1')).toBeVisible();
-        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-          'href',
-          `https://monthorum.github.io/UserCard/blog/${slug}.html`,
-        );
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://monthorum.github.io/UserCard/blog/${slug}/`);
         const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
         expect(graph[0]['@type']).toBe('BlogPosting');
         expect(graph[0].author.name).toBe(profile.name);
@@ -584,7 +591,8 @@ test.describe('Blog de investigación QA', () => {
     test('las etiquetas son páginas estáticas que filtran los artículos', async ({ page }) => {
       await page.goto('./blog/');
       await page.locator('header').getByRole('link', { name: '#caso-real' }).click();
-      await expect(page).toHaveURL(/etiqueta-caso-real\.html$/);
+      await expect(page).toHaveURL(/\/blog\/etiqueta\/caso-real\/$/);
+      await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
       await expect(page.getByTestId('post-card')).toHaveCount(1);
       await expect(page.getByTestId('post-card')).toContainText('Ariane 5, vuelo 501');
     });
@@ -595,9 +603,114 @@ test.describe('Blog de investigación QA', () => {
     const llms = await (await request.get(new URL('llms.txt', baseURL).href)).text();
     expect(sitemap).toContain('<loc>https://monthorum.github.io/UserCard/blog/</loc>');
     for (const slug of SLUGS) {
-      expect(sitemap).toContain(`<loc>https://monthorum.github.io/UserCard/blog/${slug}.html</loc>`);
-      expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}.html`);
+      expect(sitemap).toContain(`<loc>https://monthorum.github.io/UserCard/blog/${slug}/</loc>`);
+      expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}/`);
     }
+    expect(sitemap).not.toContain('.html');
+    expect(sitemap).not.toContain('etiqueta');
+  });
+});
+
+// Spec 10: law timeline (static <details> cards) and clean routes with redirects from the old .html.
+test.describe('Línea de tiempo y rutas limpias', () => {
+  const TIMELINE = './proteccion-de-datos/linea-de-tiempo/';
+
+  test.describe('sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('la línea de tiempo carga entera, con sus 10 hitos, la situación al build, fuentes BCN y sin otros dominios', async ({ page }) => {
+      const external = [];
+      page.on('request', (req) => {
+        if (!req.url().startsWith('http://127.0.0.1')) external.push(req.url());
+      });
+      await page.goto(TIMELINE);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Línea de tiempo de la protección de datos personales en Chile');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        'https://monthorum.github.io/UserCard/proteccion-de-datos/linea-de-tiempo/',
+      );
+      await expect(page.getByTestId('hito')).toHaveCount(10);
+      await expect(page.getByTestId('hito-hoy')).toContainText('Situación al generar esta página');
+      await expect(page.getByTestId('verificado')).toContainText('Biblioteca del Congreso Nacional');
+      for (const rel of await page.locator('.hito-detalle a').evaluateAll((as) => as.map((a) => a.rel)))
+        expect(rel).toBe('noopener noreferrer');
+      const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+      expect(graph.map((n) => n['@type'])).toEqual(['Article', 'ItemList', 'BreadcrumbList']);
+      await expect(page.locator('script[type="module"]')).toHaveCount(0);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
+      expect(external).toEqual([]);
+    });
+
+    test('cada tarjeta se abre y se cierra con clic y con el teclado', async ({ page }) => {
+      await page.goto(TIMELINE);
+      const card = page.locator('#ley-21719 details');
+      const detail = card.locator('.hito-detalle');
+      await expect(detail).toBeHidden();
+      await card.locator('summary').click();
+      await expect(detail).toBeVisible();
+      await expect(detail).toContainText('Para ti en este sitio:');
+      await expect(detail).toContainText('resumen no oficial');
+      await card.locator('summary').click();
+      await expect(detail).toBeHidden();
+      await card.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      await expect(detail).toBeVisible();
+      await page.keyboard.press('Space');
+      await expect(detail).toBeHidden();
+    });
+
+    for (const [oldPath, newPath] of [
+      ['./privacidad.html', /\/privacidad\/$/],
+      ['./blog/ariane-5.html', /\/blog\/ariane-5\/$/],
+      ['./blog/etiqueta-istqb.html', /\/blog\/etiqueta\/istqb\/$/],
+    ]) {
+      test(`la dirección antigua ${oldPath} lleva a la nueva`, async ({ page }) => {
+        await page.goto(oldPath);
+        await expect(page).toHaveURL(newPath);
+        await expect(page.locator('main')).toBeVisible();
+      });
+    }
+  });
+
+  test('la privacidad y el blog enlazan la línea de tiempo', async ({ page }) => {
+    for (const from of ['./privacidad/', './blog/']) {
+      await page.goto(from);
+      await page.getByTestId('timeline-link').first().click();
+      await expect(page).toHaveURL(/\/proteccion-de-datos\/linea-de-tiempo\/$/);
+    }
+  });
+
+  test('ningún enlace interno del sitio lleva a un 404', async ({ request, baseURL }) => {
+    const seen = new Set();
+    // Start at the portfolio, every sitemap address and one old address of each kind (redirects).
+    const sitemap = await (await request.get(new URL('sitemap.xml', baseURL).href)).text();
+    const listed = [...sitemap.matchAll(/<loc>https:\/\/monthorum\.github\.io\/UserCard\/([^<]*)<\/loc>/g)].map(
+      ([, path]) => new URL(`./${path}`, baseURL).href,
+    );
+    const old = ['privacidad.html', 'blog/ariane-5.html', 'blog/etiqueta-istqb.html'].map((path) => new URL(path, baseURL).href);
+    const queue = [new URL('./', baseURL).href, ...listed, ...old];
+    const broken = [];
+    while (queue.length) {
+      const url = queue.shift();
+      if (seen.has(url)) continue;
+      seen.add(url);
+      const res = await request.get(url);
+      if (res.status() >= 400) {
+        broken.push(`${url} (${res.status()})`);
+        continue;
+      }
+      if (!(res.headers()['content-type'] ?? '').includes('text/html')) continue;
+      const html = await res.text();
+      for (const [, href] of html.matchAll(/\b(?:href|src)="([^"#]+)/g)) {
+        const target = new URL(href, url);
+        if (target.origin === new URL(baseURL).origin) queue.push(`${target.origin}${target.pathname}`);
+      }
+      const refresh = html.match(/content="0; url=([^"]+)"/);
+      if (refresh) queue.push(new URL(refresh[1], url).href);
+    }
+    expect(broken).toEqual([]);
+    expect(listed).toHaveLength(10);
+    for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });
 
@@ -686,7 +799,7 @@ test.describe('Versión e integridad', () => {
     expect(Number.isNaN(Date.parse(info.fecha))).toBe(false);
   });
 
-  for (const path of ['./', './privacidad.html', './blog/', './blog/ariane-5.html']) {
+  for (const path of ['./', './privacidad/', './blog/', './blog/ariane-5/', './proteccion-de-datos/linea-de-tiempo/']) {
     test(`${path}: cada script y hoja de estilo local lleva integrity (SRI)`, async ({ page }) => {
       await page.goto(path);
       const tags = await page
@@ -705,7 +818,7 @@ test.describe('Versión e integridad', () => {
       const res = await route.fetch();
       await route.fulfill({ response: res, body: `${await res.text()}\nbody{background:rgb(1, 2, 3) !important}` });
     });
-    await page.goto('./privacidad.html');
+    await page.goto('./privacidad/');
     await expect.poll(() => errors.some((e) => /integrity/i.test(e))).toBe(true);
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe('rgb(1, 2, 3)');
   });

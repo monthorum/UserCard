@@ -2,7 +2,7 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
-## [1.0.0] - 2026-12-16
+## [1.0.0] - 2026-12-17
 
 Primera versión firmada. Reúne todo lo publicado hasta ahora.
 
@@ -17,6 +17,7 @@ Primera versión firmada. Reúne todo lo publicado hasta ahora.
 - Spec 07: página **Privacidad y términos de uso**, cookies de sesión seguras, derechos según la Ley 19.628, la Ley 21.719 y el RGPD, y plan de contingencia para la Ley 21.719.
 - Spec 08: **blog de investigación QA** con 6 artículos ISTQB.
 - Spec 09: easter egg **El error oculto**.
+- Spec 10: **línea de tiempo de la protección de datos personales en Chile** (1999–2028), con cada hito citado a la Biblioteca del Congreso Nacional, y rutas limpias para el blog y la privacidad (`/blog/<artículo>/`, `/privacidad/`), con redirección desde las direcciones `.html`.
 - Licencia MIT con créditos.
 
 ### Correcciones
@@ -24,3 +25,4 @@ Primera versión firmada. Reúne todo lo publicado hasta ahora.
 - Cinta sin polígonos al mover la tarjeta: tabla de longitudes, transporte paralelo y limitador de curvatura.
 - #54: las cookies `_ga` que quedaron se borran si no hay un consentimiento válido.
 - Spec 09: la tarjeta ya no puede quedar girando para siempre después de un giro extremo.
+- #60: el giro hacia el frente se aplica por paso de la física (igual en un equipo lento o rápido), dar vuelta la tarjeta ya no activa el error oculto y la elección de cookies vence 1 minuto antes de la Ley 21.719.

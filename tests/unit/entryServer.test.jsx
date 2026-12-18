@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
 import { POST_FILES, render } from '../../src/entry-server.jsx';
-import { buildBlogPages, loadPosts } from '../../src/lib/blog.js';
+import { blogRedirects, buildBlogPages, loadPosts } from '../../src/lib/blog.js';
 import { buildPrivacyPage } from '../../src/lib/privacy.js';
+import { redirectPage } from '../../src/lib/routes.js';
 import { buildHeadTags } from '../../src/lib/seo.js';
+import { buildTimelinePage } from '../../src/lib/timeline.js';
 
 describe('entry-server (prerender del build)', () => {
-  const { html, head, files, pages } = render();
+  const now = Date.parse('2026-12-17T12:00:00-03:00');
+  const { html, head, files, pages } = render(now);
 
   it('dibuja el perfil completo sin navegador, con el aviso de carga en lugar de la tarjeta 3D', () => {
     expect(html).toContain(profile.name);
@@ -19,8 +22,24 @@ describe('entry-server (prerender del build)', () => {
 
   it('entrega las etiquetas del head y los archivos SEO generados', () => {
     expect(head).toBe(buildHeadTags(profile));
-    expect(Object.keys(files)).toEqual(['sitemap.xml', 'llms.txt', 'robots.txt']);
-    expect(pages).toEqual({ 'privacidad.html': buildPrivacyPage(profile), ...buildBlogPages(profile, loadPosts(POST_FILES)) });
-    expect(files['sitemap.xml']).toContain('/blog/ariane-5.html');
+    const posts = loadPosts(POST_FILES);
+    expect(Object.keys(files).slice(0, 3)).toEqual(['sitemap.xml', 'llms.txt', 'robots.txt']);
+    expect(pages).toEqual({
+      'privacidad/index.html': buildPrivacyPage(profile),
+      'proteccion-de-datos/linea-de-tiempo/index.html': buildTimelinePage(profile, now),
+      ...buildBlogPages(profile, posts),
+    });
+    expect(files['sitemap.xml']).toContain('/blog/ariane-5/</loc>');
+  });
+
+  it('spec 10: deja una redirección en cada dirección antigua .html', () => {
+    const posts = loadPosts(POST_FILES);
+    expect(files['privacidad.html']).toBe(redirectPage('privacidad.html', 'privacidad/'));
+    for (const [oldPath, newDir] of blogRedirects(posts)) expect(files[oldPath]).toBe(redirectPage(oldPath, newDir));
+    expect(Object.keys(files)).toHaveLength(3 + 1 + blogRedirects(posts).length);
+  });
+
+  it('sin argumento usa la fecha del build', () => {
+    expect(render().pages['proteccion-de-datos/linea-de-tiempo/index.html'].html).toContain('Situación al generar esta página');
   });
 });

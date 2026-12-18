@@ -10,6 +10,7 @@ import {
   buildBlogPages,
   buildPostPage,
   buildTagPage,
+  blogRedirects,
   loadPosts,
   parsePost,
   renderMarkdown,
@@ -160,6 +161,14 @@ describe('blog: páginas', () => {
     expect(blog.blogPost.map((p) => p.headline)).toEqual(['Alfa', 'Beta', 'Gama <b>']);
     expect(crumbs['@type']).toBe('BreadcrumbList');
     expect(page.head).toContain('<link rel="canonical" href="https://monthorum.github.io/UserCard/blog/" />');
+    expect(blog.blogPost[0].url).toBe('https://monthorum.github.io/UserCard/blog/a/');
+    // Spec 10: folder routes, relative to blog/, and a link to the law timeline.
+    expect(page.html).toContain('<h2><a href="./a/">Alfa</a></h2>');
+    expect(page.html).toContain('<a href="./etiqueta/istqb/">#istqb</a>');
+    expect(page.html).toContain('<a href="../proteccion-de-datos/linea-de-tiempo/" data-testid="timeline-link">');
+    expect(page.html).toContain('<a href="../privacidad/">Privacidad y términos</a>');
+    expect(page.html).toContain('<a href="../">← Volver al portafolio</a>');
+    expect(page.head).toContain('content="index, follow, max-image-preview:large"');
   });
 
   it('cada artículo: BlogPosting con autor y fuentes, nota de IA solo si corresponde, y navegación', () => {
@@ -169,7 +178,10 @@ describe('blog: páginas', () => {
     expect(article.author.name).toBe(profile.name);
     expect(article.citation).toEqual([{ '@type': 'CreativeWork', name: 'Fuente', url: 'https://example.org/' }]);
     expect(first.html).toContain(`<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</p>`);
-    expect(first.html).toContain('<a href="./b.html" rel="prev">← Beta</a>');
+    expect(first.html).toContain('<a href="../b/" rel="prev">← Beta</a>');
+    expect(first.head).toContain('<link rel="canonical" href="https://monthorum.github.io/UserCard/blog/a/" />');
+    expect(first.html).toContain('<a href="../../">Portafolio</a> / <a href="../">Blog</a>');
+    expect(first.html).toContain('<a href="../etiqueta/riesgos/">#riesgos</a>');
     expect(first.html).not.toContain('rel="next"');
     expect(first.head).toContain('content="article"');
     const middle = buildPostPage(profile, posts, posts[1]);
@@ -184,17 +196,34 @@ describe('blog: páginas', () => {
     expect(page.html.match(/data-testid="post-card"/g)).toHaveLength(1);
     expect(page.title).toBe(`#riesgos · Blog de investigación QA · ${profile.name}`);
     expect(jsonLd(page.head)[0]['@type']).toBe('CollectionPage');
+    // Spec 10: short lists that repeat the summaries stay out of Google, but their links are followed.
+    expect(page.head).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(page.head).toContain('<link rel="canonical" href="https://monthorum.github.io/UserCard/blog/etiqueta/riesgos/" />');
+    expect(page.html).toContain('<h2><a href="../../a/">Alfa</a></h2>');
+    expect(page.html).toContain('<a href="../istqb/">#istqb</a>');
+    expect(page.html).toContain('<a href="../../">← Volver al blog</a>');
+    expect(page.html).toContain('<a href="../../../">Volver al portafolio</a>');
   });
 
   it('buildBlogPages arma el índice, un archivo por artículo y uno por etiqueta', () => {
     expect(allTags(posts)).toEqual(['istqb', 'riesgos']);
     expect(Object.keys(buildBlogPages(profile, posts))).toEqual([
       'blog/index.html',
-      'blog/a.html',
-      'blog/b.html',
-      'blog/c.html',
-      'blog/etiqueta-istqb.html',
-      'blog/etiqueta-riesgos.html',
+      'blog/a/index.html',
+      'blog/b/index.html',
+      'blog/c/index.html',
+      'blog/etiqueta/istqb/index.html',
+      'blog/etiqueta/riesgos/index.html',
+    ]);
+  });
+
+  it('spec 10: cada dirección antigua .html apunta a su carpeta nueva', () => {
+    expect(blogRedirects(posts)).toEqual([
+      ['blog/a.html', 'blog/a/'],
+      ['blog/b.html', 'blog/b/'],
+      ['blog/c.html', 'blog/c/'],
+      ['blog/etiqueta-istqb.html', 'blog/etiqueta/istqb/'],
+      ['blog/etiqueta-riesgos.html', 'blog/etiqueta/riesgos/'],
     ]);
   });
 });

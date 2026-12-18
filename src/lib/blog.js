@@ -4,10 +4,11 @@
 import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { escapeHtml } from './privacy.js';
+import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, postDir, relative, tagDir } from './routes.js';
 import { SITE_URL } from './site.js';
 
-export const BLOG_DIR = 'blog/';
-export const BLOG_URL = `${SITE_URL}${BLOG_DIR}`;
+export { BLOG_DIR, postDir, tagDir };
+export const BLOG_URL = absolute(BLOG_DIR);
 export const BLOG_TITLE = 'Blog de investigación QA · Manuel Mendoza Tapia';
 export const BLOG_PURPOSE = 'Notas de un QA para equipos de software: técnicas ISTQB, casos reales y cómo aplicarlas con IA.';
 export const AI_NOTE = 'Elaborado con apoyo de IA y revisado por el autor.';
@@ -97,30 +98,31 @@ export function renderMarkdown(markdown) {
   return marked.parse(markdown);
 }
 
-export const postPath = (slug) => `${BLOG_DIR}${slug}.html`;
-export const tagPath = (tag) => `${BLOG_DIR}etiqueta-${tag}.html`;
 export const allTags = (posts) => [...new Set(posts.flatMap((p) => p.tags))].sort();
 
-const longDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
+export const longDate = (iso) =>
+  new Date(`${iso}T12:00:00`).toLocaleDateString('es-CL', { day: 'numeric', month: 'long', year: 'numeric' });
 
-const tagLinks = (tags) =>
-  `<ul class="tags">${tags.map((t) => `<li><a href="./etiqueta-${t}.html">#${escapeHtml(t)}</a></li>`).join('')}</ul>`;
+/** Tag links as seen from the page in folder `from`. */
+const tagLinks = (tags, from) =>
+  `<ul class="tags">${tags.map((t) => `<li><a href="${relative(from, tagDir(t))}">#${escapeHtml(t)}</a></li>`).join('')}</ul>`;
 
-function postCard(post) {
+function postCard(post, from) {
   return `<article class="card post-card" data-testid="post-card">
-<h2><a href="./${post.slug}.html">${escapeHtml(post.title)}</a></h2>
+<h2><a href="${relative(from, postDir(post.slug))}">${escapeHtml(post.title)}</a></h2>
 <p class="muted"><time datetime="${post.date}">${longDate(post.date)}</time>${post.aiAssisted ? ' · <span class="ai-badge">Asistido con IA</span>' : ''}</p>
 <p>${escapeHtml(post.description)}</p>
-${tagLinks(post.tags)}
+${tagLinks(post.tags, from)}
 </article>`;
 }
 
 const jsonLdScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>`;
 
-function headTags({ url, title, description, type, jsonLd }) {
+/** Head tags of a static page: canonical, description, robots, Open Graph and its JSON-LD. */
+export function headTags({ url, title, description, type, jsonLd, robots = 'index, follow, max-image-preview:large' }) {
   const meta = [
     ['name', 'description', description],
-    ['name', 'robots', 'index, follow, max-image-preview:large'],
+    ['name', 'robots', robots],
     ['property', 'og:type', type],
     ['property', 'og:url', url],
     ['property', 'og:title', title],
@@ -136,9 +138,9 @@ function headTags({ url, title, description, type, jsonLd }) {
   ].join('\n    ');
 }
 
-const author = (profile) => ({ '@type': 'Person', '@id': `${SITE_URL}#manuel`, name: profile.name, url: SITE_URL });
+export const author = (profile) => ({ '@type': 'Person', '@id': `${SITE_URL}#manuel`, name: profile.name, url: SITE_URL });
 
-const breadcrumb = (items) => ({
+export const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
 });
@@ -159,7 +161,7 @@ export function buildBlogIndex(profile, posts) {
         blogPost: posts.map((p) => ({
           '@type': 'BlogPosting',
           headline: p.title,
-          url: `${SITE_URL}${postPath(p.slug)}`,
+          url: absolute(postDir(p.slug)),
           datePublished: p.date,
         })),
       },
@@ -170,17 +172,18 @@ export function buildBlogIndex(profile, posts) {
     ],
   };
   const html = `<main class="content legal blog" id="contenido">
-<nav class="breadcrumb" aria-label="Ruta"><a href="../">← Volver al portafolio</a></nav>
+<nav class="breadcrumb" aria-label="Ruta"><a href="${relative(BLOG_DIR, '')}">← Volver al portafolio</a></nav>
 <header>
 <h1>Blog de investigación QA</h1>
 <p class="lead">${escapeHtml(BLOG_PURPOSE)}</p>
 <p class="muted">Por ${escapeHtml(profile.name)} · ${posts.length} artículos</p>
-<nav aria-label="Etiquetas">${tagLinks(allTags(posts))}</nav>
+<nav aria-label="Etiquetas">${tagLinks(allTags(posts), BLOG_DIR)}</nav>
+<p><a href="${relative(BLOG_DIR, TIMELINE_DIR)}" data-testid="timeline-link">Línea de tiempo de la protección de datos en Chile →</a></p>
 </header>
 <section class="post-list" aria-label="Artículos">
-${posts.map(postCard).join('\n')}
+${posts.map((p) => postCard(p, BLOG_DIR)).join('\n')}
 </section>
-<footer class="muted"><a href="../">Volver al portafolio</a> · <a href="../privacidad.html">Privacidad y términos</a></footer>
+<footer class="muted"><a href="${relative(BLOG_DIR, '')}">Volver al portafolio</a> · <a href="${relative(BLOG_DIR, PRIVACY_DIR)}">Privacidad y términos</a></footer>
 </main>`;
   return {
     title: BLOG_TITLE,
@@ -189,10 +192,11 @@ ${posts.map(postCard).join('\n')}
   };
 }
 
-/** blog/etiqueta-<tag>.html: the posts of one tag. */
+/** blog/etiqueta/<tag>/: the posts of one tag. Not indexed (short lists that repeat the summaries). */
 export function buildTagPage(profile, posts, tag) {
   const tagged = posts.filter((p) => p.tags.includes(tag));
-  const url = `${SITE_URL}${tagPath(tag)}`;
+  const dir = tagDir(tag);
+  const url = absolute(dir);
   const title = `#${tag} · Blog de investigación QA · ${profile.name}`;
   const description = `Artículos de ${profile.name} con la etiqueta ${tag}: ${tagged.map((p) => p.title).join('; ')}.`;
   const jsonLd = {
@@ -207,19 +211,24 @@ export function buildTagPage(profile, posts, tag) {
     ],
   };
   const html = `<main class="content legal blog" id="contenido">
-<nav class="breadcrumb" aria-label="Ruta"><a href="./">← Volver al blog</a></nav>
+<nav class="breadcrumb" aria-label="Ruta"><a href="${relative(dir, BLOG_DIR)}">← Volver al blog</a></nav>
 <header><h1>Artículos con #${escapeHtml(tag)}</h1><p class="muted">${tagged.length} de ${posts.length} artículos</p></header>
 <section class="post-list" aria-label="Artículos">
-${tagged.map(postCard).join('\n')}
+${tagged.map((p) => postCard(p, dir)).join('\n')}
 </section>
-<footer class="muted"><a href="./">Todos los artículos</a> · <a href="../">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a></footer>
 </main>`;
-  return { title, head: headTags({ url, title, description: description.slice(0, 300), type: 'website', jsonLd }), html };
+  return {
+    title,
+    head: headTags({ url, title, description: description.slice(0, 300), type: 'website', jsonLd, robots: 'noindex, follow' }),
+    html,
+  };
 }
 
-/** blog/<slug>.html: one post, with its sources, the AI note and previous/next links. */
+/** blog/<slug>/: one post, with its sources, the AI note and previous/next links. */
 export function buildPostPage(profile, posts, post) {
-  const url = `${SITE_URL}${postPath(post.slug)}`;
+  const dir = postDir(post.slug);
+  const url = absolute(dir);
   const index = posts.indexOf(post);
   const newer = posts[index - 1];
   const older = posts[index + 1];
@@ -253,18 +262,18 @@ export function buildPostPage(profile, posts, post) {
     .map((s) => `<li><a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.title)}</a></li>`)
     .join('\n');
   const nav = [
-    older ? `<a href="./${older.slug}.html" rel="prev">← ${escapeHtml(older.title)}</a>` : '',
-    newer ? `<a href="./${newer.slug}.html" rel="next">${escapeHtml(newer.title)} →</a>` : '',
+    older ? `<a href="${relative(dir, postDir(older.slug))}" rel="prev">← ${escapeHtml(older.title)}</a>` : '',
+    newer ? `<a href="${relative(dir, postDir(newer.slug))}" rel="next">${escapeHtml(newer.title)} →</a>` : '',
   ]
     .filter(Boolean)
     .join('');
   const html = `<main class="content legal blog" id="contenido">
-<nav class="breadcrumb" aria-label="Ruta"><a href="../">Portafolio</a> / <a href="./">Blog</a></nav>
+<nav class="breadcrumb" aria-label="Ruta"><a href="${relative(dir, '')}">Portafolio</a> / <a href="${relative(dir, BLOG_DIR)}">Blog</a></nav>
 <article class="post" data-testid="post">
 <header>
 <h1>${escapeHtml(post.title)}</h1>
 <p class="muted">Por ${escapeHtml(profile.name)} · <time datetime="${post.date}">${longDate(post.date)}</time></p>
-${tagLinks(post.tags)}
+${tagLinks(post.tags, dir)}
 </header>
 ${renderMarkdown(post.body)}
 <section class="sources" id="fuentes"><h2>Fuentes</h2><ul>
@@ -273,7 +282,7 @@ ${sources}
 ${post.aiAssisted ? `<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</p>` : ''}
 </article>
 ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
-<footer class="muted"><a href="./">Todos los artículos</a> · <a href="../">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a></footer>
 </main>`;
   return {
     title: `${post.title} · ${profile.name}`,
@@ -282,10 +291,18 @@ ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
   };
 }
 
-/** Every blog page, keyed by its path inside dist/. */
+/** Every blog page, keyed by its file inside dist/. */
 export function buildBlogPages(profile, posts) {
-  const pages = { [`${BLOG_DIR}index.html`]: buildBlogIndex(profile, posts) };
-  for (const post of posts) pages[postPath(post.slug)] = buildPostPage(profile, posts, post);
-  for (const tag of allTags(posts)) pages[tagPath(tag)] = buildTagPage(profile, posts, tag);
+  const pages = { [fileOf(BLOG_DIR)]: buildBlogIndex(profile, posts) };
+  for (const post of posts) pages[fileOf(postDir(post.slug))] = buildPostPage(profile, posts, post);
+  for (const tag of allTags(posts)) pages[fileOf(tagDir(tag))] = buildTagPage(profile, posts, tag);
   return pages;
+}
+
+/** Old addresses of spec 08 (blog/<slug>.html, blog/etiqueta-<tag>.html) and the folder each moved to. */
+export function blogRedirects(posts) {
+  return [
+    ...posts.map((p) => [`${BLOG_DIR}${p.slug}.html`, postDir(p.slug)]),
+    ...allTags(posts).map((t) => [`${BLOG_DIR}etiqueta-${t}.html`, tagDir(t)]),
+  ];
 }
