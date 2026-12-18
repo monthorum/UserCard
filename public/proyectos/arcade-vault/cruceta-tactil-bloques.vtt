@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Playwright con puntero táctil, 360 × 800: cabina de BLOQUES con la cruceta en pantalla.
+
+00:00:04.000 --> 00:00:14.000
+Se juega con la cruceta: mover y rotar funcionan, pero el brazo de abajo está rayado y no hace nada.
+
+00:00:14.000 --> 00:00:19.400
+Evidencia "antes" del spec 21: mantener el brazo de abajo ahora baja la pieza rápido, igual que la flecha ↓.

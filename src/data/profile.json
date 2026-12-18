@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-18",
   "name": "Manuel Mendoza Tapia",
   "title": "QA Automation Engineer · Analista QA Senior",
   "location": "Santiago, Chile · Remoto o híbrido",
@@ -60,14 +60,16 @@
       "period": "2026 – actualidad",
       "description": "Plataforma de juegos arcade con ranking, a la que diseñé un flujo de QA completo: 30 specs con Spec-Driven Development, 7 subagentes de Claude Code (5 creados por mí), E2E con Playwright, carga con k6 y Grafana en Docker, Trivy y quality gate de SonarCloud en cada PR.",
       "tech": ["Next.js", "TypeScript", "Three.js", "Supabase", "Playwright", "k6", "SonarCloud", "Claude Code"],
-      "url": "https://github.com/p8751771-hue/arcade-vault"
+      "url": "https://github.com/p8751771-hue/arcade-vault",
+      "page": "arcade-vault"
     },
     {
       "name": "Tarjeta 3D de presentación",
       "period": "2024 – actualidad",
       "description": "Este sitio: una credencial 3D con física que se arrastra, con datos editables, pruebas automatizadas positivas y negativas, CSP y despliegue continuo en GitHub Pages.",
       "tech": ["React", "Three.js", "Rapier", "Vite", "Vitest", "Playwright", "GitHub Actions"],
-      "url": "https://github.com/monthorum/UserCard"
+      "url": "https://github.com/monthorum/UserCard",
+      "page": "usercard"
     },
     {
       "name": "Simulador 3D de usuarios con IA para e-commerce",

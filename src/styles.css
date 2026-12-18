@@ -894,3 +894,112 @@ button.button {
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+/* Project pages (spec 12): index of sections, measured results and the evidence gallery. */
+.project-page .indice ol {
+  columns: 2;
+  column-gap: 1.5rem;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.project-page .tag,
+.projects-page .tag {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 0.4rem;
+  font-size: 0.8rem;
+  color: var(--accent-soft);
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.metricas div {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+}
+
+.metricas dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.metricas dd {
+  margin: 0.2rem 0 0;
+}
+
+.metricas dd:first-of-type {
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+
+.metricas dd.muted {
+  font-size: 0.8rem;
+}
+
+.galeria {
+  display: grid;
+  gap: 1.25rem;
+  margin: 1rem 0;
+}
+
+.evidencia {
+  margin: 0;
+}
+
+.evidencia img,
+.evidencia video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 75vh;
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  filter: grayscale(1);
+}
+
+.evidencia figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.project-links {
+  margin: 0.25rem 0 0.5rem;
+}
+
+.project-page .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-page .tags span {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.projects-page .card > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.projects-page .card + .card {
+  margin-top: 1rem;
+}
