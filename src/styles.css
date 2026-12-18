@@ -870,6 +870,11 @@ button.button {
   margin: 1.5rem 0;
 }
 
+.versions-page .version > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
 .versions-page .tag {
   border: 1px solid var(--border);
   border-radius: 4px;
