@@ -19,6 +19,12 @@ metricas:
   - nombre: Cruce en contenedor (CPU ×4, 1920×1080, DPR 2)
     valor: '34,4 → 40,3 FPS'
     como: 'Informes de /perf del 10 y del 14 de diciembre de 2026, mismas condiciones (specs/perf/informes/*.json).'
+  - nombre: Criterios del spec 01 verificados
+    valor: '122 de 122'
+    como: 'Playwright MCP, 22-nov-2026: una carpeta por ejecución con capturas por bloque, consola y un README del resultado.'
+  - nombre: CRUCE en 18 tamaños de pantalla
+    valor: '0 desbordes'
+    como: 'Playwright con táctil y ratón, 7-dic-2026: 11 tamaños de la ficha y 7 de la partida, sin scroll horizontal, sin ranking cortado y con botones táctiles de 48 px o más.'
   - nombre: Huellas de píxel
     valor: '5 de 5 juegos idénticos'
     como: 'SHA-256 de cuadros fijos con semilla y reloj controlado (e2e/pixel.spec.ts) antes y después de cada arreglo.'
@@ -54,11 +60,23 @@ evidencia:
     titulo: Cruceta táctil a 360 × 800
     descripcion: 'Playwright con puntero táctil: en BLOQUES el brazo de abajo de la cruceta no hacía nada. Es la evidencia "antes" del spec 21, que agregó la bajada rápida.'
   - tipo: imagen
+    archivo: contacto-estados.png
+    ancho: 1200
+    alto: 242
+    titulo: Estados del formulario de contacto
+    descripcion: 'Tres de los estados verificados con Playwright MCP a 1280 px: mensaje enviado, correo no válido (código CONTACT-400-EMAIL) y servicio no disponible (CONTACT-500), con el texto del usuario conservado.'
+  - tipo: imagen
     archivo: contrato-vista-3d.png
     ancho: 1200
     alto: 1022
     titulo: Contrato de la vista 3D
     descripcion: 'Diagrama del spec 16: el juego, el motor y la escena 3D, la carga diferida de three.js y la vuelta a 2D sin reiniciar si falla WebGL.'
+  - tipo: imagen
+    archivo: rebaja-automatica.png
+    ancho: 1200
+    alto: 594
+    titulo: La rebaja automática cuando faltan cuadros
+    descripcion: 'CULEBRA 3D con WebGL por software (unos 12 FPS). A la izquierda, el escenario completo; a la derecha, la rebaja llegó sola: sin montañas, árboles ni almenas y con aristas de 1 px, y la partida sigue igual.'
   - tipo: imagen
     archivo: culebra-cuatro-camaras.png
     ancho: 1200
@@ -99,17 +117,21 @@ Diseñé el flujo de QA y de trabajo con agentes de Claude Code. Escribí y apro
 - **Un arreglo que la medición no respalda se deshace.** La hipótesis era guardar los sprites en una caché con `ImageBitmap`. Medida en el emulador, empeoró Cruce a 40–47 FPS. Se deshizo y volvió a 59,5–59,7. Las huellas SHA-256 de cada cuadro garantizaron que el dibujo quedara idéntico al píxel en ambos casos.
 - **Paralelizar sin contaminar la medición.** Un `@perf-juego` por juego trabaja en paralelo, pero todos miden por una cola de un solo turno (`scripts/perf/turno.sh`). Si midieran a la vez compartirían la CPU, y los FPS no se podrían comparar con la línea base.
 - **Validar a Sonar antes de corregir.** `@scan-sonarqube` contrasta cada hallazgo con el código y las reglas del proyecto, porque Sonar también se equivoca (el PR #40 fue un falso positivo). Después de que un arreglo rompió la quality gate sin que nada lo frenara (#128), el spec 24 hizo que la gate bloquee el merge.
+- **Separar un fallo de la app de un fallo de la prueba.** En la verificación del spec 01, dos de las 122 comprobaciones fallaron por el propio test: un clic en coordenadas fuera de la ventana y un color medido en mitad de una transición de 120 ms. Se corrigió la prueba, no la app, y quedó documentado en el informe de esa ejecución.
 - **En móvil, la evidencia es un video.** Cada defecto táctil se graba en Playwright (`.webm`) y en el emulador (`screenrecord`), para que cualquiera pueda ver el "antes" y el "después".
 
 ## Cómo funciona
 
-Next.js 16 con TypeScript y Supabase. El motor de juegos (`lib/arcade/engine.ts`) separa la lógica de cada juego de su dibujo: un juego nuevo se registra sin tocar el motor. La vista 3D es opcional por juego: three.js se carga solo al activarla, comparte la lógica y la puntuación con la vista 2D y, si WebGL falla, vuelve a 2D sin reiniciar la partida. El entorno de pruebas corre en Docker con imágenes fijadas por versión y digest, y el contenedor final no usa root.
+Next.js 16 con TypeScript y Supabase. El motor de juegos (`lib/arcade/engine.ts`) separa la lógica de cada juego de su dibujo: un juego nuevo se registra sin tocar el motor. La vista 3D es opcional por juego: three.js se carga solo al activarla, comparte la lógica y la puntuación con la vista 2D y, si WebGL falla, vuelve a 2D sin reiniciar la partida. Si los cuadros por segundo bajan de 30, la vista 3D se rebaja sola por escalones (resolución, grosor de aristas, escenario y, al final, animaciones) sin tocar el juego. El entorno de pruebas corre en Docker con imágenes fijadas por versión y digest, y el contenedor final no usa root.
 
 ## Cómo lo probé
 
 - **Humo E2E** (`e2e/humo.spec.ts`): páginas, los cinco juegos, errores de consola y 404 reales. Corre en cada PR a `qa` y a `main`, con un video por escenario.
 - **Regresión visual determinista** (`e2e/pixel.spec.ts`): semilla fija, reloj controlado y huellas SHA-256 de cuadros elegidos.
 - **Rendimiento** (`e2e/rendimiento.spec.ts`): FPS, p95 del cuadro, LCP, CLS, LoAF y renders de React con CPU ×4, más k6 para HTTP y Trivy para vulnerabilidades.
+- **Verificación de cada spec con el MCP de Playwright:** cada ejecución deja su propia carpeta con fecha y hora, capturas por resolución, métricas, consola y un README con qué se verificó y el resultado. Las anteriores nunca se sobrescriben.
+- **Reglas de cada juego sin navegador:** un script de Node carga la lógica del juego con un lienzo falso y el azar controlado. En BLOQUES comprobó 22 de 22 reglas (puntos por línea, niveles, velocidad de caída, paredes y giros).
+- **Gamepad táctil equivalente al teclado:** la misma secuencia de entradas, con reloj y azar fijos, da la misma puntuación y el mismo fin con el teclado y con los botones táctiles en los cuatro juegos; además, ningún botón mide menos de 48 px a 360×740 ni a 740×360.
 - **Móvil:** Playwright con puntero táctil y el Chrome del emulador Android, en varios tamaños.
 - **Cobertura del navegador:** V8 durante el humo E2E, con monocart (spec 29).
 

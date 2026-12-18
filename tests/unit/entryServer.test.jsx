@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
-import { POST_FILES, render } from '../../src/entry-server.jsx';
+import { POST_FILES, PROJECT_FILES, evidenceFiles, render } from '../../src/entry-server.jsx';
+import { buildProjectPages, loadProjects } from '../../src/lib/projects.js';
 import { blogRedirects, buildBlogPages, loadPosts } from '../../src/lib/blog.js';
 import { buildPrivacyPage } from '../../src/lib/privacy.js';
 import { redirectPage } from '../../src/lib/routes.js';
@@ -31,8 +32,14 @@ describe('entry-server (prerender del build)', () => {
       'proteccion-de-datos/linea-de-tiempo/index.html': buildTimelinePage(profile, now),
       'versiones/index.html': buildVersionsPage(profile, changelog),
       ...buildBlogPages(profile, posts),
+      ...buildProjectPages(
+        profile,
+        loadProjects(PROJECT_FILES, { profile, postSlugs: posts.map((p) => p.slug), files: evidenceFiles() }),
+        posts,
+      ),
     });
     expect(files['sitemap.xml']).toContain('/versiones/</loc>');
+    expect(files['sitemap.xml']).toContain('/proyectos/arcade-vault/</loc>');
     expect(files['sitemap.xml']).toContain('/blog/ariane-5/</loc>');
   });
 
@@ -45,5 +52,19 @@ describe('entry-server (prerender del build)', () => {
 
   it('sin argumento usa la fecha del build', () => {
     expect(render().pages['proteccion-de-datos/linea-de-tiempo/index.html'].html).toContain('Situación al generar esta página');
+  });
+});
+
+describe('evidencia de los proyectos (spec 12)', () => {
+  it('evidenceFiles lista public/proyectos con su peso, y render falla si falta un archivo citado', async () => {
+    const { mkdtemp, mkdir, writeFile } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    const { tmpdir } = await import('node:os');
+    const root = await mkdtemp(join(tmpdir(), 'evid-'));
+    await mkdir(join(root, 'proyectos', 'x', 'sub'), { recursive: true });
+    await writeFile(join(root, 'proyectos', 'x', 'a.png'), 'abc');
+    await writeFile(join(root, 'proyectos', 'x', 'sub', 'b.vtt'), 'WEBVTT');
+    expect(evidenceFiles(root)).toEqual({ 'proyectos/x/a.png': 3, 'proyectos/x/sub/b.vtt': 6 });
+    expect(() => render(Date.now(), {})).toThrow(/falta public\/proyectos\/arcade-vault\/fps-antes-y-despues\.png/);
   });
 });

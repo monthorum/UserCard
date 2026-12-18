@@ -154,7 +154,10 @@ export function buildHeadTags(profile) {
  */
 export function buildSitemap(profile, posts = [], versionsDate = null, projects = []) {
   const newest = posts[0]?.date;
-  const projectsDate = projects.map((p) => p.fecha).sort().at(-1);
+  const projectsDate = projects
+    .map((p) => p.fecha)
+    .sort()
+    .at(-1);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

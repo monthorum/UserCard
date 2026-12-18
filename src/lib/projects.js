@@ -107,7 +107,12 @@ export function loadProjects(markdownFiles, context) {
   const order = (page) => context.profile.projects.findIndex((p) => p.name === page.meta.proyecto);
   return pages
     .sort((a, b) => order(a) - order(b))
-    .map(({ meta, body, file }) => ({ ...meta, slug: file.replace(/\.md$/, ''), body, project: context.profile.projects[order({ meta })] }));
+    .map(({ meta, body, file }) => ({
+      ...meta,
+      slug: file.replace(/\.md$/, ''),
+      body,
+      project: context.profile.projects[order({ meta })],
+    }));
 }
 
 const mediaUrl = (page, name) => `${absolute(projectDir(page.slug))}${name}`;
@@ -276,7 +281,11 @@ ${cards.join('\n')}
 </section>
 <footer class="muted"><a href="${relative(PROJECTS_DIR, BLOG_DIR)}">Blog</a> · <a href="${relative(PROJECTS_DIR, '')}">Volver al portafolio</a> · ${versionFooter(PROJECTS_DIR)}</footer>
 </main>`;
-  return { title: `Proyectos · ${profile.name}`, head: headTags({ url: PROJECTS_URL, title: PROJECTS_TITLE, description: PROJECTS_DESCRIPTION, type: 'website', jsonLd }), html };
+  return {
+    title: `Proyectos · ${profile.name}`,
+    head: headTags({ url: PROJECTS_URL, title: PROJECTS_TITLE, description: PROJECTS_DESCRIPTION, type: 'website', jsonLd }),
+    html,
+  };
 }
 
 /** Every project page, keyed by its file inside dist/. */

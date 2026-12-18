@@ -1,6 +1,6 @@
 // Spec 12: records the UserCard evidence for its project page with Playwright, so anyone can redo it.
 //   npm run build && npx vite preview --port 4173 &
-//   node scripts/evidencia/usercard.mjs [http://127.0.0.1:4173/]
+//   node e2e/evidencia/grabar-usercard.js [http://127.0.0.1:4173/]
 // It writes raw recordings to e2e/resultados/evidencia/ (ignored by git); scripts/evidencia/convertir.sh
 // turns them into the grayscale PNG / MP4 that go to public/proyectos/usercard/.
 import { mkdir, rename } from 'node:fs/promises';
@@ -9,10 +9,16 @@ import { chromium } from 'playwright';
 const base = process.argv[2] ?? 'http://127.0.0.1:4173/';
 const out = 'e2e/resultados/evidencia';
 await mkdir(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
 
 // 1. Dragging and flipping the card (desktop, 1280 × 800, video).
-const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, recordVideo: { dir: out, size: { width: 1280, height: 800 } } });
+const context = await browser.newContext({
+  viewport: { width: 1280, height: 800 },
+  recordVideo: { dir: out, size: { width: 1280, height: 800 } },
+});
 const page = await context.newPage();
 await page.goto(base);
 const canvas = page.locator('[data-testid="badge-canvas"] canvas');
@@ -26,7 +32,10 @@ await page.mouse.up();
 await page.waitForTimeout(2500);
 await page.getByTestId('flip-button').click();
 await page.waitForTimeout(3500);
-await page.screenshot({ path: `${out}/reverso-qr.png`, clip: { x: box.x + box.width * 0.15, y: box.y + box.height * 0.05, width: box.width * 0.7, height: box.height * 0.9 } });
+await page.screenshot({
+  path: `${out}/reverso-qr.png`,
+  clip: { x: box.x + box.width * 0.15, y: box.y + box.height * 0.05, width: box.width * 0.7, height: box.height * 0.9 },
+});
 await page.getByTestId('flip-button').click();
 await page.waitForTimeout(2500);
 const video = page.video();
@@ -44,4 +53,4 @@ await p2.locator('#ley-21719').scrollIntoViewIfNeeded();
 await p2.screenshot({ path: `${out}/linea-de-tiempo-movil.png` });
 await phone.close();
 await browser.close();
-console.log(`Evidencia en ${out}/`);
+console.warn(`Evidencia en ${out}/`);

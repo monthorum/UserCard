@@ -14,16 +14,16 @@ metricas:
     valor: '16,9 s → 8,3 s'
     como: 'Medido con Playwright y ?debug=cinta, antes y después del arreglo del issue #60. Con CPU ×1, ×4 y ×8 ahora da 8,5, 8,3 y 8,4 s.'
   - nombre: Pruebas unitarias
-    valor: '422 · 100 % de cobertura'
+    valor: '438 · 100 % de cobertura'
     como: 'Vitest con umbral del 100 % en sentencias, ramas, funciones y líneas; el CI falla si baja.'
   - nombre: Pruebas E2E
-    valor: '134 en escritorio y móvil'
+    valor: '144 en escritorio y móvil'
     como: 'Playwright sobre el build de producción (Desktop Chrome y Pixel 7), en cada PR.'
   - nombre: Release v1.1.0
     valor: '67 de 67 hashes SHA-256 OK'
     como: 'sha256sum -c sobre sitio.zip descargado del Release, más el SBOM y la atestación Sigstore con sus 3 hashes coincidentes.'
   - nombre: Versión en todas las páginas
-    valor: '28 de 28 páginas iguales'
+    valor: '31 de 31 páginas iguales'
     como: 'npm run version:check compara versión y commit de cada HTML publicado con version.json.'
   - nombre: Reglas de las ramas
     valor: '0 → 2 rulesets activos'
@@ -42,7 +42,7 @@ evidencia:
     archivo: resorte-antes-y-despues.png
     ancho: 1200
     alto: 600
-    titulo: El arreglo del issue #60, medido
+    titulo: 'El arreglo del issue #60, medido'
     descripcion: 'Gráfico de barras: con el resorte por cuadro la tarjeta tardaba 12,9 s con CPU ×1 y 16,9 s con CPU ×4; con el resorte por paso de la física tarda 8,5, 8,3 y 8,4 s con CPU ×1, ×4 y ×8.'
   - tipo: imagen
     archivo: reverso-qr.png
@@ -111,7 +111,7 @@ React 19 con Vite. La credencial y la cinta usan React Three Fiber y Rapier: la 
 
 ## Evidencia
 
-Grabada con Playwright por `scripts/evidencia/usercard.mjs`, que cualquiera puede volver a ejecutar sobre el build, y convertida a escala de grises.
+Grabada con Playwright por `e2e/evidencia/grabar-usercard.js`, que cualquiera puede volver a ejecutar sobre el build, y convertida a escala de grises.
 
 ## Resultados medidos
 
