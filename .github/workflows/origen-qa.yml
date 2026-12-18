@@ -1,6 +1,6 @@
 # A main solo se llega desde qa (spec 01, igual que el spec 27 de arcade-vault). GitHub no tiene una regla
 # nativa de rama de origen: este job falla si un PR a main no sale de qa, y su nombre ("Origen qa") es un
-# check obligatorio del ruleset de main.
+# check obligatorio del ruleset de main. Desde la spec 11 también exige una versión nueva.
 name: Origen qa
 
 on:
@@ -13,7 +13,9 @@ jobs:
   origen:
     name: Origen qa
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
       - name: Comprobar la rama de origen
         env:
@@ -26,3 +28,16 @@ jobs:
           fi
           echo "::error::A main solo se llega desde qa. Este PR sale de '$ORIGEN': ábrelo contra qa (--base qa) y, cuando esté en qa, abre el PR qa → main."
           exit 1
+
+      # Spec 11: cada despliegue a main trae una versión nueva (mayor que la de main, con su sección del
+      # CHANGELOG y sin etiqueta). La prepara @versionador en un PR a qa.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Versión nueva para este despliegue
+        run: |
+          git fetch --no-tags --quiet origin main
+          git fetch --tags --quiet origin
+          MAIN=$(git show origin/main:package.json | node -p "JSON.parse(require('fs').readFileSync(0, 'utf8')).version")
+          node scripts/version.js bumped "$MAIN" $(git tag -l 'v*')

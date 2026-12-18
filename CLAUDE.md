@@ -27,7 +27,7 @@ npm run test:coverage  # Vitest, exige 100 % en todo
 npm run build          # valida profile.json y genera dist/
 npm run test:e2e       # Playwright sobre el build (escritorio + móvil)
 npm run check          # lint + cobertura + build
-npm run version:check  # package.json = CHANGELOG = version.json = pie (después del build)
+npm run version:check  # package.json = CHANGELOG = version.json = pie de cada página (después del build)
 ```
 
 En el entorno de Claude, Playwright usa el Chrome del sistema: `CI=true CHROME_PATH=/usr/bin/google-chrome npx playwright test`.
