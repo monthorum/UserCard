@@ -114,4 +114,10 @@ describe('página de privacidad y términos (spec 07)', () => {
     expect(html).toContain('<a href="../proteccion-de-datos/linea-de-tiempo/" data-testid="timeline-link">');
     expect(html).not.toContain('href="./"');
   });
+
+  it('spec 11: la versión del aviso no se confunde con la del sitio, y el pie muestra la del sitio', () => {
+    expect(html).toContain('Versión del aviso 2.0 · actualizada el');
+    expect(html).toContain('data-testid="version-footer"');
+    expect(html).toContain('<a href="../versiones/" data-testid="version-link">');
+  });
 });

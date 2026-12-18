@@ -146,6 +146,8 @@ describe('archivos generados', () => {
     expect(xml).toContain(`<loc>${SITE_URL}privacidad/</loc><lastmod>2026-12-16</lastmod>`);
     expect(xml).toContain(`<loc>${SITE_URL}proteccion-de-datos/linea-de-tiempo/</loc><lastmod>2026-12-17</lastmod>`);
     expect(xml).not.toContain('.html');
+    expect(xml).not.toContain('versiones');
+    expect(buildSitemap(profile, [], '2026-12-18')).toContain(`<loc>${SITE_URL}versiones/</loc><lastmod>2026-12-18</lastmod>`);
     expect(xml).not.toContain('/blog/');
     const withPosts = buildSitemap(profile, [
       { slug: 'b', date: '2026-12-20' },
@@ -166,6 +168,7 @@ describe('archivos generados', () => {
     expect(md).toContain(
       `- [Línea de tiempo de la protección de datos personales en Chile](${SITE_URL}proteccion-de-datos/linea-de-tiempo/)`,
     );
+    expect(md).toContain(`- [Versiones](${SITE_URL}versiones/)`);
     expect(md).not.toContain('## Blog');
     const withPosts = buildLlmsTxt(profile, [{ slug: 'a', title: 'A', description: 'd' }]);
     expect(withPosts).toContain('## Blog de investigación QA');
