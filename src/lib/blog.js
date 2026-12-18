@@ -6,6 +6,7 @@ import { parse as parseYaml } from 'yaml';
 import { escapeHtml } from './privacy.js';
 import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, postDir, relative, tagDir } from './routes.js';
 import { SITE_URL } from './site.js';
+import { versionFooter } from './version.js';
 
 export { BLOG_DIR, postDir, tagDir };
 export const BLOG_URL = absolute(BLOG_DIR);
@@ -183,7 +184,7 @@ export function buildBlogIndex(profile, posts) {
 <section class="post-list" aria-label="Artículos">
 ${posts.map((p) => postCard(p, BLOG_DIR)).join('\n')}
 </section>
-<footer class="muted"><a href="${relative(BLOG_DIR, '')}">Volver al portafolio</a> · <a href="${relative(BLOG_DIR, PRIVACY_DIR)}">Privacidad y términos</a></footer>
+<footer class="muted"><a href="${relative(BLOG_DIR, '')}">Volver al portafolio</a> · <a href="${relative(BLOG_DIR, PRIVACY_DIR)}">Privacidad y términos</a> · ${versionFooter(BLOG_DIR)}</footer>
 </main>`;
   return {
     title: BLOG_TITLE,
@@ -216,7 +217,7 @@ export function buildTagPage(profile, posts, tag) {
 <section class="post-list" aria-label="Artículos">
 ${tagged.map((p) => postCard(p, dir)).join('\n')}
 </section>
-<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
 </main>`;
   return {
     title,
@@ -282,7 +283,7 @@ ${sources}
 ${post.aiAssisted ? `<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</p>` : ''}
 </article>
 ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
-<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
 </main>`;
   return {
     title: `${post.title} · ${profile.name}`,

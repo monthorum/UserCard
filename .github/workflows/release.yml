@@ -1,8 +1,9 @@
 # Spec 06: after "CI y despliegue" publishes main, if package.json's version has no tag yet, this
 # creates the tag and the GitHub Release with the exact files that went to Pages, signed:
 #   - sitio.zip (dist/), SHA256SUMS and an SBOM (CycloneDX);
-#   - a build-provenance attestation signed with Sigstore:
-#       gh attestation verify sitio.zip -R monthorum/UserCard
+#   - a build-provenance attestation signed with Sigstore, attached as atestacion.sigstore.json (spec 11):
+#       gh attestation verify sitio.zip -R monthorum/UserCard --bundle atestacion.sigstore.json
+# Spec 11: before signing, the tag, package.json, version.json, the SBOM and SHA256SUMS must agree.
 name: Release firmado
 
 on:
@@ -62,7 +63,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ github.token }}
 
-      - name: sitio.zip, SHA256SUMS, SBOM y notas
+      - name: sitio.zip, SHA256SUMS y SBOM
         if: steps.version.outputs.nueva == 'true'
         run: |
           (cd dist && find . -type f | sort | xargs sha256sum) > SHA256SUMS
@@ -70,14 +71,13 @@ jobs:
           sha256sum sitio.zip >> SHA256SUMS
           npm ci --ignore-scripts
           npx cyclonedx-npm --omit dev --output-format JSON --output-file sbom.cdx.json
-          node scripts/version.js notes > notes.md
-          {
-            echo; echo '---'; echo
-            echo "**Verificar la firma:** \`gh attestation verify sitio.zip -R $GITHUB_REPOSITORY\`"
-            echo; echo "**Verificar los archivos:** \`sha256sum -c SHA256SUMS\` (dentro de la carpeta descomprimida)"
-          } >> notes.md
+
+      - name: Concordancia de los compromisos (etiqueta, package.json, version.json, SBOM y SHA256SUMS)
+        if: steps.version.outputs.nueva == 'true'
+        run: node scripts/version.js release-check "v${{ steps.version.outputs.version }}" "$SHA"
 
       - name: Firmar (atestación de procedencia, Sigstore)
+        id: firma
         if: steps.version.outputs.nueva == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
@@ -86,9 +86,29 @@ jobs:
             SHA256SUMS
             sbom.cdx.json
 
+      - name: Notas con los hashes de los compromisos
+        if: steps.version.outputs.nueva == 'true'
+        env:
+          BUNDLE: ${{ steps.firma.outputs.bundle-path }}
+        run: |
+          cp "$BUNDLE" atestacion.sigstore.json
+          node scripts/version.js notes > notes.md
+          {
+            echo; echo '---'; echo
+            echo '### Compromisos de esta versión'; echo
+            echo '| Archivo | Estándar | SHA-256 |'
+            echo '|---|---|---|'
+            echo "| \`SHA256SUMS\` | SHA-256 (FIPS 180-4) | \`$(sha256sum SHA256SUMS | cut -d' ' -f1)\` |"
+            echo "| \`sbom.cdx.json\` | CycloneDX (ECMA-424) | \`$(sha256sum sbom.cdx.json | cut -d' ' -f1)\` |"
+            echo "| \`atestacion.sigstore.json\` | SLSA v1 + Sigstore | \`$(sha256sum atestacion.sigstore.json | cut -d' ' -f1)\` |"
+            echo; echo "**Verificar la firma:** \`gh attestation verify sitio.zip -R $GITHUB_REPOSITORY --bundle atestacion.sigstore.json\`"
+            echo; echo "**Verificar los archivos:** \`sha256sum -c SHA256SUMS\` (dentro de la carpeta descomprimida)"
+            echo; echo "**Historia de versiones:** https://monthorum.github.io/UserCard/versiones/"
+          } >> notes.md
+
       - name: Crear la etiqueta y el Release
         if: steps.version.outputs.nueva == 'true'
         run: |
           V="v${{ steps.version.outputs.version }}"
-          gh release create "$V" sitio.zip SHA256SUMS sbom.cdx.json \
+          gh release create "$V" sitio.zip SHA256SUMS sbom.cdx.json atestacion.sigstore.json \
             -R "$GITHUB_REPOSITORY" --target "$SHA" --title "$V" --notes-file notes.md

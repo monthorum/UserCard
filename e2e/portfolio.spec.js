@@ -709,7 +709,7 @@ test.describe('Línea de tiempo y rutas limpias', () => {
       if (refresh) queue.push(new URL(refresh[1], url).href);
     }
     expect(broken).toEqual([]);
-    expect(listed).toHaveLength(10);
+    expect(listed).toHaveLength(11);
     for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });
@@ -784,22 +784,65 @@ test.describe('El error oculto', () => {
 
 // Spec 06: versions that agree everywhere, and files the browser can check.
 test.describe('Versión e integridad', () => {
-  test('el pie muestra la versión de package.json y enlaza a su Release; /version.json dice lo mismo', async ({
+  test('el pie muestra la versión de package.json y enlaza a /versiones/; /version.json dice lo mismo (spec 06 y 11)', async ({
     page,
     request,
     baseURL,
   }) => {
-    await page.goto('./');
-    const link = page.getByTestId('version-link');
-    await expect(link).toHaveText(new RegExp(`^v${pkg.version} · \\S+$`));
-    await expect(link).toHaveAttribute('href', `https://github.com/monthorum/UserCard/releases/tag/v${pkg.version}`);
     const info = await (await request.get(new URL('version.json', baseURL).href)).json();
     expect(info.version).toBe(pkg.version);
     expect(info.commit).toMatch(/\S/);
     expect(Number.isNaN(Date.parse(info.fecha))).toBe(false);
+    await page.goto('./');
+    const footer = page.getByTestId('version-footer');
+    await expect(footer).toHaveAttribute('data-version', pkg.version);
+    await expect(footer).toHaveAttribute('data-commit', info.commit);
+    await expect(footer).toContainText(`v${pkg.version} · ${info.commit.slice(0, 7)} · `);
+    await page.getByTestId('version-link').click();
+    await expect(page).toHaveURL(/\/versiones\/$/);
+    await expect(page.getByTestId('version-actual')).toContainText(info.commit.slice(0, 7));
   });
 
-  for (const path of ['./', './privacidad/', './blog/', './blog/ariane-5/', './proteccion-de-datos/linea-de-tiempo/']) {
+  test('spec 11: todas las páginas muestran la misma versión, commit y fecha que /version.json', async ({ page, request, baseURL }) => {
+    const info = await (await request.get(new URL('version.json', baseURL).href)).json();
+    const paths = [
+      './',
+      './privacidad/',
+      './blog/',
+      './blog/ariane-5/',
+      './blog/etiqueta/istqb/',
+      './proteccion-de-datos/linea-de-tiempo/',
+      './versiones/',
+    ];
+    const seen = new Set();
+    for (const path of paths) {
+      await page.goto(path);
+      const footer = page.getByTestId('version-footer');
+      await expect(footer, path).toHaveAttribute('data-version', info.version);
+      await expect(footer, path).toHaveAttribute('data-commit', info.commit);
+      seen.add(await footer.innerText());
+    }
+    expect(seen.size).toBe(1);
+  });
+
+  test.describe('versiones sin JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('/versiones/ muestra cada versión con su fecha, cambios y los tres compromisos', async ({ page }) => {
+      await page.goto('./versiones/');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText('Versiones del portafolio');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://monthorum.github.io/UserCard/versiones/');
+      const current = page.locator(`[data-testid="version"][data-version="${pkg.version}"]`);
+      await expect(current).toContainText('actual');
+      await expect(current.locator('time').first()).toHaveAttribute('datetime', /^\d{4}-\d{2}-\d{2}$/);
+      for (const name of ['Sumas SHA-256', 'SBOM', 'Atestación de procedencia'])
+        await expect(current.getByRole('link', { name })).toBeVisible();
+      await expect(page.locator('#como-verificar pre')).toContainText('gh attestation verify sitio.zip');
+      await expect(page.locator('script[type="module"]')).toHaveCount(0);
+    });
+  });
+
+  for (const path of ['./', './privacidad/', './blog/', './blog/ariane-5/', './proteccion-de-datos/linea-de-tiempo/', './versiones/']) {
     test(`${path}: cada script y hoja de estilo local lleva integrity (SRI)`, async ({ page }) => {
       await page.goto(path);
       const tags = await page

@@ -8,6 +8,8 @@ Eres el agente de versiones de UserCard. Hablas en español con Manuel.
 
 ## Preparar una versión
 
+**Cada despliegue a `main` necesita una versión nueva (spec 11).** El check `Origen qa` falla en el PR `qa → main` si `package.json` no es mayor que la versión de `main`, si el `CHANGELOG.md` no empieza con esa sección o si la etiqueta ya existe. Prepara la versión **antes** de abrir el PR `qa → main`. Si ningún PR sube la versión (solo `docs`, `test` o `chore`), usa PATCH.
+
 1. Busca la última etiqueta: `git fetch --tags origin && git describe --tags --abbrev=0 origin/qa`. Si no hay ninguna, la base es el `1.0.0` de `package.json`.
 2. Lista los PR mergeados a `qa` desde esa etiqueta:
    `gh pr list -R monthorum/UserCard --base qa --state merged --search "merged:>FECHA_DE_LA_ETIQUETA" --json number,title,url > /tmp/prs.json`
@@ -24,7 +26,8 @@ Cuando el workflow "Release firmado" termina:
 
 ```bash
 gh release download vX.Y.Z -R monthorum/UserCard -D /tmp/rel
-gh attestation verify /tmp/rel/sitio.zip -R monthorum/UserCard
+gh attestation verify /tmp/rel/sitio.zip -R monthorum/UserCard --bundle /tmp/rel/atestacion.sigstore.json
+jq -r .metadata.component.version /tmp/rel/sbom.cdx.json   # = X.Y.Z
 cd /tmp/rel && unzip -q sitio.zip -d sitio && (cd sitio && sha256sum -c ../SHA256SUMS --ignore-missing)
 curl -fsS https://monthorum.github.io/UserCard/version.json
 ```

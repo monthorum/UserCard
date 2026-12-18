@@ -7,6 +7,8 @@ import { PRIVACY_PATH, PRIVACY_REDIRECT, buildPrivacyPage } from './lib/privacy.
 import { redirectFiles } from './lib/routes.js';
 import { buildHeadTags, buildLlmsTxt, buildRobots, buildSitemap } from './lib/seo.js';
 import { TIMELINE_PATH, buildTimelinePage } from './lib/timeline.js';
+import { VERSIONS_PATH, buildVersionsPage, parseChangelog } from './lib/versions.js';
+import changelog from '../CHANGELOG.md?raw';
 
 /** Blog posts (spec 08), read at build time: an invalid post stops the build with its errors. */
 export const POST_FILES = import.meta.glob('../content/investigacion/*.md', { query: '?raw', import: 'default', eager: true });
@@ -27,10 +29,11 @@ export function render(now = Date.now()) {
     pages: {
       [PRIVACY_PATH]: buildPrivacyPage(profile),
       [TIMELINE_PATH]: buildTimelinePage(profile, now),
+      [VERSIONS_PATH]: buildVersionsPage(profile, changelog),
       ...buildBlogPages(profile, posts),
     },
     files: {
-      'sitemap.xml': buildSitemap(profile, posts),
+      'sitemap.xml': buildSitemap(profile, posts, parseChangelog(changelog)[0].date),
       'llms.txt': buildLlmsTxt(profile, posts),
       'robots.txt': buildRobots(),
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),

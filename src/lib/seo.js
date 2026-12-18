@@ -1,5 +1,5 @@
 import { NOTICE_DATE, TIMELINE_VERIFIED_AT } from './legal.js';
-import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, postDir } from './routes.js';
+import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, VERSIONS_DIR, absolute, postDir } from './routes.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -152,7 +152,7 @@ export function buildHeadTags(profile) {
  * sitemap.xml: the portfolio, the privacy page, the law timeline (spec 10) and, with posts, the blog
  * and each post (spec 08). Only the clean folder routes: tag pages are noindex and redirects are left out.
  */
-export function buildSitemap(profile, posts = []) {
+export function buildSitemap(profile, posts = [], versionsDate = null) {
   const newest = posts[0]?.date;
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -160,6 +160,7 @@ export function buildSitemap(profile, posts = []) {
     `  <url><loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod></url>`,
     `  <url><loc>${absolute(PRIVACY_DIR)}</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
     `  <url><loc>${absolute(TIMELINE_DIR)}</loc><lastmod>${TIMELINE_VERIFIED_AT}</lastmod></url>`,
+    ...(versionsDate ? [`  <url><loc>${absolute(VERSIONS_DIR)}</loc><lastmod>${versionsDate}</lastmod></url>`] : []),
     ...(newest ? [`  <url><loc>${absolute(BLOG_DIR)}</loc><lastmod>${newest}</lastmod></url>`] : []),
     ...posts.map((p) => `  <url><loc>${absolute(postDir(p.slug))}</loc><lastmod>${p.date}</lastmod></url>`),
     '</urlset>',
@@ -198,6 +199,7 @@ export function buildLlmsTxt(profile, posts = []) {
     '',
     `- [Privacidad y términos de uso](${absolute(PRIVACY_DIR)}): qué datos se tratan, cookies, normas aplicables y cómo ejercer tus derechos.`,
     `- [Línea de tiempo de la protección de datos personales en Chile](${absolute(TIMELINE_DIR)}): de la Ley 19.628 (1999) a la Ley 21.719, con cada fecha citada a la Biblioteca del Congreso Nacional.`,
+    `- [Versiones](${absolute(VERSIONS_DIR)}): cada versión publicada, con su fecha, sus cambios y sus compromisos verificables (SHA-256, SBOM CycloneDX y atestación Sigstore).`,
     '',
   );
   return lines.join('\n');

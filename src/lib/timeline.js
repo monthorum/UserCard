@@ -7,6 +7,7 @@ import { HISTORY_LAWS, LAWS, LEY_21719_VIGENCIA, TIMELINE, TIMELINE_VERIFIED_AT,
 import { escapeHtml } from './privacy.js';
 import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, relative } from './routes.js';
 import { SITE_URL } from './site.js';
+import { versionFooter } from './version.js';
 
 export const TIMELINE_URL = absolute(TIMELINE_DIR);
 export const TIMELINE_PATH = fileOf(TIMELINE_DIR);
@@ -148,7 +149,7 @@ ${timelineItems(now).join('\n')}
 ${laws.map((law) => `<li><a href="${escapeHtml(law.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(law.name)}</a></li>`).join('\n')}
 </ul>
 <p class="muted">${SOURCE_NOTE}</p></section>
-<footer class="muted"><a href="${relative(TIMELINE_DIR, PRIVACY_DIR)}">Privacidad y términos</a> · <a href="${relative(TIMELINE_DIR, BLOG_DIR)}">Blog</a> · <a href="${HOME}">Volver al portafolio</a></footer>
+<footer class="muted"><a href="${relative(TIMELINE_DIR, PRIVACY_DIR)}">Privacidad y términos</a> · <a href="${relative(TIMELINE_DIR, BLOG_DIR)}">Blog</a> · <a href="${HOME}">Volver al portafolio</a> · ${versionFooter(TIMELINE_DIR)}</footer>
 </main>`;
 }
 

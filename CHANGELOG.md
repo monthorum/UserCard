@@ -2,6 +2,17 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-18
+
+### Nuevo
+
+- Spec 11: página **Versiones** (`/versiones/`) con cada versión, sus cambios y tres compromisos verificables: `SHA256SUMS`, SBOM CycloneDX y atestación SLSA firmada con Sigstore, ahora adjunta al Release ([#67](https://github.com/monthorum/UserCard/pull/67)).
+- Cada despliegue a main trae una versión nueva: el check `Origen qa` lo exige ([#67](https://github.com/monthorum/UserCard/pull/67)).
+
+### Correcciones
+
+- #66: todas las páginas (privacidad, blog, línea de tiempo y versiones) muestran el mismo pie `versión · commit · fecha`, y la privacidad dice "Versión del aviso" para no confundirla con la del sitio ([#67](https://github.com/monthorum/UserCard/pull/67)).
+
 ## [1.0.0] - 2026-12-17
 
 Primera versión firmada. Reúne todo lo publicado hasta ahora.
