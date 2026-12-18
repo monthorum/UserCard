@@ -8,17 +8,38 @@ import { redirectFiles } from './lib/routes.js';
 import { buildHeadTags, buildLlmsTxt, buildRobots, buildSitemap } from './lib/seo.js';
 import { TIMELINE_PATH, buildTimelinePage } from './lib/timeline.js';
 import { VERSIONS_PATH, buildVersionsPage, parseChangelog } from './lib/versions.js';
+import { buildProjectPages, loadProjects } from './lib/projects.js';
+import { readdirSync, statSync } from 'node:fs';
+import { join, relative as relativePath } from 'node:path';
 import changelog from '../CHANGELOG.md?raw';
 
 /** Blog posts (spec 08), read at build time: an invalid post stops the build with its errors. */
 export const POST_FILES = import.meta.glob('../content/investigacion/*.md', { query: '?raw', import: 'default', eager: true });
 
+/** Project pages (spec 12): their Markdown, validated at build time. */
+export const PROJECT_FILES = import.meta.glob('../content/proyectos/*.md', { query: '?raw', import: 'default', eager: true });
+
+/** The evidence of the project pages: { 'proyectos/<slug>/<file>': bytes }, from public/proyectos/. */
+export function evidenceFiles(root = join(process.cwd(), 'public')) {
+  const out = {};
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else out[relativePath(root, path).split('\\').join('/')] = statSync(path).size;
+    }
+  };
+  walk(join(root, 'proyectos'));
+  return out;
+}
+
 /**
  * Used by scripts/prerender.js after `vite build`: the page's HTML, the static pages, the SEO files
  * (spec 02) and the redirects from the old .html addresses (spec 10). `now` is the build day.
  */
-export function render(now = Date.now()) {
+export function render(now = Date.now(), files = evidenceFiles()) {
   const posts = loadPosts(POST_FILES);
+  const projects = loadProjects(PROJECT_FILES, { profile, postSlugs: posts.map((p) => p.slug), files });
   return {
     html: renderToString(
       <StrictMode>
@@ -31,9 +52,10 @@ export function render(now = Date.now()) {
       [TIMELINE_PATH]: buildTimelinePage(profile, now),
       [VERSIONS_PATH]: buildVersionsPage(profile, changelog),
       ...buildBlogPages(profile, posts),
+      ...buildProjectPages(profile, projects, posts),
     },
     files: {
-      'sitemap.xml': buildSitemap(profile, posts, parseChangelog(changelog)[0].date),
+      'sitemap.xml': buildSitemap(profile, posts, parseChangelog(changelog)[0].date, projects),
       'llms.txt': buildLlmsTxt(profile, posts),
       'robots.txt': buildRobots(),
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),

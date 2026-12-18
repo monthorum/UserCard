@@ -63,10 +63,31 @@ export function Projects({ projects }) {
         {projects.map((project) => (
           <article className="card" key={project.name} data-testid="project">
             <div className="card-head">
-              <h3>{project.url ? <ExternalLink href={project.url}>{project.name} ↗</ExternalLink> : project.name}</h3>
+              <h3>
+                {project.page ? (
+                  <a href={`./proyectos/${project.page}/`} data-testid="project-page-link">
+                    {project.name}
+                  </a>
+                ) : project.url ? (
+                  <ExternalLink href={project.url}>{project.name} ↗</ExternalLink>
+                ) : (
+                  project.name
+                )}
+              </h3>
               <span className="muted">{project.period}</span>
             </div>
             <p>{project.description}</p>
+            {project.page && (
+              <p className="project-links">
+                <a href={`./proyectos/${project.page}/`}>Cómo se hizo →</a>
+                {project.url && (
+                  <>
+                    {' · '}
+                    <ExternalLink href={project.url}>Repositorio ↗</ExternalLink>
+                  </>
+                )}
+              </p>
+            )}
             <ul className="chips small" aria-label="Tecnologías">
               {project.tech.map((tech) => (
                 <li key={tech}>{tech}</li>

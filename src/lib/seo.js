@@ -1,5 +1,5 @@
 import { NOTICE_DATE, TIMELINE_VERIFIED_AT } from './legal.js';
-import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, VERSIONS_DIR, absolute, postDir } from './routes.js';
+import { BLOG_DIR, PRIVACY_DIR, PROJECTS_DIR, TIMELINE_DIR, VERSIONS_DIR, absolute, postDir, projectDir } from './routes.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -152,8 +152,9 @@ export function buildHeadTags(profile) {
  * sitemap.xml: the portfolio, the privacy page, the law timeline (spec 10) and, with posts, the blog
  * and each post (spec 08). Only the clean folder routes: tag pages are noindex and redirects are left out.
  */
-export function buildSitemap(profile, posts = [], versionsDate = null) {
+export function buildSitemap(profile, posts = [], versionsDate = null, projects = []) {
   const newest = posts[0]?.date;
+  const projectsDate = projects.map((p) => p.fecha).sort().at(-1);
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -161,6 +162,8 @@ export function buildSitemap(profile, posts = [], versionsDate = null) {
     `  <url><loc>${absolute(PRIVACY_DIR)}</loc><lastmod>${NOTICE_DATE}</lastmod></url>`,
     `  <url><loc>${absolute(TIMELINE_DIR)}</loc><lastmod>${TIMELINE_VERIFIED_AT}</lastmod></url>`,
     ...(versionsDate ? [`  <url><loc>${absolute(VERSIONS_DIR)}</loc><lastmod>${versionsDate}</lastmod></url>`] : []),
+    ...(projectsDate ? [`  <url><loc>${absolute(PROJECTS_DIR)}</loc><lastmod>${projectsDate}</lastmod></url>`] : []),
+    ...projects.map((p) => `  <url><loc>${absolute(projectDir(p.slug))}</loc><lastmod>${p.fecha}</lastmod></url>`),
     ...(newest ? [`  <url><loc>${absolute(BLOG_DIR)}</loc><lastmod>${newest}</lastmod></url>`] : []),
     ...posts.map((p) => `  <url><loc>${absolute(postDir(p.slug))}</loc><lastmod>${p.date}</lastmod></url>`),
     '</urlset>',
@@ -176,7 +179,9 @@ export function buildLlmsTxt(profile, posts = []) {
   for (const job of profile.experience) lines.push(`- **${job.company}** · ${job.role} (${job.period})`);
   lines.push('', '## Proyectos', '');
   for (const project of profile.projects)
-    lines.push(`- ${project.url ? `[${project.name}](${project.url})` : project.name}: ${project.description}`);
+    lines.push(
+      `- ${project.url ? `[${project.name}](${project.url})` : project.name}: ${project.description}${project.page ? ` [Cómo se hizo](${absolute(projectDir(project.page))})` : ''}`,
+    );
   lines.push('', '## Certificaciones', '');
   for (const cert of profile.certifications) lines.push(`- ${cert.name} · ${cert.issuer}${cert.year ? ` (${cert.year})` : ''}`);
   lines.push('', '## Contacto', '');
