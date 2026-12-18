@@ -1,6 +1,6 @@
 # SPEC 12 — Una página por proyecto, con cómo operó, evidencia y SEO
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-18 (respuestas con alternativas: mostrar limitaciones, empezar por UserCard y Arcade Vault, ruta /proyectos/<proyecto>/)
 > **Depende de:** SPEC 02 (SEO y prerender), SPEC 08 (blog: markdown solo en el build), SPEC 10 (rutas limpias) y SPEC 11 (pie de versión)
 > **Fecha:** 2026-12-18
@@ -118,8 +118,18 @@ Las encontró la evaluación externa. El agente las confirmó en el código, y l
 
 ## Criterios de aceptación
 
-- [ ] `/proyectos/` y una página por proyecto, con las 8 secciones, y "Pendiente de evidencia" donde falte.
-- [ ] Cada imagen y cada video cumple el límite de tamaño, tiene `alt` o subtítulos y es gris, y el build lo verifica.
-- [ ] SEO propio por página (canonical, Open Graph, JSON-LD con `VideoObject`), en el sitemap y en `llms.txt`.
-- [ ] El portafolio enlaza cada proyecto a su página.
-- [ ] Lint, Vitest al 100 % y Playwright en verde.
+- [x] `/proyectos/` lista los cinco proyectos; UserCard y Arcade Vault tienen su página con las 9 secciones; una sección vacía dice "Pendiente de evidencia" y los otros tres proyectos dicen "pendiente de evidencia" en el índice.
+- [x] Cada imagen y cada video cumple el límite de tamaño, tiene `alt` o subtítulos y es gris, y el build lo verifica (`validateProject` y `tests/unit/projects.test.js`, que lee el tipo de color del PNG).
+- [x] SEO propio por página (canonical, Open Graph con la primera imagen, JSON-LD `CreativeWork` + `SoftwareSourceCode` con `VideoObject` y migas), en el sitemap y en `llms.txt`.
+- [x] El portafolio enlaza cada proyecto a su página ("Cómo se hizo →").
+- [x] Lint, Vitest al 100 % y Playwright en verde.
+
+## Evidencia que entregó Manuel (2026-12-18)
+
+Tres archivos con las carpetas `.mcp-evidencias` de Arcade Vault (Playwright MCP, 22-nov a 4-dic-2026). Se revisaron antes de usarlos: sin claves, correos ni datos de clientes. Se usaron:
+
+- El informe de criterios del spec 01 (122 de 122) como métrica y como decisión ("separar un fallo de la app de un fallo de la prueba").
+- La comparación de estados del formulario de contacto (`contacto-estados.png`).
+- El antes y después de la rebaja automática de la vista 3D (`rebaja-automatica.png`).
+
+Lo demás queda en sus archivos: son capturas de verificación de cada spec, útiles como respaldo pero repetitivas para la página.
