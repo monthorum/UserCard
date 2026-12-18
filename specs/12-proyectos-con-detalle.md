@@ -1,7 +1,7 @@
 # SPEC 12 — Una página por proyecto, con cómo operó, evidencia y SEO
 
-> **Estado:** Borrador
-> **Aprobado por:** pendiente (Manuel Mendoza Tapia aprueba en el chat)
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-18 (respuestas con alternativas: mostrar limitaciones, empezar por UserCard y Arcade Vault, ruta /proyectos/<proyecto>/)
 > **Depende de:** SPEC 02 (SEO y prerender), SPEC 08 (blog: markdown solo en el build), SPEC 10 (rutas limpias) y SPEC 11 (pie de versión)
 > **Fecha:** 2026-12-18
 > **Objetivo:** que cada proyecto del portafolio tenga su propia página, `/proyectos/<proyecto>/`. Ahí se explica cómo se hizo: problema, rol de Manuel, arquitectura, cómo se probó, evidencia (imágenes y videos), resultados medidos y limitaciones conocidas. Cada página tiene su propio SEO.
@@ -16,7 +16,7 @@ El 2026-12-18 Manuel compartió una evaluación externa de su perfil, hecha con 
 - **Una URL por proyecto:** con problema, arquitectura, responsabilidad individual, pruebas, resultados y repositorio.
 - **Evidencia verificable:** métricas, no solo una lista de herramientas.
 
-Manuel pidió que **"cada proyecto tenga su propia página para ir a ver el detalle de cómo operó, con su respectivo SEO"**, y que se agreguen **videos o imágenes del proceso**. Pidió además avanzar paso a paso: el agente le va pidiendo lo que falte.
+Manuel pidió que **"cada proyecto tenga su propia página para ir a ver el detalle de cómo operó, con su respectivo SEO"**, y que se agreguen **videos o imágenes del proceso**. También pidió incluir **"los pasos a pasos de la operación, tipo metodología agéntica y toma de decisiones"**, con sus evidencias de ejecución (videos y textos). Pidió además avanzar paso a paso: el agente le va pidiendo lo que falte.
 
 ---
 
@@ -32,6 +32,7 @@ Manuel pidió que **"cada proyecto tenga su propia página para ir a ver el deta
 2. **Secciones obligatorias**, que el build valida:
    - El problema
    - Mi rol
+   - Cómo trabajé: metodología agéntica y decisiones. Los pasos de la operación (idea → spec → aprobación → subagentes → revisión → PR → qa → main) y cada decisión importante, con sus alternativas, la elegida y por qué. Qué hizo Manuel y qué hizo el agente.
    - Cómo funciona
    - Cómo lo probé
    - Evidencia
@@ -39,7 +40,7 @@ Manuel pidió que **"cada proyecto tenga su propia página para ir a ver el deta
    - Limitaciones conocidas
    - Qué haría distinto
 
-   Una sección sin datos dice **"Pendiente de evidencia"**. Nunca se rellena con texto genérico.
+   Una sección sin datos dice **"Pendiente de evidencia"**. Nunca se rellena con texto genérico. "Mi rol" y las decisiones las escribe o revisa Manuel.
 3. **Evidencia** en `public/proyectos/<slug>/`:
    - **Imágenes:** WebP en escala de grises, con `alt`, `loading="lazy"`, ancho y alto fijos.
    - **Videos:** MP4 H.264 cortos (5 MB máximo) con `preload="none"`, imagen de portada, subtítulos `.vtt` en español y sin reproducción automática con sonido.
@@ -78,7 +79,7 @@ Manuel pidió que **"cada proyecto tenga su propia página para ir a ver el deta
 | Proyecto | Repositorio | Lo arma el agente | Lo que debe aportar Manuel |
 |---|---|---|---|
 | Tarjeta 3D (UserCard) | monthorum/UserCard | Todo: código, CI, Releases y videos con Playwright | Revisar "Mi rol" y "Qué haría distinto" |
-| Arcade Vault | p8751771-hue/arcade-vault | Arquitectura, pruebas (humo, pixel, rendimiento, cobertura E2E) y limitaciones verificadas | Métricas propias (k6, Grafana) y un video corto |
+| Arcade Vault | p8751771-hue/arcade-vault | Arquitectura, pruebas (humo, pixel, rendimiento, cobertura E2E), limitaciones verificadas y métricas de `specs/perf/informes/*.json`. Evidencia del repositorio (55 capturas y videos en `specs/assets` y `specs/mobile`), pasada a gris y comprimida | Metodología, decisiones y su rol |
 | Simulador 3D de usuarios con IA | — (privado o sin repositorio) | Estructura | Descripción, capturas sin datos de la tienda y resultados |
 | Agente de pruebas mobile | — | Estructura | Descripción, capturas del emulador y métricas |
 | Agente local de monitoreo Linux | — | Estructura | Descripción, una captura del reporte y su limitación |
@@ -107,11 +108,11 @@ Las encontró la evaluación externa. El agente las confirmó en el código, y l
 
 ---
 
-## Decisiones para Manuel
+## Decisiones de Manuel (2026-12-18)
 
-1. ¿Las páginas muestran las **limitaciones conocidas** (recomendado: muestra criterio y honestidad ante un CTO)?
-2. ¿Qué proyectos van primero (recomendado: UserCard y Arcade Vault, porque tienen repositorio)?
-3. ¿Ruta `/proyectos/<slug>/` (recomendado) o `/casos/<slug>/`?
+1. **Limitaciones conocidas:** se muestran.
+2. **Primeros proyectos:** UserCard y Arcade Vault. Los otros tres quedan en el índice como "Pendiente de evidencia" hasta que Manuel entregue material.
+3. **Ruta:** `/proyectos/<slug>/`.
 
 ---
 
