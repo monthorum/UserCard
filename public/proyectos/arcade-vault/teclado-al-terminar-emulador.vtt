@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Emulador Android, Chrome en vertical: partida de BLOQUES con la cruceta táctil.
+
+00:00:07.000 --> 00:00:12.000
+La partida termina y se abre el cuadro "Fin del juego".
+
+00:00:12.000 --> 00:00:18.000
+Defecto: el campo "Tu nombre" toma el foco solo y abre el teclado virtual sin que nadie lo pida.
+
+00:00:18.000 --> 00:00:20.000
+Este video es la evidencia "antes" del spec 22, que lo corrigió.

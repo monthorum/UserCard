@@ -957,8 +957,11 @@ button.button {
 .evidencia img,
 .evidencia video {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
+  max-height: 75vh;
   height: auto;
+  margin: 0 auto;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -973,4 +976,30 @@ button.button {
 
 .project-links {
   margin: 0.25rem 0 0.5rem;
+}
+
+.project-page .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  list-style: none;
+}
+
+.project-page .tags span {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.projects-page .card > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+}
+
+.projects-page .card + .card {
+  margin-top: 1rem;
 }

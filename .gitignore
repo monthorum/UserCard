@@ -13,3 +13,6 @@ dist-ssr
 # Datos de visitas o exportaciones: nunca al repo público (spec 07)
 *.csv
 exports/
+
+# Spec 12: grabaciones crudas de scripts/evidencia/ (las convertidas van a public/proyectos/)
+e2e/resultados/
