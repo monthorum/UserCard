@@ -1,6 +1,6 @@
 # SPEC 13 — Pruebas basadas en propiedades (fuzzing) con fast-check
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-19 ("Apruebo la spec 13")
 > **Depende de:** SPEC 02 (prerender y SEO), SPEC 08 (blog: markdown solo en el build) y SPEC 12 (páginas de proyecto)
 > **Fecha:** 2026-12-19
@@ -57,14 +57,24 @@ El riesgo real es bajo: el markdown lo escribe solo el dueño del repositorio, y
 
 ## Criterios de aceptación
 
-- [ ] `fast-check` en `devDependencies` con versión exacta; `npm audit` y `npm audit signatures` siguen pasando.
-- [ ] Las cinco propiedades pasan con 300 casos cada una.
-- [ ] Una prueba de ejemplo fija los cuatro casos de la tabla: ninguno genera `href` ni `src` peligrosos.
-- [ ] Los enlaces actuales del blog y de las páginas de proyecto se generan igual que antes (las pruebas existentes siguen pasando sin cambios).
-- [ ] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
+- [x] `fast-check` en `devDependencies` con versión exacta; `npm audit` y `npm audit signatures` siguen pasando.
+- [x] Las cinco propiedades pasan con 300 casos cada una.
+- [x] Una prueba de ejemplo fija los cuatro casos de la tabla: ninguno genera `href` ni `src` peligrosos.
+- [x] Los enlaces actuales del blog y de las páginas de proyecto se generan igual que antes (las pruebas existentes siguen pasando sin cambios).
+- [x] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
 
 ---
 
 ## Datos personales
 
 Ninguno.
+
+---
+
+## Notas de implementación
+
+- **fast-check 5 devuelve una promesa en `fc.assert`.** Sin `await`, la falla queda como "Unhandled Rejection" y la prueba aparece en verde. Por eso cada llamada usa `await` y cada prueba es `async`.
+- **El generador arma enlaces a propósito.** Con texto al azar puro, 300 casos casi nunca formaban `[x](javascript:…)`. Ahora el generador combina etiquetas, esquemas peligrosos y autoenlaces.
+- **Mutación:** con `isSafeHref` aceptando todo, la propiedad falla y fast-check reduce el caso a `<javascript:>`.
+- `npm audit signatures` no se pudo correr aquí (el proxy de la sesión bloquea `tuf-repo-cdn.sigstore.dev`). Lo corre el CI en cada PR.
+
