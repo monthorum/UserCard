@@ -73,6 +73,16 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '');
 
+// Spec 13: links and images only with https:, http:, mailto: or a relative address. A browser drops tabs and
+// newlines anywhere in a URL and spaces or control characters at its start, so the check does the same first.
+const ALLOWED_SCHEME = /^(https?|mailto):/i;
+const ANY_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+export function isSafeHref(href) {
+  let url = String(href).replace(/[\t\n\r]/g, '');
+  while (url.length && url.charCodeAt(0) <= 0x20) url = url.slice(1);
+  return ALLOWED_SCHEME.test(url) || !ANY_SCHEME.test(url);
+}
+
 /**
  * Markdown → HTML. Raw HTML inside the Markdown is escaped (no XSS, no outside resources), headings
  * get an id for anchors, and outside links open in a new tab with rel="noopener noreferrer".
@@ -90,9 +100,15 @@ export function renderMarkdown(markdown) {
       },
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
+        // A blocked scheme stays visible as text, so the author sees it on the page and fixes it.
+        if (!isSafeHref(href)) return `${text} (${escapeHtml(href)})`;
         const outside = /^https?:\/\//.test(href);
         const attrs = outside ? ' target="_blank" rel="noopener noreferrer"' : '';
         return `<a href="${escapeHtml(href)}"${title ? ` title="${escapeHtml(title)}"` : ''}${attrs}>${text}</a>`;
+      },
+      image({ href, title, text }) {
+        if (!isSafeHref(href)) return `${escapeHtml(text)} (${escapeHtml(href)})`;
+        return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${title ? ` title="${escapeHtml(title)}"` : ''}>`;
       },
     },
   });
