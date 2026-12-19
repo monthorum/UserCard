@@ -2,6 +2,13 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-19
+
+### Nuevo
+
+- **CV en PDF** (`/cv/manuel-mendoza-tapia-cv.pdf`), generado desde el perfil en cada build: 2 páginas A4, legible por un ATS y con el mismo SHA-256 en dos builds del mismo commit. La portada suma "Certificaciones y formación", con cada entrada marcada como certificación, diplomado o curso, y "Idiomas" ([#81](https://github.com/monthorum/UserCard/pull/81)).
+- **Pruebas basadas en propiedades con fast-check** (alerta Fuzzing de Scorecard). Encontraron que el blog aceptaba enlaces `javascript:` y `data:`. Ahora solo pasan `https:`, `http:`, `mailto:` y direcciones relativas ([#80](https://github.com/monthorum/UserCard/pull/80)).
+
 ## [1.2.2] - 2026-12-19
 
 ### Correcciones
