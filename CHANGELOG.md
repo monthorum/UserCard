@@ -7,6 +7,7 @@ Todas las versiones del portafolio. La versión de `package.json` es la única f
 ### Correcciones
 
 - La página de Arcade Vault cuenta de dónde viene el proyecto (la base del curso de Claude Code de Fernando Herrera), cómo orquestó Manuel a los agentes y el spec 32 de punta a punta, con un video de 52 s y la métrica de 48 pruebas unitarias del motor ([#76](https://github.com/monthorum/UserCard/pull/76)).
+- Dos hallazgos de OpenSSF Scorecard: el Release firmado ya no hace checkout del commit del run que lo dispara (Dangerous-Workflow) y el monitoreo ya no pasa `curl` directo a `node` (Pinned-Dependencies) ([#78](https://github.com/monthorum/UserCard/pull/78)).
 
 ## [1.2.1] - 2026-12-18
 
