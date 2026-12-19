@@ -182,9 +182,19 @@ describe('archivos generados', () => {
     expect(withPosts).toContain(`- [A](${SITE_URL}blog/a/): d`);
     const linked = profile.projects.find((p) => p.url);
     expect(md).toContain(`[${linked.name}](${linked.url})`);
-    const plain = buildLlmsTxt({ ...profile, projects: [{ name: 'P', description: 'd' }], certifications: [{ name: 'C', issuer: 'I' }] });
+    const plain = buildLlmsTxt({
+      ...profile,
+      projects: [{ name: 'P', description: 'd' }],
+      certifications: [{ name: 'C', issuer: 'I', type: 'curso' }],
+      languages: [{ name: 'Español', level: 'Nativo' }],
+    });
     expect(plain).toContain('- P: d');
-    expect(plain).toContain('- C · I\n');
+    expect(plain).toContain('- C · I, curso\n');
+    expect(plain).toContain('## Idiomas\n\n- Español: Nativo\n');
+    // Spec 14: the CV, the training by type (certifications first) and the languages.
+    expect(md).toContain(`- [CV en PDF](${SITE_URL}cv/manuel-mendoza-tapia-cv.pdf)`);
+    expect(md).toContain('## Certificaciones y formación\n\n- Scrum Master · Scrum Manager (2021), certificación\n');
+    expect(md).toContain('- Inglés: Básico (A2), lectura de documentación técnica');
   });
 
   it('robots.txt permite todo y declara el sitemap', () => {

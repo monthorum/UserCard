@@ -4,7 +4,9 @@ import App from './App.jsx';
 import profile from './data/profile.json';
 import { blogRedirects, buildBlogPages, loadPosts } from './lib/blog.js';
 import { PRIVACY_PATH, PRIVACY_REDIRECT, buildPrivacyPage } from './lib/privacy.js';
-import { redirectFiles } from './lib/routes.js';
+import { CV_FILE, redirectFiles } from './lib/routes.js';
+import { cvBlocks, renderCvPdf } from './lib/cv.js';
+import { BUILD_DATE, COMMIT, VERSION } from './lib/version.js';
 import { buildHeadTags, buildLlmsTxt, buildRobots, buildSitemap } from './lib/seo.js';
 import { TIMELINE_PATH, buildTimelinePage } from './lib/timeline.js';
 import { VERSIONS_PATH, buildVersionsPage, parseChangelog } from './lib/versions.js';
@@ -58,6 +60,12 @@ export function render(now = Date.now(), files = evidenceFiles()) {
       'sitemap.xml': buildSitemap(profile, posts, parseChangelog(changelog)[0].date, projects),
       'llms.txt': buildLlmsTxt(profile, posts),
       'robots.txt': buildRobots(),
+      // Spec 14: a promise of the PDF bytes; the prerender waits for it.
+      [CV_FILE]: renderCvPdf(cvBlocks(profile, { version: VERSION, commit: COMMIT }), {
+        title: `CV · ${profile.name}`,
+        author: profile.name,
+        date: BUILD_DATE,
+      }),
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),
     },
   };

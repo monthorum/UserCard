@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18",
+  "updatedAt": "2026-12-19",
   "name": "Manuel Mendoza Tapia",
   "title": "QA Automation Engineer · Analista QA Senior",
   "location": "Santiago, Chile · Remoto o híbrido",
@@ -105,9 +105,9 @@
       "role": "Analista QA Automatizador Senior",
       "period": "Mar 2022 – Oct 2026",
       "highlights": [
-        "Diseñé el procedimiento de QA de la empresa con buenas prácticas ISTQB.",
+        "Diseñé un procedimiento de QA con buenas prácticas ISTQB, adoptado en parte de los proyectos de la empresa.",
         "Calidad de más de 10 proyectos para Enaex (Grupo Sigdo Koppers), Polpaico, Esval, Aguas del Valle, Innova Minerals y PDI.",
-        "Automatización con Cypress, incluido login OAuth 2.0, en Docker.",
+        "Automaticé más de 150 casos E2E con Cypress, incluido el login OAuth 2.0, en Docker.",
         "Agente supervisor con IA que registraba en Jira hallazgos de accesibilidad y SEO."
       ]
     },
@@ -130,15 +130,25 @@
   "certifications": [
     {
       "name": "Claude 101",
+      "type": "curso",
       "issuer": "Anthropic",
       "year": "2026",
       "url": "https://academy.claude.com/verify/1e327409d4f9f2fe833956abddf45bc1"
     },
-    { "name": "Scrum Master", "issuer": "Scrum Manager", "year": "2021" },
-    { "name": "Scrum Foundation Professional Certificate (SFPC)", "issuer": "CertiProf", "year": "2020" },
-    { "name": "Diplomado en Gestión de Proyectos TI (Magna Cum Laude)", "issuer": "Universidad Andrés Bello", "year": "2021" },
-    { "name": "Desarrollo web: Control de calidad automatizado", "issuer": "LinkedIn Learning", "year": "2025" },
-    { "name": "Seguridad defensiva: OWASP como framework", "issuer": "LinkedIn Learning", "year": "2025" },
-    { "name": "Performance Testing con k6", "issuer": "Platzi", "year": "2024" }
+    { "name": "Scrum Master", "type": "certificación", "issuer": "Scrum Manager", "year": "2021" },
+    { "name": "Scrum Foundation Professional Certificate (SFPC)", "type": "certificación", "issuer": "CertiProf", "year": "2020" },
+    {
+      "name": "Diplomado en Gestión de Proyectos TI (Magna Cum Laude)",
+      "type": "diplomado",
+      "issuer": "Universidad Andrés Bello",
+      "year": "2021"
+    },
+    { "name": "Desarrollo web: Control de calidad automatizado", "type": "curso", "issuer": "LinkedIn Learning", "year": "2025" },
+    { "name": "Seguridad defensiva: OWASP como framework", "type": "curso", "issuer": "LinkedIn Learning", "year": "2025" },
+    { "name": "Performance Testing con k6", "type": "curso", "issuer": "Platzi", "year": "2024" }
+  ],
+  "languages": [
+    { "name": "Español", "level": "Nativo" },
+    { "name": "Inglés", "level": "Básico (A2)", "note": "lectura de documentación técnica" }
   ]
 }
