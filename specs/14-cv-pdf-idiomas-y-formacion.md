@@ -1,6 +1,6 @@
 # SPEC 14 — CV en PDF, idiomas y formación separada de las certificaciones
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-19 ("Apruebo la spec 14")
 > **Depende de:** SPEC 02 (prerender y SEO), SPEC 06 (Release firmado: los archivos de `dist/` van en `SHA256SUMS`) y SPEC 07 (datos personales)
 > **Fecha:** 2026-12-19
@@ -74,15 +74,29 @@ Se descartó de la auditoría:
 
 ## Criterios de aceptación
 
-- [ ] `validateProfile` exige `type` en cada certificación y valida `languages`.
-- [ ] El portafolio muestra "Certificaciones y formación" (por tipo, certificaciones primero) e "Idiomas", también sin JavaScript.
-- [ ] `dist/cv/manuel-mendoza-tapia-cv.pdf` existe, pesa menos de 200 kB, tiene 1 o 2 páginas, y su texto incluye cada empresa, cargo y período.
-- [ ] Dos builds del mismo commit dan el mismo SHA-256 del PDF.
-- [ ] El CV está en `llms.txt` y en `SHA256SUMS` del Release.
-- [ ] Blanco y negro, CSP sin cambios, lint sin advertencias, Vitest al 100 % y Playwright en verde.
+- [x] `validateProfile` exige `type` en cada certificación y valida `languages`.
+- [x] El portafolio muestra "Certificaciones y formación" (por tipo, certificaciones primero) e "Idiomas", también sin JavaScript.
+- [x] `dist/cv/manuel-mendoza-tapia-cv.pdf` existe, pesa menos de 200 kB, tiene 1 o 2 páginas, y su texto incluye cada empresa, cargo y período.
+- [x] Dos builds del mismo commit dan el mismo SHA-256 del PDF.
+- [x] El CV está en `llms.txt` y en `SHA256SUMS` del Release.
+- [x] Blanco y negro, CSP sin cambios, lint sin advertencias, Vitest al 100 % y Playwright en verde.
 
 ---
 
 ## Datos personales
 
 El CV contiene el nombre, el correo, LinkedIn, GitHub y la ciudad: los mismos datos que ya están publicados en el portafolio. No hay teléfono, dirección, RUT ni fecha de nacimiento. No hay datos nuevos, así que `docs/gobernanza-datos.md` y `src/lib/privacy.js` no cambian.
+
+---
+
+## Notas de implementación
+
+- **El PDF:**
+  - 2 páginas A4 y 8,7 kB, con Helvetica 11 pt en el texto;
+  - `pdftotext` lo lee entero, así que un ATS lo puede leer;
+  - el pie de cada página dice la versión, el commit y "página N de M".
+- **Determinismo:** pdfkit deriva el `/ID` del contenido y la fecha sale de `__APP_DATE__`, que es la fecha del commit (`scripts/build-info.js`). La prueba unitaria renderiza dos veces y compara el SHA-256.
+- **"No dice nada que el perfil no tenga":** la prueba toma cada palabra del CV y exige que salga de `profile.json` o de las etiquetas fijas del CV (secciones, "Cómo se hizo", "Repositorio", pie).
+- `prerender` espera los archivos que son promesas; el CV es el único.
+- **Analítica:** el botón manda `contacto` con `destino: 'cv'`, igual que los otros botones de contacto y sin datos personales.
+
