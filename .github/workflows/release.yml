@@ -4,6 +4,9 @@
 #   - a build-provenance attestation signed with Sigstore, attached as atestacion.sigstore.json (spec 11):
 #       gh attestation verify sitio.zip -R monthorum/UserCard --bundle atestacion.sigstore.json
 # Spec 11: before signing, the tag, package.json, version.json, the SBOM and SHA256SUMS must agree.
+# Scorecard (Dangerous-Workflow): a workflow_run job never checks out the triggering run's ref. It checks
+# out main as it is now and goes on only if main is still the commit that was published; if main moved,
+# the newer push has its own run, which signs what is live then.
 name: Release firmado
 
 on:
@@ -35,7 +38,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -45,6 +47,11 @@ jobs:
       - name: ¿Esta versión ya tiene etiqueta?
         id: version
         run: |
+          if [ "$(git rev-parse HEAD)" != "$SHA" ]; then
+            echo "nueva=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::main ya no está en $SHA (avanzó a $(git rev-parse HEAD)): esa ejecución firma lo publicado."
+            exit 0
+          fi
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           if gh release view "v$VERSION" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then

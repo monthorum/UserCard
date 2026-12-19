@@ -36,7 +36,9 @@ jobs:
               curl -fsS --max-time 30 -o /dev/null "$SITE$path" || { echo "No responde $path"; return 1; }
             done
             # Spec 06: 30 minutes after the last push to main, the live version must be main's.
-            live=$(curl -fsS --max-time 30 "${SITE}version.json" | node -p "JSON.parse(require('fs').readFileSync(0)).version") || { echo "No responde version.json"; return 1; }
+            # Scorecard (Pinned-Dependencies): download to a file and parse it, never pipe curl into an interpreter.
+            curl -fsS --max-time 30 "${SITE}version.json" -o version.json || { echo "No responde version.json"; return 1; }
+            live=$(node -p "require('./version.json').version")
             want=$(gh api "repos/$REPO/contents/package.json?ref=main" --jq .content | base64 -d | node -p "JSON.parse(require('fs').readFileSync(0)).version")
             pushed=$(gh api "repos/$REPO/commits/main" --jq .commit.committer.date)
             if [ "$live" != "$want" ] && [ $(( $(date +%s) - $(date -d "$pushed" +%s) )) -gt 1800 ]; then
