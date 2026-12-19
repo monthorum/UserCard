@@ -2,7 +2,7 @@
 proyecto: Arcade Vault
 titulo: 'Arcade Vault: QA con Spec-Driven Development y subagentes de Claude Code'
 descripcion: 'Cómo se construyó y probó Arcade Vault: 30 specs, subagentes, E2E, huellas de píxel, FPS medidos en Docker, SonarCloud y sus límites conocidos.'
-rol: 'Diseñé el flujo de QA y de trabajo con agentes: escribí y aprobé cada spec, creé 5 de los 7 subagentes, revisé y validé cada resultado. Claude Code implementó código y pruebas a partir de las specs aprobadas.'
+rol: 'Partí de la base del curso de Claude Code de Fernando Herrera y la extendí con rendimiento, seguridad, móvil y 3D. Pedí y aprobé cada spec, decidí qué medir, creé 5 de los 7 subagentes y probé y revisé cada resultado. Claude Code implementó código y pruebas a partir de las specs aprobadas.'
 estado: prototipo
 repositorio: https://github.com/p8751771-hue/arcade-vault
 fecha: 2026-12-18
@@ -95,9 +95,13 @@ evidencia:
 
 Una plataforma de juegos arcade con ranking tiene riesgos que un QA tradicional prueba tarde: cuadros lentos que solo se notan en ciertos equipos, cambios visuales que nadie revisa cuadro a cuadro, controles táctiles que fallan en un tamaño de pantalla y dependencias con vulnerabilidades. El objetivo fue construir el producto con un flujo donde cada cambio nace de una especificación y pasa por pruebas automáticas antes de llegar a producción.
 
+**De dónde viene:** la base es el proyecto del curso [Claude Code: Guía completa para desarrolladores de software](https://www.udemy.com/course/claude-code-guia-completa/), de Fernando Herrera (DevTalles, Udemy), donde se construye Arcade Vault con sus juegos, Supabase, el ranking y los controles táctiles. Las skills `/spec` y `/spec-impl` también vienen de él (`Klerith/fernando-skills`). Lo tomé como punto de partida por tres razones: practicar QA sobre un producto propio, probar hasta dónde llega Claude Code con Spec-Driven Development y tener algo jugable en el portafolio.
+
 ## Mi rol
 
-Diseñé el flujo de QA y de trabajo con agentes de Claude Code. Escribí y aprobé cada una de las 30 specs, creé 5 de los 7 subagentes y revisé cada resultado antes de mergearlo. Claude Code implementó el código y las pruebas a partir de las specs aprobadas: la decisión de qué construir, cómo medirlo y cuándo algo está terminado fue mía.
+Diseñé el flujo de QA y de trabajo con agentes de Claude Code. Pedí y aprobé cada una de las 30 specs, creé 5 de los 7 subagentes, probé en el celular y en el emulador Android y revisé cada resultado antes de mergearlo.
+
+**Lo que agregué sobre la base del curso:** rendimiento (FPS por juego y carga con k6), seguridad y calidad (Trivy y la quality gate de SonarCloud que bloquea el merge), móvil y emulador Android (gamepad táctil y evidencia en video) y las vistas 3D, junto con un juego nuevo, CRUCE. Claude Code implementó el código y las pruebas a partir de las specs aprobadas: la decisión de qué construir, cómo medirlo y cuándo algo está terminado fue mía.
 
 ## Cómo trabajé: metodología agéntica y decisiones
 
@@ -108,6 +112,10 @@ Diseñé el flujo de QA y de trabajo con agentes de Claude Code. Escribí y apro
 3. **Implementación:** `/spec-impl NN` trabaja en la rama `spec-NN-*` y hace un commit por paso.
 4. **Puerta de `qa`:** el PR a `qa` corre el humo E2E en Docker y la quality gate de SonarCloud.
 5. **Publicación:** `main` solo acepta PR desde `qa` (check `Origen qa`).
+
+**Cómo orquesté a los agentes:** cada spec seguía la misma secuencia: planificar, ejecutar y probar. Un agente orquestador planificaba y repartía el trabajo, y de 3 a 4 agentes trabajaban en paralelo, cada uno en su propio _worktree_, sincronizados por el orquestador (el patrón orquestador/trabajador del curso). Al final, yo probaba el resultado en el celular o en el emulador antes de mergear.
+
+**Algo que salió mal:** con varios agentes en paralelo, más de uno se quedó pegado repitiendo la misma palabra, intentando copiarla y pegarla una y otra vez. El agente se autocorrigió, pero ese bucle cuesta tiempo y tokens. Por eso hoy pediría cambios más chicos: menos trabajo por agente y menos riesgo de que uno se trabe.
 
 **Los subagentes y para qué sirven:** `@perf-tester` y un `@perf-juego` por juego (rendimiento), `@mobile-porter` (auditoría en teléfonos y emulador Android), `@skin-designer-3d` (vistas 3D), `@scan-sonarqube` (hallazgos de Sonar), `@game-planner` y `/game-jam` (proponer juegos).
 
@@ -154,4 +162,4 @@ Las detectó una evaluación externa y las confirmé en el código (commit `af10
 
 ## Qué haría distinto
 
-Llevaría la seguridad del producto al mismo nivel que el proceso: autenticación real con Supabase Auth, puntajes validados en el servidor con una firma de la partida, y pruebas unitarias y de integración de la lógica de cada juego con su cobertura en Sonar. Esos serían los siguientes specs.
+Llevaría la seguridad del producto al mismo nivel que el proceso: autenticación real con Supabase Auth, puntajes validados en el servidor con una firma de la partida, y pruebas unitarias y de integración de la lógica de cada juego desde el inicio, con su cobertura en Sonar. También pediría cambios más chicos a cada agente. Esos serían los siguientes specs.
