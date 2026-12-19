@@ -22,6 +22,9 @@ metricas:
   - nombre: Criterios del spec 01 verificados
     valor: '122 de 122'
     como: 'Playwright MCP, 22-nov-2026: una carpeta por ejecución con capturas por bloque, consola y un README del resultado.'
+  - nombre: Pruebas unitarias del motor (spec 32)
+    valor: '48 · 100 % de líneas'
+    como: 'Vitest con cobertura V8 sobre lib/arcade/engine.ts, 18-dic-2026: 100 % de líneas y funciones, 99,4 % de sentencias y 97,8 % de ramas.'
   - nombre: CRUCE en 18 tamaños de pantalla
     valor: '0 desbordes'
     como: 'Playwright con táctil y ratón, 7-dic-2026: 11 tamaños de la ficha y 7 de la partida, sin scroll horizontal, sin ranking cortado y con botones táctiles de 48 px o más.'
@@ -35,6 +38,15 @@ metricas:
     valor: 'p95 709 ms · 0 errores'
     como: 'k6 en Docker contra el build de producción, informe del 14-dic-2026.'
 evidencia:
+  - tipo: video
+    archivo: orquestacion.mp4
+    portada: orquestacion-portada.png
+    subtitulos: orquestacion.vtt
+    duracion: PT52S
+    ancho: 660
+    alto: 1020
+    titulo: Un spec de punta a punta con agentes en paralelo
+    descripcion: 'Grabación del spec 32, de 21 minutos resumidos en 52 segundos: el prompt, el plan, los dos subagentes en paralelo, el resumen de decisiones y los PR a qa y a main.'
   - tipo: imagen
     archivo: fps-antes-y-despues.png
     ancho: 1200
@@ -117,6 +129,16 @@ Diseñé el flujo de QA y de trabajo con agentes de Claude Code. Pedí y aprobé
 
 **Algo que salió mal:** con varios agentes en paralelo, más de uno se quedó pegado repitiendo la misma palabra, intentando copiarla y pegarla una y otra vez. El agente se autocorrigió, pero ese bucle cuesta tiempo y tokens. Por eso hoy pediría cambios más chicos: menos trabajo por agente y menos riesgo de que uno se trabe.
 
+**Un spec de punta a punta, grabado (spec 32, 18-dic-2026):** le pedí a Claude Code pruebas unitarias para `lib/arcade/engine.ts` sin cambiar una línea del motor. El video de la evidencia resume la sesión de 21 minutos:
+
+1. **Plan:** en modo plan, el orquestador escribió el spec en Borrador con 41 criterios (7 generales, 14 de entrada y 20 del ciclo) y una tabla de qué archivo escribe cada subagente y cuáles no puede tocar. Esperó a que yo lo aprobara.
+2. **Base:** el orquestador dejó Vitest, las utilidades de prueba y los dos archivos de pruebas con una prueba mínima en un primer commit, para que los subagentes no se pisaran.
+3. **Paralelo:** el subagente A probó la entrada (14 criterios) y el B el ciclo del juego (20), cada uno en su _worktree_.
+4. **Integración:** el orquestador juntó los commits, corrió lint, `tsc`, las pruebas y la cobertura, y comprobó que `engine.ts` no cambió.
+5. **PR:** abrió el PR a `qa` y después el de `qa` a `main`, sin mergear. Los mergeé yo cuando pasaron SonarCloud y e2e.
+
+Lo que salió mal en esa sesión: el spec volvió a Borrador a mitad de camino y tuve que aprobarlo dos veces; el _worktree_ del subagente B salió de un commit anterior al de la base, y lo corrigió él mismo; los dos chocaron con `tsc` porque en un _worktree_ faltan los tipos que genera Next (A lo resolvió con `npx next typegen`). Las pruebas también encontraron cuatro comportamientos raros del motor, como que `keyup` suelte una tecla aunque haya Ctrl pulsado. Quedaron documentados tal cual: arreglarlos es otro spec.
+
 **Los subagentes y para qué sirven:** `@perf-tester` y un `@perf-juego` por juego (rendimiento), `@mobile-porter` (auditoría en teléfonos y emulador Android), `@skin-designer-3d` (vistas 3D), `@scan-sonarqube` (hallazgos de Sonar), `@game-planner` y `/game-jam` (proponer juegos).
 
 **Decisiones importantes:**
@@ -157,9 +179,9 @@ Las detectó una evaluación externa y las confirmé en el código (commit `af10
 
 - **La autenticación es simulada:** `login()` en `lib/api.ts` descarta la contraseña. Está declarado en la documentación del proyecto, pero la interfaz parece un inicio de sesión real.
 - **Los puntajes no se validan en el servidor:** la política de Supabase permite insertar puntajes desde el navegador. Solo se limita el rango (0 a 99 999 999), no que la partida haya existido, así que un ranking competitivo se podría manipular.
-- **No hay pruebas unitarias** de la lógica de los juegos, y `sonar.coverage.exclusions=**/*` deja la cobertura fuera de Sonar. Sí hay cobertura V8 de las pruebas E2E.
+- **Las pruebas unitarias solo cubren el motor** (`lib/arcade/engine.ts`, spec 32). Los cinco juegos no tienen, Vitest todavía no corre en CI y `sonar.coverage.exclusions=**/*` sigue dejando la cobertura fuera de Sonar. Sí hay cobertura V8 de las pruebas E2E.
 - **El formulario de contacto** no tiene un límite propio de solicitudes ni de tamaño del cuerpo: solo traduce el límite del proveedor de correo.
 
 ## Qué haría distinto
 
-Llevaría la seguridad del producto al mismo nivel que el proceso: autenticación real con Supabase Auth, puntajes validados en el servidor con una firma de la partida, y pruebas unitarias y de integración de la lógica de cada juego desde el inicio, con su cobertura en Sonar. También pediría cambios más chicos a cada agente. Esos serían los siguientes specs.
+Llevaría la seguridad del producto al mismo nivel que el proceso: autenticación real con Supabase Auth, puntajes validados en el servidor con una firma de la partida, y pruebas unitarias desde el inicio: llegaron recién en el spec 32 y solo para el motor. Faltan las de cada juego, correrlas en CI y llevar su cobertura a Sonar. También pediría cambios más chicos a cada agente. Esos serían los siguientes specs.

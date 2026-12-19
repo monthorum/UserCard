@@ -1,0 +1,19 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+El prompt le pide a Claude Code orquestar el spec 32: planificar, esperar la aprobación y repartir el trabajo.
+
+00:00:06.000 --> 00:00:12.066
+El plan, en modo plan: qué archivos escribe cada subagente y cuáles no puede tocar.
+
+00:00:12.066 --> 00:00:22.133
+Paso 1 listo: Vitest corre y lint y tsc salen limpios. El orquestador lanza los dos subagentes en paralelo, cada uno en su worktree.
+
+00:00:22.133 --> 00:00:33.333
+Resumen final: decisiones, qué hizo Manuel y qué hizo el agente, dónde se trabó cada subagente y los comportamientos raros del motor.
+
+00:00:33.333 --> 00:00:43.333
+El agente abre el PR a qa sin mergearlo. Manuel lo mergea después de que pasan SonarCloud y e2e.
+
+00:00:43.333 --> 00:00:52.400
+El PR qa → main pasa Origen qa, SonarCloud, e2e y Sonar: el spec 32 queda en main.
