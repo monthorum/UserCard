@@ -47,7 +47,7 @@ describe('entry-server (prerender del build)', () => {
     const posts = loadPosts(POST_FILES);
     expect(files['privacidad.html']).toBe(redirectPage('privacidad.html', 'privacidad/'));
     for (const [oldPath, newDir] of blogRedirects(posts)) expect(files[oldPath]).toBe(redirectPage(oldPath, newDir));
-    expect(Object.keys(files)).toHaveLength(3 + 1 + blogRedirects(posts).length);
+    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + blogRedirects(posts).length); // + the CV (spec 14)
   });
 
   it('sin argumento usa la fecha del build', () => {

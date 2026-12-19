@@ -153,6 +153,23 @@ describe('validateProfile: estructuras incompletas o corruptas', () => {
     );
   });
 
+  it('spec 14: exige el tipo de cada certificación y una lista de idiomas válida', () => {
+    const data = clone();
+    data.certifications[0].type = 'taller';
+    data.languages = [{ name: 'Inglés', level: '' }, { name: 'inglés', level: 'B1', note: '' }, null];
+    expect(validateProfile(data)).toEqual(
+      expect.arrayContaining([
+        'certifications[0].type debe ser certificación, diplomado, curso',
+        'languages[0].level es obligatorio',
+        'languages[1].note debe ser un texto de 1 a 120 caracteres',
+        'languages[1].name está repetido: "inglés"',
+        'languages[2].name es obligatorio',
+      ]),
+    );
+    expect(validateProfile({ ...clone(), languages: [] })).toContain('languages debe ser una lista con al menos un idioma');
+    expect(validateProfile({ ...clone(), languages: undefined })).toContain('languages debe ser una lista con al menos un idioma');
+  });
+
   it('rechaza experience y certifications que no son listas', () => {
     const data = clone();
     data.experience = 'KI';

@@ -1,5 +1,6 @@
 import { NOTICE_DATE, TIMELINE_VERIFIED_AT } from './legal.js';
-import { BLOG_DIR, PRIVACY_DIR, PROJECTS_DIR, TIMELINE_DIR, VERSIONS_DIR, absolute, postDir, projectDir } from './routes.js';
+import { BLOG_DIR, CV_FILE, PRIVACY_DIR, PROJECTS_DIR, TIMELINE_DIR, VERSIONS_DIR, absolute, postDir, projectDir } from './routes.js';
+import { byCertType } from './formation.js';
 import { SITE_URL } from './site.js';
 
 // Everything here is generated from profile.json (spec 02): never write SEO data by hand.
@@ -180,11 +181,15 @@ export function buildLlmsTxt(profile, posts = []) {
     lines.push(
       `- ${project.url ? `[${project.name}](${project.url})` : project.name}: ${project.description}${project.page ? ` [Cómo se hizo](${absolute(projectDir(project.page))})` : ''}`,
     );
-  lines.push('', '## Certificaciones', '');
-  for (const cert of profile.certifications) lines.push(`- ${cert.name} · ${cert.issuer}${cert.year ? ` (${cert.year})` : ''}`);
+  lines.push('', '## Certificaciones y formación', '');
+  for (const cert of byCertType(profile.certifications))
+    lines.push(`- ${cert.name} · ${cert.issuer}${cert.year ? ` (${cert.year})` : ''}, ${cert.type}`);
+  lines.push('', '## Idiomas', '');
+  for (const language of profile.languages) lines.push(`- ${language.name}: ${language.level}${language.note ? `, ${language.note}` : ''}`);
   lines.push('', '## Contacto', '');
   lines.push(
     `- [Portafolio](${SITE_URL})`,
+    `- [CV en PDF](${absolute(CV_FILE)})`,
     `- [LinkedIn](${profile.contact.linkedin})`,
     `- [GitHub](${profile.contact.github})`,
     `- Correo: ${profile.contact.email}`,

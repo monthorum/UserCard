@@ -1,8 +1,8 @@
 ---
 paths:
-  - "src/data/profile.json"
-  - "src/lib/validateProfile.js"
-  - "scripts/validate-profile.js"
+  - 'src/data/profile.json'
+  - 'src/lib/validateProfile.js'
+  - 'scripts/validate-profile.js'
 ---
 
 # El perfil (`src/data/profile.json`)
@@ -11,6 +11,10 @@ paths:
 - `validateProfile` corre antes de cada build:
   - un enlace que no sea `https://`, un correo inválido o una skill repetida detienen el build con un mensaje claro;
   - el sitio publicado no se rompe.
+- **Spec 14:**
+  - cada certificación lleva `type`: `certificación`, `diplomado` o `curso`. Un curso nunca se presenta como certificación;
+  - `languages` lista los idiomas con su nivel real;
+  - el CV en PDF (`dist/cv/manuel-mendoza-tapia-cv.pdf`) se genera desde este archivo en cada build: lo que cambie aquí cambia también el CV.
 - `updatedAt` (`AAAA-MM-DD`) se cambia en cada edición del contenido, porque alimenta el `lastmod` del sitemap.
 - **No se inventa nada:** cargos, fechas, empresas, skills, certificaciones ni métricas. Si falta un dato, se le pregunta a Manuel.
 - Hechos ya corregidos por Manuel:

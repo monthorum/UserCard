@@ -7,7 +7,7 @@ import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import HiddenBug from './components/HiddenBug.jsx';
 import { createHiddenBug } from './lib/hiddenBug.js';
-import { Certifications, Experience, Faq, Hero, Projects, Skills } from './components/ProfileSections.jsx';
+import { Certifications, Experience, Faq, Hero, Languages, Projects, Skills } from './components/ProfileSections.jsx';
 
 const BadgeScene = lazy(() => import('./components/badge/BadgeScene.jsx'));
 
@@ -69,6 +69,7 @@ export default function App() {
         <Projects projects={profile.projects} />
         <Experience experience={profile.experience} />
         <Certifications certifications={profile.certifications} />
+        <Languages languages={profile.languages} />
         <Faq profile={profile} />
         <footer className="muted">
           <button type="button" className="link-button" onClick={() => showCookiePreferences()} data-testid="cookie-preferences">
