@@ -2,7 +2,7 @@
   "name": "usercard",
   "private": true,
   "license": "MIT",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Tarjeta 3D y portafolio de Manuel Mendoza Tapia (QA Automation)",
   "type": "module",
   "engines": {
