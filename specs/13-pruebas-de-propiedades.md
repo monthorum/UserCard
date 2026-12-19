@@ -1,6 +1,7 @@
 # SPEC 13 — Pruebas basadas en propiedades (fuzzing) con fast-check
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-19 ("Apruebo la spec 13")
 > **Depende de:** SPEC 02 (prerender y SEO), SPEC 08 (blog: markdown solo en el build) y SPEC 12 (páginas de proyecto)
 > **Fecha:** 2026-12-19
 > **Objetivo:** probar con entradas generadas al azar las funciones que transforman texto en HTML o deciden si un enlace es seguro. Así se cierra la alerta #6 de Scorecard (Fuzzing) con pruebas reales y no solo para tener el punto.
