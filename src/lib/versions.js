@@ -111,13 +111,7 @@ export function buildVersionsJsonLd(profile, entries) {
           itemListElement: entries.map((e, i) => ({
             '@type': 'ListItem',
             position: i + 1,
-            item: {
-              '@type': 'CreativeWork',
-              name: `v${e.version}`,
-              version: e.version,
-              datePublished: e.date,
-              url: `${VERSIONS_URL}#${anchorOf(e.version)}`,
-            },
+            item: { '@type': 'CreativeWork', name: `v${e.version}`, version: e.version, datePublished: e.date, url: `${VERSIONS_URL}#${anchorOf(e.version)}` },
           })),
         },
       },

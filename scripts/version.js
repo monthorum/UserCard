@@ -109,8 +109,7 @@ export function concordance({ pkg, changelog, versionJson, pages }) {
 export function bumpProblems({ pkg, changelog, baseVersion, tags = [] }) {
   const v = pkg.version;
   const problems = [];
-  if (!semverGreater(v, baseVersion))
-    problems.push(`package.json dice ${v} y main ya publicó ${baseVersion}: cada despliegue necesita una versión nueva`);
+  if (!semverGreater(v, baseVersion)) problems.push(`package.json dice ${v} y main ya publicó ${baseVersion}: cada despliegue necesita una versión nueva`);
   if (!new RegExp(`^## \\[${v.replaceAll('.', '\\.')}\\] - \\d{4}-\\d{2}-\\d{2}`, 'm').test(changelog) || changelogVersion(changelog) !== v)
     problems.push(`CHANGELOG.md no empieza con la sección "## [${v}] - AAAA-MM-DD"`);
   if (tags.includes(`v${v}`)) problems.push(`la etiqueta v${v} ya existe`);
@@ -215,9 +214,7 @@ export async function main(argv, { root = ROOT, log = console, today = () => new
     log.warn(`${pkg.version} → ${version} (${bump})`);
     return 0;
   }
-  log.error(
-    'Uso: node scripts/version.js check | bumped <versión de main> [etiquetas…] | release-check <etiqueta> <sha> | title "<título>" | prepare prs.json | notes',
-  );
+  log.error('Uso: node scripts/version.js check | bumped <versión de main> [etiquetas…] | release-check <etiqueta> <sha> | title "<título>" | prepare prs.json | notes');
   return 2;
 }
 

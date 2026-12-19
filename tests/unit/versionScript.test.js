@@ -165,9 +165,9 @@ describe('concordancia', () => {
     expect(bumpProblems({ pkg: { version: '1.2.0' }, changelog, baseVersion: '1.0.0' })).toEqual([
       'CHANGELOG.md no empieza con la sección "## [1.2.0] - AAAA-MM-DD"',
     ]);
-    expect(
-      bumpProblems({ pkg: { version: '1.0.0' }, changelog: '## [1.1.0] - 2026-12-18\n## [1.0.0] - 2026-12-17', baseVersion: '0.9.0' }),
-    ).toEqual(['CHANGELOG.md no empieza con la sección "## [1.0.0] - AAAA-MM-DD"']);
+    expect(bumpProblems({ pkg: { version: '1.0.0' }, changelog: '## [1.1.0] - 2026-12-18\n## [1.0.0] - 2026-12-17', baseVersion: '0.9.0' })).toEqual([
+      'CHANGELOG.md no empieza con la sección "## [1.0.0] - AAAA-MM-DD"',
+    ]);
   });
 
   it('releaseProblems: la etiqueta, version.json, el SBOM y SHA256SUMS hablan de la misma versión (spec 11)', () => {
@@ -186,15 +186,7 @@ describe('concordancia', () => {
     };
     expect(releaseProblems(ok)).toEqual([]);
     expect(
-      releaseProblems({
-        ...ok,
-        tag: 'v1.0.0',
-        sha: 'otro',
-        versionJson: { version: '1.0.9', commit: COMMIT },
-        sbom: {},
-        sums: '',
-        zipHash: sha256('y'),
-      }),
+      releaseProblems({ ...ok, tag: 'v1.0.0', sha: 'otro', versionJson: { version: '1.0.9', commit: COMMIT }, sbom: {}, sums: '', zipHash: sha256('y') }),
     ).toEqual([
       'la etiqueta v1.0.0 no es v1.1.0',
       'version.json dice 1.0.9, package.json dice 1.1.0',

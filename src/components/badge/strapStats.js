@@ -76,13 +76,7 @@ export function recordStrapStats(summary, path, width, angularSpeed = 0) {
   const stats = strapStats(path, width);
   summary.maxAngularSpeed = Math.max(summary.maxAngularSpeed ?? 0, angularSpeed);
   // Spec 09: with summary.series = [] (set by a test), every frame is kept to measure the zigzag.
-  summary.series?.push([
-    Math.round(angularSpeed * 10) / 10,
-    stats.twisted,
-    stats.reversed,
-    stats.maxSideJump,
-    Math.round((path.twist ?? 0) * 100) / 100,
-  ]);
+  summary.series?.push([Math.round(angularSpeed * 10) / 10, stats.twisted, stats.reversed, stats.maxSideJump, Math.round((path.twist ?? 0) * 100) / 100]);
   summary.frames = (summary.frames ?? 0) + 1;
   summary.maxTwisted = Math.max(summary.maxTwisted ?? 0, stats.twisted);
   summary.maxReversed = Math.max(summary.maxReversed ?? 0, stats.reversed);
