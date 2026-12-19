@@ -552,7 +552,7 @@ test.describe('Blog de investigación QA', () => {
   test('el botón "Blog" está junto a GitHub, no desborda en móvil y lleva al listado con todos los artículos', async ({ page }) => {
     await page.goto('./');
     const links = page.getByRole('navigation', { name: 'Contacto' }).getByRole('link');
-    await expect(links).toHaveText(['Escríbeme', 'LinkedIn', 'GitHub', 'Blog']);
+    await expect(links).toHaveText(['Escríbeme', 'LinkedIn', 'GitHub', 'Blog', 'Descargar CV (PDF)']); // + the CV (spec 14)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
     await page.getByTestId('blog-link').click();
     await expect(page).toHaveURL(/\/blog\/$/);
@@ -928,6 +928,28 @@ test.describe('Páginas de proyecto (spec 12)', () => {
         await expect(page.locator('script[type="module"]')).toHaveCount(0);
       });
     }
+  });
+});
+
+// Spec 14: the CV in PDF, the training by type and the languages, readable without JavaScript.
+test.describe('CV, formación e idiomas (spec 14)', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('el botón descarga un PDF liviano del mismo sitio, y la portada muestra formación e idiomas', async ({ page, request }) => {
+    await page.goto('./');
+    const cv = page.getByTestId('cv-link');
+    await expect(cv).toHaveText('Descargar CV (PDF)');
+    await expect(cv).toHaveAttribute('download', '');
+    const response = await request.get(new URL(await cv.getAttribute('href'), page.url()).href);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('application/pdf');
+    const body = await response.body();
+    expect(body.subarray(0, 5).toString()).toBe('%PDF-');
+    expect(body.length).toBeLessThan(200_000);
+    await expect(page.getByRole('heading', { level: 2, name: 'Certificaciones y formación' })).toBeVisible();
+    await expect(page.getByTestId('cert').first().locator('.tag')).toHaveText('certificación');
+    await expect(page.getByRole('heading', { level: 2, name: 'Idiomas' })).toBeVisible();
+    await expect(page.getByTestId('language')).toHaveText(['Español · Nativo', 'Inglés · Básico (A2): lectura de documentación técnica']);
   });
 });
 

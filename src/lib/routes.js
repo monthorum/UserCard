@@ -8,6 +8,8 @@ export const BLOG_DIR = 'blog/';
 export const TIMELINE_DIR = 'proteccion-de-datos/linea-de-tiempo/';
 export const VERSIONS_DIR = 'versiones/';
 export const PROJECTS_DIR = 'proyectos/';
+// Spec 14: the CV, generated from profile.json at build time.
+export const CV_FILE = 'cv/manuel-mendoza-tapia-cv.pdf';
 export const projectDir = (slug) => `${PROJECTS_DIR}${slug}/`;
 export const LEGACY_PRIVACY_PATH = 'privacidad.html';
 

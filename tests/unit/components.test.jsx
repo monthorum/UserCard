@@ -126,6 +126,24 @@ describe('Secciones del perfil', () => {
     expect(screen.getByText(/Anthropic, 2026/)).toBeTruthy();
     expect(screen.getByText('· Platzi', { exact: false }).textContent).not.toContain(',');
   });
+
+  it('spec 14: "Certificaciones y formación" pone las certificaciones primero y etiqueta cada tipo', () => {
+    render(<Certifications certifications={profile.certifications} />);
+    expect(screen.getByRole('heading', { name: 'Certificaciones y formación' })).toBeTruthy();
+    const types = screen.getAllByTestId('cert').map((item) => item.querySelector('.tag').textContent);
+    expect(types).toEqual(
+      [...types].sort((a, b) => ['certificación', 'diplomado', 'curso'].indexOf(a) - ['certificación', 'diplomado', 'curso'].indexOf(b)),
+    );
+    expect(types.slice(0, 2)).toEqual(['certificación', 'certificación']);
+    expect(types.filter((type) => type === 'curso')).toHaveLength(4);
+  });
+
+  it('spec 14: Idiomas muestra el nivel y la nota solo si existe', async () => {
+    const { Languages } = await import('../../src/components/ProfileSections.jsx');
+    render(<Languages languages={profile.languages} />);
+    const items = screen.getAllByTestId('language').map((item) => item.textContent);
+    expect(items).toEqual(['Español · Nativo', 'Inglés · Básico (A2): lectura de documentación técnica']);
+  });
 });
 
 describe('Faq', () => {
@@ -146,14 +164,20 @@ describe('Hero: medición de contacto', () => {
     const seen = vi.fn();
     window.addEventListener('analitica', seen);
     render(<Hero profile={profile} />);
-    for (const name of ['Escríbeme', 'LinkedIn', 'GitHub', 'Blog']) fireEvent.click(screen.getByRole('link', { name }));
+    for (const name of ['Escríbeme', 'LinkedIn', 'GitHub', 'Blog', 'Descargar CV (PDF)'])
+      fireEvent.click(screen.getByRole('link', { name }));
     window.removeEventListener('analitica', seen);
     expect(seen.mock.calls.map((c) => c[0].detail)).toEqual([
       { name: 'contacto', params: { destino: 'correo' } },
       { name: 'contacto', params: { destino: 'linkedin' } },
       { name: 'contacto', params: { destino: 'github' } },
       { name: 'contacto', params: { destino: 'blog' } },
+      { name: 'contacto', params: { destino: 'cv' } },
     ]);
+    // Spec 14: the CV is a file of the same site, downloaded.
+    const cv = screen.getByTestId('cv-link');
+    expect(cv.getAttribute('href')).toBe('./cv/manuel-mendoza-tapia-cv.pdf');
+    expect(cv.hasAttribute('download')).toBe(true);
     // Spec 08: the blog is an internal, crawlable link (same tab), next to GitHub.
     const blog = screen.getByTestId('blog-link');
     expect(blog.getAttribute('href')).toBe('./blog/');

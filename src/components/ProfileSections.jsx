@@ -1,5 +1,7 @@
 import CopySkills from './CopySkills.jsx';
 import ExternalLink from './ExternalLink.jsx';
+import { byCertType } from '../lib/formation.js';
+import { CV_FILE } from '../lib/routes.js';
 import { buildFaq } from '../lib/seo.js';
 import { track } from '../lib/track.js';
 
@@ -23,6 +25,9 @@ export function Hero({ profile }) {
         </ExternalLink>
         <a className="button" href="./blog/" onClick={() => track('contacto', { destino: 'blog' })} data-testid="blog-link">
           Blog
+        </a>
+        <a className="button" href={`./${CV_FILE}`} download onClick={() => track('contacto', { destino: 'cv' })} data-testid="cv-link">
+          Descargar CV (PDF)
         </a>
       </nav>
     </header>
@@ -128,15 +133,35 @@ export function Experience({ experience }) {
 export function Certifications({ certifications }) {
   return (
     <section aria-labelledby="certs-title">
-      <h2 id="certs-title">Certificaciones</h2>
+      <h2 id="certs-title">Certificaciones y formación</h2>
       <ul className="cert-list">
-        {certifications.map((cert) => (
-          <li key={cert.name}>
-            {cert.url ? <ExternalLink href={cert.url}>{cert.name} ↗</ExternalLink> : cert.name}
+        {byCertType(certifications).map((cert) => (
+          <li key={cert.name} data-testid="cert">
+            <span className="tag">{cert.type}</span> {cert.url ? <ExternalLink href={cert.url}>{cert.name} ↗</ExternalLink> : cert.name}
             <span className="muted">
               {' '}
               · {cert.issuer}
               {cert.year ? `, ${cert.year}` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+export function Languages({ languages }) {
+  return (
+    <section aria-labelledby="languages-title">
+      <h2 id="languages-title">Idiomas</h2>
+      <ul className="cert-list">
+        {languages.map((language) => (
+          <li key={language.name} data-testid="language">
+            {language.name}
+            <span className="muted">
+              {' '}
+              · {language.level}
+              {language.note ? `: ${language.note}` : ''}
             </span>
           </li>
         ))}

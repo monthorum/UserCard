@@ -1,3 +1,4 @@
+import { CERT_TYPES } from './formation.js';
 import { isSafeHttpsUrl, isValidEmail } from './url.js';
 
 const MAX_TEXT = 600;
@@ -113,8 +114,22 @@ export function validateProfile(profile) {
       if (!isText(cert?.issuer, 120)) errors.push(`certifications[${i}].issuer es obligatorio`);
       if (cert?.year !== undefined && !/^\d{4}$/.test(cert.year)) errors.push(`certifications[${i}].year debe tener 4 dígitos`);
       checkOptionalUrl(cert?.url, `certifications[${i}].url`, errors);
+      // Spec 14: a course is not shown as a certification.
+      if (!CERT_TYPES.includes(cert?.type)) errors.push(`certifications[${i}].type debe ser ${CERT_TYPES.join(', ')}`);
     });
     checkUniqueNames(profile.certifications, 'name', 'certifications', errors);
+  }
+
+  if (!Array.isArray(profile.languages) || profile.languages.length === 0) {
+    errors.push('languages debe ser una lista con al menos un idioma');
+  } else {
+    profile.languages.forEach((language, i) => {
+      if (!isText(language?.name, 40)) errors.push(`languages[${i}].name es obligatorio`);
+      if (!isText(language?.level, 40)) errors.push(`languages[${i}].level es obligatorio`);
+      if (language?.note !== undefined && !isText(language.note, 120))
+        errors.push(`languages[${i}].note debe ser un texto de 1 a 120 caracteres`);
+    });
+    checkUniqueNames(profile.languages, 'name', 'languages', errors);
   }
 
   return errors;

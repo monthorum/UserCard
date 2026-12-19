@@ -45,7 +45,8 @@ export async function prerender({ dist = DIST, ssrEntry = SSR_ENTRY } = {}) {
   for (const [name, content] of Object.entries(files)) {
     const target = new URL(name, dist);
     await mkdir(new URL('./', target), { recursive: true });
-    await writeFile(target, content);
+    // A file can be a promise (the CV in PDF, spec 14).
+    await writeFile(target, await content);
   }
   return [...Object.keys(pages), ...Object.keys(files)];
 }
