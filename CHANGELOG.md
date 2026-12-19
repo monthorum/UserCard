@@ -2,6 +2,13 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.2.2] - 2026-12-19
+
+### Correcciones
+
+- La página de Arcade Vault cuenta de dónde viene el proyecto (la base del curso de Claude Code de Fernando Herrera), cómo orquestó Manuel a los agentes y el spec 32 de punta a punta, con un video de 52 s y la métrica de 48 pruebas unitarias del motor ([#76](https://github.com/monthorum/UserCard/pull/76)).
+- Dos hallazgos de OpenSSF Scorecard: el Release firmado ya no hace checkout del commit del run que lo dispara (Dangerous-Workflow) y el monitoreo ya no pasa `curl` directo a `node` (Pinned-Dependencies) ([#78](https://github.com/monthorum/UserCard/pull/78)).
+
 ## [1.2.1] - 2026-12-18
 
 ### Correcciones
