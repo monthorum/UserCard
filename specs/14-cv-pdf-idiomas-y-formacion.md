@@ -1,6 +1,7 @@
 # SPEC 14 — CV en PDF, idiomas y formación separada de las certificaciones
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-19 ("Apruebo la spec 14")
 > **Depende de:** SPEC 02 (prerender y SEO), SPEC 06 (Release firmado: los archivos de `dist/` van en `SHA256SUMS`) y SPEC 07 (datos personales)
 > **Fecha:** 2026-12-19
 > **Objetivo:** que un reclutador pueda descargar un CV en PDF que diga exactamente lo mismo que el portafolio, y que el perfil no presente cursos como certificaciones ni omita el idioma.
