@@ -40,14 +40,17 @@ describe('createAnalytics', () => {
     analytics.grant(); // twice: no second load
     track('dar_vuelta_tarjeta', { lado: 'qr' });
     const list = calls();
-    expect(list[1]).toEqual([
+    // Issue #50: the cookie settings go global first, before consent is granted.
+    expect(list[1]).toEqual(['set', COOKIES]);
+    expect(list[2]).toEqual([
       'consent',
       'update',
       { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' },
     ]);
-    expect(list[2][0]).toBe('js');
+    expect(list[3][0]).toBe('js');
     // Spec 07: session cookies on this host, Secure + SameSite=Strict, no Google Signals or ad personalization.
-    expect(list[3]).toEqual(['config', GA_ID, COOKIES]);
+    expect(list[4]).toEqual(['config', GA_ID, COOKIES]);
+    expect(list.filter((call) => call[0] === 'set')).toHaveLength(1);
     expect(list.at(-1)).toEqual(['event', 'dar_vuelta_tarjeta', { lado: 'qr' }]);
     expect(scripts()).toHaveLength(1);
     expect(scripts()[0].src).toBe(`${GTAG_URL}?id=${GA_ID}`);
