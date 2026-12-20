@@ -42,6 +42,10 @@ export function createAnalytics({ id = GA_ID, win = globalThis.window, doc = glo
   function grant() {
     if (granted) return;
     granted = true;
+    // Issue #50: the same cookie settings also go global, before consent is granted. In production Firefox
+    // still showed _ga with GA's defaults (400 days, no Secure or SameSite, a try on github.io) although
+    // the config carried these values: whatever writes the cookie first must already see them.
+    if (!loaded) gtag('set', COOKIE_CONFIG(win));
     gtag('consent', 'update', { analytics_storage: 'granted', ...DENIED });
     if (loaded) return;
     loaded = true;

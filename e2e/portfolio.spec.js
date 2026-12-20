@@ -486,7 +486,12 @@ test.describe('Cookies y Google Analytics', () => {
     expect(stored.categories).toEqual(['necessary', 'analytics']);
     expect(stored.revision).toBe(0);
     expect((await context.cookies()).some((c) => c.name === 'cc_cookie')).toBe(false);
-    const config = await page.evaluate(() => window.dataLayer.map((a) => Array.from(a)).find((a) => a[0] === 'config'));
+    const calls = await page.evaluate(() => window.dataLayer.map((a) => Array.from(a)));
+    const config = calls.find((a) => a[0] === 'config');
+    // Issue #50: the same settings also go global (gtag 'set') before consent is granted.
+    const granted = calls.findIndex((a) => a[0] === 'consent' && a[1] === 'update' && a[2].analytics_storage === 'granted');
+    expect(calls.findIndex((a) => a[0] === 'set')).toBe(granted - 1);
+    expect(calls.find((a) => a[0] === 'set')[1]).toEqual(config[2]);
     expect(config[2]).toMatchObject({
       cookie_domain: '127.0.0.1',
       cookie_expires: 0,
