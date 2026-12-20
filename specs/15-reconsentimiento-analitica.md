@@ -1,6 +1,7 @@
 # SPEC 15 — Volver a aceptar la analítica en la misma visita
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-20 ("Aprobado", en respuesta a la aprobación de la spec 15)
 > **Depende de:** SPEC 03 (Google Analytics con consentimiento) y SPEC 07 (datos personales y cookies de sesión)
 > **Fecha:** 2026-12-20
 > **Issue:** #87
