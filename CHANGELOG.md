@@ -2,6 +2,12 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.3.1] - 2026-12-20
+
+### Correcciones
+
+- Issue #50: Firefox mostraba que GA4 escribía `_ga` con sus valores por defecto (400 días, sin Secure ni SameSite, con un intento en `github.io`), aunque el `config` llevaba la configuración de la spec 07. Ahora esos valores van también de forma global, con `gtag('set')`, antes del consentimiento. Falta confirmarlo en Firefox ya publicado ([#84](https://github.com/monthorum/UserCard/pull/84)).
+
 ## [1.3.0] - 2026-12-19
 
 ### Nuevo
