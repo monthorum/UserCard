@@ -1,6 +1,6 @@
 # SPEC 15 — Volver a aceptar la analítica en la misma visita
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-20 ("Aprobado", en respuesta a la aprobación de la spec 15)
 > **Depende de:** SPEC 03 (Google Analytics con consentimiento) y SPEC 07 (datos personales y cookies de sesión)
 > **Fecha:** 2026-12-20
@@ -80,15 +80,25 @@ La prueba E2E actual no lo cubría: el gtag.js falso solo hace una petición al 
 
 ## Criterios de aceptación
 
-- [ ] Grant → revoke → grant deja en el `dataLayer`, en orden: `set` (una sola vez), `consent update` granted, `js`, `config`, `consent update` denied, `consent update` granted, `event page_view`.
-- [ ] El escenario E2E "aceptar → rechazar → aceptar" pasa en escritorio y en móvil. En el paso 3, las cookies vuelven de sesión, con `Secure` y `Strict`, y sale exactamente una petición nueva a `g/collect`.
-- [ ] Con el consentimiento denegado no sale ninguna petición a Google, ni al cargar ni al dar vuelta la tarjeta.
-- [ ] Las pruebas existentes de cookies y GA siguen pasando.
-- [ ] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
-- [ ] Después de publicar, el script de Manuel con el GA real en Firefox muestra las `_ga` en el paso 3. Ahí se cierra el #87.
+- [x] Grant → revoke → grant deja en el `dataLayer`, en orden: `set` (una sola vez), `consent update` granted, `js`, `config`, `consent update` denied, `consent update` granted, `event page_view`.
+- [x] El escenario E2E "aceptar → rechazar → aceptar" pasa en escritorio y en móvil. En el paso 3, las cookies vuelven de sesión, con `Secure` y `Strict`, y sale exactamente una petición nueva a `g/collect`.
+- [x] Con el consentimiento denegado no sale ninguna petición a Google, ni al cargar ni al dar vuelta la tarjeta.
+- [x] Las pruebas existentes de cookies y GA siguen pasando.
+- [x] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
+- [ ] (Pendiente, al publicar) Después de publicar, el script de Manuel con el GA real en Firefox muestra las `_ga` en el paso 3. Ahí se cierra el #87.
 
 ---
 
 ## Datos personales
 
 Ninguno nuevo: son las mismas cookies de sesión y los mismos eventos que ya están en `docs/gobernanza-datos.md`. El cambio solo hace que se midan cuando la persona vuelve a aceptar, nunca cuando rechaza.
+
+---
+
+## Notas de implementación
+
+- **El gtag.js falso del escenario escribe las cookies solo con los valores del `set`.** Es lo que hizo el real en el #50, que ignoró los del `config`. Por eso el escenario también protege el arreglo del #84: si se quita el `set`, el paso 1 falla.
+- **Mutación:** sin el `page_view`, el paso 3 falla porque las `_ga` no vuelven.
+- **Resultados:** Vitest con 457 pruebas al 100 %, y Playwright con 148 pruebas en escritorio y móvil.
+- **Lo que queda:** el último criterio se verifica después de publicar, con el GA real en Firefox, usando el script `repro-reaceptar.js` de Manuel.
+
