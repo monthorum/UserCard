@@ -1,0 +1,1108 @@
+{
+  "flows": [
+    {
+      "name": "escenarios",
+      "nodes": {
+        "A": {
+          "t": "¿Entran datos de personas?",
+          "f": [
+            [
+              "Si no",
+              "E1: solo datos técnicos, exigencia baja"
+            ],
+            [
+              "Si sí",
+              "Revisar si están seudonimizados"
+            ]
+          ]
+        },
+        "B": {
+          "t": "¿Seudonimizados o enmascarados?",
+          "f": [
+            [
+              "Si sí",
+              "E2: exigencia media"
+            ],
+            [
+              "Si no",
+              "Ver de dónde vienen los datos"
+            ]
+          ]
+        },
+        "C": {
+          "t": "¿De dónde vienen?",
+          "f": [
+            [
+              "Logs y trazas",
+              "E3"
+            ],
+            [
+              "Navegación de clientes",
+              "E4"
+            ],
+            [
+              "Apps internas",
+              "E5"
+            ]
+          ]
+        },
+        "D": {
+          "t": "¿La IA usa los datos o decide sobre personas?",
+          "f": [
+            [
+              "Si sí",
+              "E6: exigencia muy alta"
+            ]
+          ]
+        },
+        "E1": {
+          "t": "E1 · Solo datos técnicos",
+          "f": [
+            [
+              "Exigencia",
+              "Baja"
+            ],
+            [
+              "Acceso",
+              "Informar que no hay datos"
+            ],
+            [
+              "Supresión y bloqueo",
+              "No aplica"
+            ]
+          ],
+          "n": "Objetivo de diseño: quedarse en E1 o E2."
+        },
+        "E2": {
+          "t": "E2 · Seudonimizados",
+          "f": [
+            [
+              "Exigencia",
+              "Media"
+            ],
+            [
+              "Acceso",
+              "Usar la correspondencia y exportar"
+            ],
+            [
+              "Supresión",
+              "Borrar por ID"
+            ],
+            [
+              "Bloqueo",
+              "Restringir por permisos"
+            ]
+          ],
+          "n": "Objetivo de diseño: quedarse en E1 o E2."
+        },
+        "E3": {
+          "t": "E3 · Logs con datos personales",
+          "f": [
+            [
+              "Exigencia",
+              "Alta"
+            ],
+            [
+              "Acceso",
+              "Exportar en Sensitive Data Center"
+            ],
+            [
+              "Supresión",
+              "Borrado definitivo"
+            ],
+            [
+              "Bloqueo",
+              "Restringir por permisos"
+            ],
+            [
+              "Manejo correcto",
+              "Enmascarar en el origen y capturar solo lo necesario"
+            ]
+          ]
+        },
+        "E4": {
+          "t": "E4 · Monitoreo de usuarios y grabación",
+          "f": [
+            [
+              "Exigencia",
+              "Alta"
+            ],
+            [
+              "Acceso",
+              "Consultar las sesiones con DQL y exportar"
+            ],
+            [
+              "Supresión",
+              "Borrar sesiones y grabaciones"
+            ],
+            [
+              "Oposición",
+              "Excluir del monitoreo"
+            ],
+            [
+              "Manejo correcto",
+              "Desactivar la grabación o enmascarar todos los campos"
+            ]
+          ]
+        },
+        "E5": {
+          "t": "E5 · Datos de empleados",
+          "f": [
+            [
+              "Exigencia",
+              "Alta"
+            ],
+            [
+              "Acceso",
+              "Con Recursos Humanos"
+            ],
+            [
+              "Supresión",
+              "Salvo obligación de conservar"
+            ],
+            [
+              "Oposición",
+              "Evaluar con legal laboral"
+            ],
+            [
+              "Manejo correcto",
+              "Usar las señales solo para medir aplicaciones, nunca para evaluar personas"
+            ]
+          ]
+        },
+        "E6": {
+          "t": "E6 · IA sobre personas",
+          "f": [
+            [
+              "Exigencia",
+              "Muy alta"
+            ],
+            [
+              "Acceso",
+              "Exportar e informar la decisión"
+            ],
+            [
+              "Bloqueo",
+              "Suspender el uso en la IA"
+            ],
+            [
+              "Decisiones automatizadas",
+              "Revisión humana obligatoria"
+            ],
+            [
+              "Manejo correcto",
+              "Revisión humana, explicación al afectado y canal de reclamo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "derechos",
+      "nodes": {
+        "A": {
+          "t": "1 · Recepción",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Día 0"
+            ],
+            [
+              "Acción",
+              "Canal único"
+            ]
+          ]
+        },
+        "B": {
+          "t": "2 · Identidad",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Días 1 a 2"
+            ],
+            [
+              "Acción",
+              "Verificar sin pedir datos de más"
+            ]
+          ]
+        },
+        "C": {
+          "t": "3 · Registro",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Día 2"
+            ],
+            [
+              "Acción",
+              "Registrar el derecho, el plazo y el escenario"
+            ]
+          ],
+          "n": "Plazo legal: 30 días corridos, prorrogables una vez."
+        },
+        "D": {
+          "t": "Bloqueo (rama urgente)",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace"
+            ],
+            [
+              "Plazo",
+              "≤ 2 días hábiles"
+            ],
+            [
+              "Acción",
+              "Restringir el acceso o suspender el uso en la IA"
+            ]
+          ],
+          "n": "Dynatrace no tiene una función de bloqueo: se restringe con permisos."
+        },
+        "E": {
+          "t": "4 · Búsqueda",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace"
+            ],
+            [
+              "Plazo interno",
+              "Días 3 a 10"
+            ],
+            [
+              "Acción",
+              "Sensitive Data Center o API, y otros sistemas"
+            ]
+          ]
+        },
+        "F": {
+          "t": "¿Hay datos?",
+          "f": [
+            [
+              "Si no",
+              "Responder igual: sin datos identificables"
+            ],
+            [
+              "Si sí",
+              "Pasa a evaluación legal"
+            ]
+          ]
+        },
+        "G": {
+          "t": "5 · Evaluación",
+          "f": [
+            [
+              "Responsable",
+              "Legal y delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Días 10 a 15"
+            ],
+            [
+              "Acción",
+              "Revisar excepciones de conservación o pedir prórroga"
+            ]
+          ]
+        },
+        "H": {
+          "t": "6 · Ejecución",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace y aprobador"
+            ],
+            [
+              "Plazo interno",
+              "Días 15 a 20"
+            ],
+            [
+              "Acción",
+              "Acción irreversible con doble control"
+            ]
+          ]
+        },
+        "I": {
+          "t": "7 · Respuesta",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "≤ Día 30"
+            ],
+            [
+              "Acción",
+              "Responder y guardar evidencia de auditoría"
+            ]
+          ]
+        },
+        "J": {
+          "t": "Sin datos identificables",
+          "f": [
+            [
+              "Error común",
+              "No responder porque \"no hay nada\""
+            ],
+            [
+              "Consecuencia",
+              "Reclamo ante la Agencia"
+            ],
+            [
+              "Manejo correcto",
+              "Responder igual y registrarlo"
+            ]
+          ]
+        },
+        "K": {
+          "t": "Rechazo fundado",
+          "f": [
+            [
+              "Acción",
+              "Explicar el motivo e informar el derecho a reclamar ante la Agencia"
+            ],
+            [
+              "Termina en",
+              "Paso 7: respuesta y evidencia"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "incorrecto",
+      "nodes": {
+        "A": {
+          "t": "Llega un correo al ejecutivo",
+          "f": [
+            [
+              "Error",
+              "Aceptar solicitudes por chat, teléfono o correo personal"
+            ],
+            [
+              "Consecuencia",
+              "Solicitudes perdidas y plazos vencidos"
+            ],
+            [
+              "Correcto",
+              "Un solo canal oficial, con registro y control de plazos"
+            ],
+            [
+              "Prueba QA",
+              "AP-04"
+            ]
+          ]
+        },
+        "B": {
+          "t": "Se reenvía a TI sin registro",
+          "f": [
+            [
+              "Error",
+              "Que \"TI se encargue de todo\""
+            ],
+            [
+              "Consecuencia",
+              "Nadie responde por el cumplimiento"
+            ],
+            [
+              "Correcto",
+              "Roles definidos: delegado de datos, dueño de la plataforma, legal, CISO y comité"
+            ]
+          ]
+        },
+        "C": {
+          "t": "Un administrador borra a mano",
+          "f": [
+            [
+              "Error",
+              "Borrar sin aprobación ni registro"
+            ],
+            [
+              "Consecuencia",
+              "Se borran registros que había que conservar"
+            ],
+            [
+              "Correcto",
+              "Evaluación legal, doble aprobación y trazabilidad"
+            ],
+            [
+              "Prueba QA",
+              "AP-05"
+            ]
+          ]
+        },
+        "D": {
+          "t": "Se borran logs de auditoría",
+          "f": [
+            [
+              "Consecuencia",
+              "No queda evidencia del borrado"
+            ],
+            [
+              "Correcto",
+              "Políticas que protegen la auditoría"
+            ],
+            [
+              "Base",
+              "Ley 21.719; CMF"
+            ]
+          ]
+        },
+        "E": {
+          "t": "No se responde al usuario",
+          "f": [
+            [
+              "Consecuencia",
+              "Se vence el plazo de 30 días"
+            ],
+            [
+              "Correcto",
+              "Responder siempre, aunque no haya datos"
+            ],
+            [
+              "Base",
+              "Ley 21.719 (rol del responsable)"
+            ]
+          ]
+        },
+        "F": {
+          "t": "Reclamo sin evidencia",
+          "f": [
+            [
+              "Resultado",
+              "Reclamo ante la Agencia sin cómo defenderse"
+            ],
+            [
+              "Riesgo",
+              "Multas de hasta 20.000 UTM"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "correcto",
+      "nodes": {
+        "A": {
+          "t": "Solicitud por canal oficial",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Día 0"
+            ],
+            [
+              "Prueba QA",
+              "AP-04"
+            ]
+          ]
+        },
+        "B": {
+          "t": "Verificar identidad y registrar plazo",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Días 1 a 2"
+            ],
+            [
+              "Plazo legal",
+              "30 días corridos"
+            ]
+          ]
+        },
+        "C": {
+          "t": "Bloqueo inmediato si se pide",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace"
+            ],
+            [
+              "Plazo",
+              "≤ 2 días hábiles"
+            ],
+            [
+              "Cómo",
+              "Restringir el acceso por permisos mientras se resuelve"
+            ]
+          ]
+        },
+        "D": {
+          "t": "Buscar datos",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace"
+            ],
+            [
+              "Plazo interno",
+              "Días 3 a 10"
+            ],
+            [
+              "Cómo",
+              "Sensitive Data Center o API, y otros sistemas"
+            ]
+          ]
+        },
+        "E": {
+          "t": "Evaluación legal",
+          "f": [
+            [
+              "Responsable",
+              "Legal y delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "Días 10 a 15"
+            ],
+            [
+              "Qué decide",
+              "Qué se conserva y qué se borra"
+            ]
+          ]
+        },
+        "F": {
+          "t": "Borrado con doble aprobación",
+          "f": [
+            [
+              "Responsable",
+              "Dueño de Dynatrace y aprobador"
+            ],
+            [
+              "Plazo interno",
+              "Días 15 a 20"
+            ],
+            [
+              "Prueba QA",
+              "AP-05: aprobación doble y registro de auditoría"
+            ]
+          ]
+        },
+        "G": {
+          "t": "Respuesta y evidencia",
+          "f": [
+            [
+              "Responsable",
+              "Delegado de datos"
+            ],
+            [
+              "Plazo interno",
+              "≤ Día 30"
+            ],
+            [
+              "Indicador",
+              "Respondido dentro del plazo: meta 100 %"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "crisis",
+      "nodes": {
+        "A": {
+          "t": "Evento disparador",
+          "f": [
+            [
+              "C3",
+              "Orden del regulador sectorial de suspender un servicio en la nube"
+            ],
+            [
+              "C4",
+              "Proveedor inhabilitado"
+            ],
+            [
+              "C5",
+              "Brecha grave en el proveedor"
+            ]
+          ]
+        },
+        "B": {
+          "t": "1 · Activación",
+          "f": [
+            [
+              "Plazo",
+              "0 a 24 horas"
+            ],
+            [
+              "Responsable",
+              "Gerencia de TI"
+            ],
+            [
+              "Acciones",
+              "Convocar al comité de crisis y evaluar el alcance real de la prohibición"
+            ]
+          ]
+        },
+        "C": {
+          "t": "2 · Contención",
+          "f": [
+            [
+              "Plazo",
+              "0 a 48 horas"
+            ],
+            [
+              "Responsable",
+              "Dueño de la plataforma y CISO"
+            ],
+            [
+              "Acciones",
+              "Apagar solo lo prohibido. Si hay brecha: rotar tokens, aislar OneAgent y preservar evidencia"
+            ],
+            [
+              "Prueba QA",
+              "CT-05"
+            ]
+          ]
+        },
+        "D": {
+          "t": "3 · Continuidad",
+          "f": [
+            [
+              "Plazo",
+              "1 a 7 días"
+            ],
+            [
+              "Responsable",
+              "SRE"
+            ],
+            [
+              "Acciones",
+              "Monitoreo de respaldo, NOC externo y procedimientos manuales"
+            ],
+            [
+              "Pruebas QA",
+              "CT-01, CT-02 y CT-03"
+            ]
+          ]
+        },
+        "E": {
+          "t": "4 · Comunicación",
+          "f": [
+            [
+              "Plazo",
+              "1 a 7 días"
+            ],
+            [
+              "Responsable",
+              "Legal y delegado de datos"
+            ],
+            [
+              "Acciones",
+              "Informar al regulador y a los clientes; si hay datos personales, a la Agencia y a los titulares"
+            ]
+          ]
+        },
+        "F": {
+          "t": "5 · Transición",
+          "f": [
+            [
+              "Plazo",
+              "1 a 3 meses"
+            ],
+            [
+              "Responsable",
+              "Arquitectura"
+            ],
+            [
+              "Acciones",
+              "Mover a Managed, región local u otra herramienta"
+            ],
+            [
+              "Prueba QA",
+              "CT-04"
+            ]
+          ]
+        },
+        "G": {
+          "t": "6 · Estabilización",
+          "f": [
+            [
+              "Plazo",
+              "3 a 12 meses"
+            ],
+            [
+              "Responsable",
+              "Comité de datos e IA"
+            ],
+            [
+              "Acciones",
+              "Solución definitiva, cierre de brechas y actualización del plan"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "metodo",
+      "nodes": {
+        "A": {
+          "t": "1 · Definir preguntas",
+          "f": [
+            [
+              "Qué",
+              "Preguntas concretas, como las de la sección 2"
+            ]
+          ]
+        },
+        "B": {
+          "t": "2 · Búsqueda amplia",
+          "f": [
+            [
+              "Qué",
+              "Consultas cortas en español e inglés para ubicar el tema y su estado"
+            ]
+          ]
+        },
+        "C": {
+          "t": "3 · Fuentes oficiales",
+          "f": [
+            [
+              "Dónde",
+              "Fichas de tramitación, informes de comisión, minutas, BCN y documentación del proveedor"
+            ]
+          ]
+        },
+        "D": {
+          "t": "4 · Leer los originales",
+          "f": [
+            [
+              "Cómo",
+              "En documentos largos, ir al articulado o a la parte relevante"
+            ]
+          ]
+        },
+        "E": {
+          "t": "5 · Triangular y clasificar",
+          "f": [
+            [
+              "Cómo",
+              "Cada afirmación lleva su insignia de estado"
+            ]
+          ]
+        },
+        "F": {
+          "t": "6 · Analizar",
+          "f": [
+            [
+              "Cómo",
+              "Cruzar la norma con el uso real: riesgos, escenarios, costos, derechos y flujos"
+            ]
+          ]
+        },
+        "G": {
+          "t": "7 · Registrar",
+          "f": [
+            [
+              "Qué",
+              "Validaciones y correcciones"
+            ],
+            [
+              "Cuándo repetir",
+              "Ante cada novedad, como un nuevo trámite legislativo"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "validacion",
+      "nodes": {
+        "A": {
+          "t": "Congelar versión y fecha",
+          "f": [
+            [
+              "Responsable",
+              "Autor"
+            ],
+            [
+              "Entregable",
+              "Versión con número y fecha"
+            ],
+            [
+              "Regla",
+              "Un cambio posterior reinicia la validación de lo afectado"
+            ]
+          ]
+        },
+        "B": {
+          "t": "Extraer las afirmaciones",
+          "f": [
+            [
+              "Responsable",
+              "QA validador"
+            ],
+            [
+              "Entregable",
+              "Lista con ID, sección, fuente citada e insignia"
+            ]
+          ]
+        },
+        "C": {
+          "t": "Clasificar por dominio y criticidad",
+          "f": [
+            [
+              "Responsable",
+              "QA validador"
+            ],
+            [
+              "Dominios",
+              "Legal, Dynatrace, datos personales, seguridad y costos"
+            ],
+            [
+              "Criticidad",
+              "Primero lo que cambia decisiones: fechas, plazos, multas y funciones"
+            ]
+          ]
+        },
+        "D": {
+          "t": "Definir criterios",
+          "f": [
+            [
+              "Responsable",
+              "Especialista de cada dominio"
+            ],
+            [
+              "Entregable",
+              "Qué fuente vale como evidencia y cómo interpretarla"
+            ]
+          ],
+          "n": "Precondición: especialista asignado y sin conflicto de interés."
+        },
+        "E": {
+          "t": "Verificar y guardar evidencia",
+          "f": [
+            [
+              "Responsable",
+              "QA validador"
+            ],
+            [
+              "Evidencia",
+              "URL, fecha de consulta, frase exacta y captura o copia archivada"
+            ],
+            [
+              "Producto",
+              "Probar en un entorno sin datos personales reales"
+            ]
+          ]
+        },
+        "F": {
+          "t": "¿Cumple el criterio?",
+          "f": [
+            [
+              "Si sí",
+              "Pasa a revisión del especialista"
+            ],
+            [
+              "Si no",
+              "Se registra un hallazgo con severidad"
+            ]
+          ]
+        },
+        "G": {
+          "t": "Visto bueno del especialista",
+          "f": [
+            [
+              "Responsable",
+              "Especialista de cada dominio"
+            ],
+            [
+              "Entregable",
+              "Aprobación por escrito, con observaciones"
+            ]
+          ]
+        },
+        "H": {
+          "t": "Hallazgo",
+          "f": [
+            [
+              "Crítico",
+              "Bloquea la publicación"
+            ],
+            [
+              "Mayor",
+              "Corregir o bajar la insignia antes de publicar"
+            ],
+            [
+              "Menor",
+              "Corregir en la siguiente versión"
+            ],
+            [
+              "Responsable",
+              "Autor corrige; QA vuelve a verificar"
+            ]
+          ]
+        },
+        "I": {
+          "t": "Registrar y aprobar",
+          "f": [
+            [
+              "Responsable",
+              "Autor, con el visto bueno legal y técnico"
+            ],
+            [
+              "Salida",
+              "Sin hallazgos críticos ni mayores abiertos"
+            ],
+            [
+              "Registro",
+              "Sección 18: fecha, responsable y resultado"
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "fecha": "2024-05-07",
+      "evento": "Ingresa el mensaje del proyecto de ley de IA",
+      "f": [
+        [
+          "Boletín",
+          "16.821-19, refundido con 15.869-19"
+        ]
+      ]
+    },
+    {
+      "fecha": "2024-12-13",
+      "evento": "Se publica la Ley 21.719 de datos personales",
+      "f": [
+        [
+          "Exige",
+          "Derechos ARCOP y bloqueo, transferencia internacional y decisiones automatizadas"
+        ],
+        [
+          "Multas",
+          "Hasta 20.000 UTM (art. 35)"
+        ]
+      ]
+    },
+    {
+      "fecha": "2025-10-13",
+      "evento": "La Cámara despacha el proyecto de IA al Senado",
+      "f": [
+        [
+          "Texto",
+          "4 niveles de riesgo y usos prohibidos"
+        ],
+        [
+          "Rechazado en la Sala",
+          "Fiscalización, Consejo Asesor y reporte de incidentes"
+        ]
+      ]
+    },
+    {
+      "fecha": "2026-04-07",
+      "evento": "La CMF pone en consulta cambios al Capítulo 20-7",
+      "f": [
+        [
+          "Tema",
+          "Externalización de servicios (bancos)"
+        ],
+        [
+          "Estado",
+          "Consulta de seis semanas; sin versión definitiva encontrada al 21-12-2026"
+        ]
+      ]
+    },
+    {
+      "fecha": "2026-10-26",
+      "evento": "La comisión del Senado aprueba en general",
+      "f": [
+        [
+          "Votación",
+          "4 a 0"
+        ],
+        [
+          "Etapa",
+          "Segundo trámite constitucional"
+        ]
+      ]
+    },
+    {
+      "fecha": "2026-11-23",
+      "evento": "La Ley 21.855 posterga la Ley 21.719",
+      "f": [
+        [
+          "Antes",
+          "Regía el 1-12-2026"
+        ],
+        [
+          "Ahora",
+          "Rige el 15-10-2027"
+        ]
+      ]
+    },
+    {
+      "fecha": "2026-12-04",
+      "evento": "Indicación sustitutiva del Ejecutivo",
+      "f": [
+        [
+          "Oficio",
+          "779-374"
+        ],
+        [
+          "Cambia",
+          "Sin niveles de riesgo, sin usos prohibidos y sin multas propias"
+        ],
+        [
+          "Fiscalizan",
+          "Autoridades sectoriales (art. 8)"
+        ],
+        [
+          "Vigencia",
+          "Primer día del sexto mes tras su publicación"
+        ]
+      ]
+    },
+    {
+      "fecha": "2026-12-16",
+      "evento": "Urgencia de discusión inmediata",
+      "f": [
+        [
+          "Efecto",
+          "Seis días por cámara para despachar"
+        ]
+      ]
+    },
+    {
+      "fecha": "2027-10-15",
+      "evento": "Entra en vigencia la Ley 21.719",
+      "f": [
+        [
+          "Desde ese día",
+          "Derechos de los titulares exigibles y multas de la Agencia"
+        ]
+      ]
+    }
+  ],
+  "pieNames": {
+    "Caídas sin monitoreo": "Caídas sin monitoreo (horas × costo por hora)",
+    "Migración de emergencia": "Migración de emergencia y consultoría",
+    "Personal de emergencia": "Personal de emergencia (NOC, SRE, horas extra)",
+    "Licencias sin uso y nueva herramienta": "Licencias pagadas sin uso, más la nueva herramienta",
+    "Legal y atención a afectados": "Respuesta legal, notificaciones y atención a afectados"
+  }
+}

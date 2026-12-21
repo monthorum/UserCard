@@ -63,6 +63,7 @@ Se implementa lo que dice la spec aprobada. Si algo cambia, primero se cambia la
 ## Reglas que no se negocian
 
 - **Blanco y negro.** Solo grises, sin celeste ni rosado. `tests/unit/blackAndWhite.test.js` lo vigila.
+  - **Única excepción (spec 16):** los diagramas y las insignias del blog usan rojo `#e5484d` (siempre con trazo segmentado) y verde `#3fb950` (siempre con trazo continuo), solo en `src/styles/blog-diagramas.css`. La misma prueba admite en ese archivo solo grises y esos dos tonos.
 - **100 % de cobertura** en sentencias, ramas, funciones y líneas. No se baja el umbral ni se excluyen archivos para llegar.
 - **Nunca se salta, desactiva ni pone en cuarentena una prueba** para tener CI en verde. "Flaky" no es una causa: se busca la raíz.
 - **`src/data/profile.json` es la única fuente del contenido.** Nada de cargos, fechas, empresas ni skills inventadas. Ver `.claude/rules/perfil.md`.

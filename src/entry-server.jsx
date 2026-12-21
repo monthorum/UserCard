@@ -2,9 +2,9 @@ import { StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App.jsx';
 import profile from './data/profile.json';
-import { blogRedirects, buildBlogPages, loadPosts } from './lib/blog.js';
+import { blogRedirects, browserScript, buildBlogPages, loadPosts, postAssets } from './lib/blog.js';
 import { PRIVACY_PATH, PRIVACY_REDIRECT, buildPrivacyPage } from './lib/privacy.js';
-import { CV_FILE, redirectFiles } from './lib/routes.js';
+import { BLOG_DIR, CV_FILE, redirectFiles } from './lib/routes.js';
 import { cvBlocks, renderCvPdf } from './lib/cv.js';
 import { BUILD_DATE, COMMIT, VERSION } from './lib/version.js';
 import { buildHeadTags, buildLlmsTxt, buildRobots, buildSitemap } from './lib/seo.js';
@@ -14,9 +14,19 @@ import { buildProjectPages, loadProjects } from './lib/projects.js';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative as relativePath } from 'node:path';
 import changelog from '../CHANGELOG.md?raw';
+import interactiveSource from './lib/blogInteractive.js?raw';
+import diagramCss from './styles/blog-diagramas.css?raw';
 
 /** Blog posts (spec 08), read at build time: an invalid post stops the build with its errors. */
 export const POST_FILES = import.meta.glob('../content/investigacion/*.md', { query: '?raw', import: 'default', eager: true });
+
+/** Spec 16: flowcharts rendered by `npm run blog:diagramas` and the details of each post's figures. */
+export const DIAGRAM_FILES = import.meta.glob('../content/investigacion/*/diagramas/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+export const DETAIL_FILES = import.meta.glob('../content/investigacion/*/detalles.json', { import: 'default', eager: true });
 
 /** Project pages (spec 12): their Markdown, validated at build time. */
 export const PROJECT_FILES = import.meta.glob('../content/proyectos/*.md', { query: '?raw', import: 'default', eager: true });
@@ -42,6 +52,7 @@ export function evidenceFiles(root = join(process.cwd(), 'public')) {
 export function render(now = Date.now(), files = evidenceFiles()) {
   const posts = loadPosts(POST_FILES);
   const projects = loadProjects(PROJECT_FILES, { profile, postSlugs: posts.map((p) => p.slug), files });
+  const assets = postAssets(DIAGRAM_FILES, DETAIL_FILES);
   return {
     html: renderToString(
       <StrictMode>
@@ -53,7 +64,7 @@ export function render(now = Date.now(), files = evidenceFiles()) {
       [PRIVACY_PATH]: buildPrivacyPage(profile),
       [TIMELINE_PATH]: buildTimelinePage(profile, now),
       [VERSIONS_PATH]: buildVersionsPage(profile, changelog),
-      ...buildBlogPages(profile, posts),
+      ...buildBlogPages(profile, posts, assets),
       ...buildProjectPages(profile, projects, posts),
     },
     files: {
@@ -66,6 +77,9 @@ export function render(now = Date.now(), files = evidenceFiles()) {
         author: profile.name,
         date: BUILD_DATE,
       }),
+      // Spec 16: the script and styles of the posts with figures, served from the site (CSP 'self').
+      [`${BLOG_DIR}interactivo.js`]: browserScript(interactiveSource),
+      [`${BLOG_DIR}diagramas.css`]: diagramCss,
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),
     },
   };

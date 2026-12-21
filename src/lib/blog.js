@@ -4,6 +4,8 @@
 import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { escapeHtml } from './privacy.js';
+import { makeFigureRenderer } from './blogFigures.js';
+import { BLOG_LEGISLATION, REPO_URL } from './legal.js';
 import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, postDir, relative, tagDir } from './routes.js';
 import { SITE_URL } from './site.js';
 import { versionFooter } from './version.js';
@@ -20,6 +22,11 @@ export const BANNED_WORDS = ['simple', 'simples', 'fácil', 'fáciles', 'obvio',
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const REQUIRED = ['slug', 'title', 'description', 'date', 'tags', 'aiAssisted', 'sources'];
+/** Spec 16: a post in open review shows a notice, stays out of llms.txt and invites corrections. */
+export const REVIEW_STATES = ['abierta', 'validada'];
+/** Days the author commits to review each reported error (shown in the notice). */
+export const REVIEW_DAYS = 7;
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
 
 /** Splits a post into its frontmatter (parsed) and its Markdown body. */
 export function parsePost(raw, file) {
@@ -42,11 +49,46 @@ export function validatePost({ meta, body, file }) {
       Array.isArray(meta.sources) && meta.sources.length > 0 && meta.sources.every((s) => s?.title && /^https?:\/\//.test(s?.url ?? ''));
     if (!ok) errors.push(`${file}: "sources" debe tener al menos una fuente con title y url`);
   }
-  const text = `${meta.title ?? ''} ${meta.description ?? ''} ${body}`.toLowerCase();
+  errors.push(...validateReview(meta, file));
+  const faqText = Array.isArray(meta.faq) ? meta.faq.map((f) => `${f?.q ?? ''} ${f?.a ?? ''}`).join(' ') : '';
+  const text = `${meta.title ?? ''} ${meta.description ?? ''} ${faqText} ${body}`.toLowerCase();
   for (const word of BANNED_WORDS) {
     if (new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, 'u').test(text))
       errors.push(`${file}: usa la palabra "${word}" (tono del blog, spec 08)`);
   }
+  return errors;
+}
+
+/** Spec 16: the optional fields of a post in open review, with their errors in Spanish. */
+function validateReview(meta, file) {
+  const errors = [];
+  if (meta.version !== undefined && !/^\d+\.\d+$/.test(String(meta.version))) errors.push(`${file}: "version" debe tener la forma N.N`);
+  if (meta.updated !== undefined && (!DATE.test(meta.updated) || Number.isNaN(Date.parse(meta.updated)) || meta.updated < meta.date))
+    errors.push(`${file}: "updated" debe ser AAAA-MM-DD y no anterior a "date"`);
+  if (meta.review !== undefined && !REVIEW_STATES.includes(meta.review))
+    errors.push(`${file}: "review" debe ser ${REVIEW_STATES.join(' o ')}`);
+  if (meta.faq !== undefined && !(Array.isArray(meta.faq) && meta.faq.length > 0 && meta.faq.every((f) => isText(f?.q) && isText(f?.a))))
+    errors.push(`${file}: "faq" debe ser una lista de preguntas con q y a`);
+  if (meta.legislation !== undefined && !(Array.isArray(meta.legislation) && meta.legislation.every((id) => BLOG_LEGISLATION[id])))
+    errors.push(`${file}: "legislation" solo admite ${Object.keys(BLOG_LEGISLATION).join(', ')}`);
+  if (
+    meta.mentions !== undefined &&
+    !(Array.isArray(meta.mentions) && meta.mentions.every((m) => isText(m?.name) && /^https:\/\//.test(m?.url ?? '')))
+  )
+    errors.push(`${file}: "mentions" debe ser una lista con name y url https`);
+  if (meta.image !== undefined && !/^[a-z0-9-]+\.png$/.test(meta.image))
+    errors.push(`${file}: "image" debe ser un .png de la carpeta del artículo`);
+  const change = (c) => /^\d+\.\d+$/.test(String(c?.version)) && DATE.test(c?.date ?? '') && c.date >= meta.date && isText(c?.note);
+  if (
+    meta.changes !== undefined &&
+    !(
+      Array.isArray(meta.changes) &&
+      meta.changes.length > 0 &&
+      meta.changes.every(change) &&
+      String(meta.changes[0].version) === String(meta.version)
+    )
+  )
+    errors.push(`${file}: "changes" debe ser una lista con version, date y note, y empezar por la versión actual`);
   return errors;
 }
 
@@ -64,6 +106,10 @@ export function loadPosts(files) {
     .map(({ meta, body }) => ({ ...meta, body }))
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'es'));
 }
+
+/** The visible text of inline Markdown tokens (bold, links, code…), without any markup. */
+// (join() turns a token without text, like a line break, into an empty string.)
+const plainText = (tokens) => tokens.map((t) => (t.tokens ? plainText(t.tokens) : t.text)).join('');
 
 const slugify = (text) =>
   text
@@ -87,7 +133,7 @@ export function isSafeHref(href) {
  * Markdown → HTML. Raw HTML inside the Markdown is escaped (no XSS, no outside resources), headings
  * get an id for anchors, and outside links open in a new tab with rel="noopener noreferrer".
  */
-export function renderMarkdown(markdown) {
+export function renderMarkdown(markdown, { figure, afterH2, tables = false } = {}) {
   const marked = new Marked({
     gfm: true,
     renderer: {
@@ -96,7 +142,22 @@ export function renderMarkdown(markdown) {
       },
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
-        return `<h${depth} id="${slugify(inner.replace(/<[^>]+>/g, ''))}">${inner}</h${depth}>\n`;
+        // The anchor and the section name come from the tokens' text, never from HTML with its tags stripped.
+        const text = plainText(tokens);
+        const id = slugify(text);
+        const after = depth === 2 && afterH2 ? afterH2(id, text) : '';
+        return `<h${depth} id="${id}">${inner}</h${depth}>\n${after}`;
+      },
+      // Spec 16: Mermaid blocks become figures; anything else keeps marked's own rendering.
+      code({ text, lang }) {
+        return figure?.(lang, text) ?? false;
+      },
+      // Spec 16: wide tables scroll inside their own box on phones instead of widening the page.
+      table(token) {
+        if (!tables) return false;
+        const cells = (row, tag) => row.map((c) => `<${tag}>${this.parser.parseInline(c.tokens)}</${tag}>`).join('');
+        const rows = token.rows.map((r) => `<tr>${cells(r, 'td')}</tr>`).join('\n');
+        return `<div class="tabla" tabindex="0"><table>\n<thead><tr>${cells(token.header, 'th')}</tr></thead>\n<tbody>${rows}</tbody>\n</table></div>\n`;
       },
       link({ href, title, tokens }) {
         const text = this.parser.parseInline(tokens);
@@ -163,7 +224,14 @@ export function headTags({
   ].join('\n    ');
 }
 
-export const author = (profile) => ({ '@type': 'Person', '@id': `${SITE_URL}#manuel`, name: profile.name, url: SITE_URL });
+export const author = (profile) => ({
+  '@type': 'Person',
+  '@id': `${SITE_URL}#manuel`,
+  name: profile.name,
+  url: SITE_URL,
+  jobTitle: profile.title,
+  sameAs: [profile.contact?.linkedin, profile.contact?.github].filter(Boolean),
+});
 
 export const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
@@ -250,13 +318,111 @@ ${tagged.map((p) => postCard(p, dir)).join('\n')}
   };
 }
 
+/** Spec 16: the validation badges of a post, as text with a shape (the CSS gives "Oficial" its green). */
+export const BADGES = [
+  ['✅', 'ok', 'Oficial'],
+  ['🟡', 'sec', 'Secundaria'],
+  ['⚪', 'nv', 'No verificado'],
+  ['❌', 'fix', 'Corregido'],
+  ['⚠️', 'warn', 'Parcial'],
+];
+export const badges = (html) =>
+  BADGES.reduce(
+    (out, [emoji, cls, label]) =>
+      out.replaceAll(emoji, `<span class="insignia ${cls}"><span aria-hidden="true">${emoji}</span> ${label}</span>`),
+    html,
+  );
+
+/** Spec 16: a GitHub issue form to report an error, with the post and the section already filled in. */
+export function reportUrl(post, section = '') {
+  const params = new URLSearchParams({
+    template: 'correccion-blog.yml',
+    title: `Corrección: ${post.title}`,
+    articulo: absolute(postDir(post.slug)),
+    seccion: section,
+  });
+  return `${REPO_URL}/issues/new?${params}`;
+}
+const reportLink = (post, section, text = 'Reportar un error en esta sección') =>
+  `<p class="reportar"><a href="${escapeHtml(reportUrl(post, section))}" target="_blank" rel="noopener noreferrer" data-testid="reportar">${text}</a></p>\n`;
+
+/** Spec 16: "Mendoza Tapia, M." from "Manuel Mendoza Tapia", for the APA reference. */
+const apaAuthor = (name) => {
+  const [first, ...rest] = name.split(' ');
+  return `${rest.join(' ')}, ${first[0]}.`;
+};
+
+/** Spec 16: the sheet of a post in review: author, version, dates, state, how to cite it and its versions. */
+export function documentSheet(profile, post) {
+  const version = String(post.version ?? '1.0');
+  const modified = post.updated ?? post.date;
+  const year = post.date.slice(0, 4);
+  const day = longDate(post.date).replace(` de ${year}`, '');
+  const cite = `${apaAuthor(profile.name)} (${year}, ${day}). <em>${escapeHtml(post.title)}</em> (versión ${escapeHtml(version)}). Blog de investigación QA. ${absolute(postDir(post.slug))}`;
+  const link = (href, text) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  const history = (post.changes ?? [])
+    .map(
+      (c) =>
+        `<li><strong>v${escapeHtml(String(c.version))}</strong> · <time datetime="${c.date}">${longDate(c.date)}</time>: ${escapeHtml(c.note)}</li>`,
+    )
+    .join('');
+  return `<section class="ficha" aria-labelledby="ficha-titulo" data-testid="ficha">
+<h2 id="ficha-titulo">Ficha del documento</h2>
+<dl>
+<dt>Autor</dt><dd>${escapeHtml(profile.name)}, ${escapeHtml(profile.title)} · ${link(profile.contact.linkedin, 'LinkedIn')} · ${link(profile.contact.github, 'GitHub')}</dd>
+<dt>Versión</dt><dd data-testid="ficha-version">${escapeHtml(version)}</dd>
+<dt>Publicado</dt><dd><time datetime="${post.date}">${longDate(post.date)}</time></dd>
+<dt>Actualizado</dt><dd><time datetime="${modified}">${longDate(modified)}</time></dd>
+<dt>Estado</dt><dd>${post.review === 'abierta' ? 'Revisión abierta: puede contener errores' : 'Validado por especialistas'}</dd>
+<dt>Cómo citar (APA)</dt><dd class="cita">${cite}</dd>
+</dl>
+${history ? `<details><summary>Historial de versiones</summary><ol class="versiones">${history}</ol></details>\n` : ''}</section>
+`;
+}
+
+/** Spec 16: posts with this many sections or more get an index at the top. */
+export const INDEX_MIN_SECTIONS = 8;
+
+/** The diagrams and details of every post, from content/investigacion/<slug>/{diagramas/*.svg,detalles.json}. */
+export function postAssets(diagramFiles = {}, detailFiles = {}) {
+  const out = {};
+  const slugOf = (path) => (path.split('/').at(-2) === 'diagramas' ? path.split('/').at(-3) : path.split('/').at(-2));
+  for (const [path, details] of Object.entries(detailFiles)) out[slugOf(path)] = { diagrams: [], details };
+  const number = (path) => Number(path.match(/flujo-(\d+)\.svg$/)[1]);
+  for (const path of Object.keys(diagramFiles).sort((a, b) => number(a) - number(b))) {
+    const slug = slugOf(path);
+    if (!out[slug]) throw new Error(`${slug}: tiene diagramas pero no detalles.json`);
+    out[slug].diagrams.push(diagramFiles[path]);
+  }
+  return out;
+}
+
+/** Spec 16: the browser script of the figures, as a classic script built from src/lib/blogInteractive.js. */
+export const browserScript = (source) => `${source.replace(/^export function /m, 'function ')}\nblogInteractive(document, window);\n`;
+
+const words = (text) => text.split(/\s+/).filter(Boolean).length;
+
 /** blog/<slug>/: one post, with its sources, the AI note and previous/next links. */
-export function buildPostPage(profile, posts, post) {
+export function buildPostPage(profile, posts, post, assets) {
   const dir = postDir(post.slug);
   const url = absolute(dir);
   const index = posts.indexOf(post);
   const newer = posts[index - 1];
   const older = posts[index + 1];
+  const open = post.review === 'abierta';
+  const modified = post.updated ?? post.date;
+  const image = post.image ? absolute(`${dir}${post.image}`) : `${SITE_URL}og.png`;
+  const figures = assets ? makeFigureRenderer(post, assets) : null;
+  const sections = [];
+  const body = renderMarkdown(post.body, {
+    figure: figures?.render,
+    tables: Boolean(post.review),
+    afterH2: (id, text) => {
+      sections.push([id, text]);
+      return post.review ? reportLink(post, text) : '';
+    },
+  });
+  const faq = post.faq ?? [];
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -268,14 +434,40 @@ export function buildPostPage(profile, posts, post) {
         headline: post.title,
         description: post.description,
         datePublished: post.date,
-        dateModified: post.date,
+        dateModified: modified,
         inLanguage: 'es-CL',
         keywords: post.tags.join(', '),
         author: author(profile),
         isPartOf: { '@id': BLOG_URL },
-        image: `${SITE_URL}og.png`,
+        image,
         citation: post.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })),
+        ...(post.version ? { version: String(post.version), wordCount: words(post.body), isAccessibleForFree: true } : {}),
+        ...(post.legislation
+          ? {
+              about: post.legislation.map((id) => {
+                const law = BLOG_LEGISLATION[id];
+                return {
+                  '@type': 'Legislation',
+                  name: law.name,
+                  legislationIdentifier: law.identifier,
+                  legislationDate: law.date,
+                  legislationJurisdiction: 'CL',
+                  url: law.url,
+                };
+              }),
+            }
+          : {}),
+        ...(post.mentions ? { mentions: post.mentions.map((m) => ({ '@type': 'SoftwareApplication', name: m.name, url: m.url })) } : {}),
       },
+      ...(faq.length
+        ? [
+            {
+              '@type': 'FAQPage',
+              '@id': `${url}#preguntas-frecuentes`,
+              mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+            },
+          ]
+        : []),
       breadcrumb([
         ['Portafolio', SITE_URL],
         ['Blog', BLOG_URL],
@@ -292,34 +484,68 @@ export function buildPostPage(profile, posts, post) {
   ]
     .filter(Boolean)
     .join('');
+  const notice = open
+    ? `<aside class="aviso-revision" data-testid="aviso-revision">
+<p><strong>Análisis en revisión abierta · v${escapeHtml(String(post.version ?? '1.0'))} · vigente al ${longDate(modified)}.</strong> Puede contener errores. Si encuentras uno, repórtalo con la fuente oficial: reviso cada reporte en un plazo de ${REVIEW_DAYS} días y cada corrección queda en el registro de cambios.</p>
+<p><a href="${escapeHtml(reportUrl(post))}" target="_blank" rel="noopener noreferrer" data-testid="reportar">Reportar un error</a> (formulario público en GitHub) o escribe al <a href="${relative(dir, PRIVACY_DIR)}">contacto del sitio</a>. Las citas textuales en formato APA están en preparación.</p>
+</aside>`
+    : '';
+  const toc = [...sections, ...(faq.length ? [['preguntas-frecuentes', 'Preguntas frecuentes']] : []), ['fuentes', 'Fuentes']];
+  const indexHtml =
+    sections.length >= INDEX_MIN_SECTIONS
+      ? `<nav class="indice" aria-label="Índice" data-testid="indice"><strong>Índice</strong><ol>${toc.map(([id, text]) => `<li><a href="#${id}">${escapeHtml(text)}</a></li>`).join('')}</ol></nav>`
+      : '';
+  const faqHtml = faq.length
+    ? `<section class="faq" id="preguntas-frecuentes"><h2>Preguntas frecuentes</h2>
+${post.review ? reportLink(post, 'Preguntas frecuentes') : ''}<dl>${faq.map((f) => `<dt>${escapeHtml(f.q)}</dt><dd>${escapeHtml(f.a)}</dd>`).join('\n')}</dl></section>`
+    : '';
+  const content = post.review ? badges(body) : body;
+  const blogFolder = relative(dir, BLOG_DIR);
+  const interactive = figures
+    ? `<div id="detalle" class="detalle" role="tooltip" hidden></div>
+<script type="application/json" id="datos-detalles">${JSON.stringify(figures.details).replace(/</g, '\\u003c')}</script>
+<script src="${blogFolder}interactivo.js" defer></script>`
+    : '';
   const html = `<main class="content legal blog" id="contenido">
-<nav class="breadcrumb" aria-label="Ruta"><a href="${relative(dir, '')}">Portafolio</a> / <a href="${relative(dir, BLOG_DIR)}">Blog</a></nav>
+<nav class="breadcrumb" aria-label="Ruta"><a href="${relative(dir, '')}">Portafolio</a> / <a href="${blogFolder}">Blog</a></nav>
 <article class="post" data-testid="post">
 <header>
 <h1>${escapeHtml(post.title)}</h1>
-<p class="muted">Por ${escapeHtml(profile.name)} · <time datetime="${post.date}">${longDate(post.date)}</time></p>
+<p class="muted">Por ${escapeHtml(profile.name)} · <time datetime="${post.date}">${longDate(post.date)}</time>${post.updated && post.updated !== post.date ? ` · actualizado el <time datetime="${post.updated}">${longDate(post.updated)}</time>` : ''}</p>
 ${tagLinks(post.tags, dir)}
 </header>
-${renderMarkdown(post.body)}
-<section class="sources" id="fuentes"><h2>Fuentes</h2><ul>
+${notice}${post.review ? documentSheet(profile, post) : ''}${indexHtml}${content}
+${faqHtml}<section class="sources" id="fuentes"><h2>Fuentes</h2><ul>
 ${sources}
 </ul></section>
 ${post.aiAssisted ? `<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</p>` : ''}
-</article>
+${post.review ? reportLink(post, '', 'Reportar un error en este artículo') : ''}</article>
 ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
-<footer class="muted"><a href="${relative(dir, BLOG_DIR)}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
-</main>`;
+<footer class="muted"><a href="${blogFolder}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
+</main>${interactive}`;
+  const articleMeta = post.review
+    ? [
+        `<meta property="article:published_time" content="${post.date}" />`,
+        `<meta property="article:modified_time" content="${modified}" />`,
+        ...post.tags.map((t) => `<meta property="article:tag" content="${escapeHtml(t)}" />`),
+      ]
+    : [];
+  const styles = figures ? [`<link rel="stylesheet" href="${blogFolder}diagramas.css" />`] : [];
   return {
     title: `${post.title} · ${profile.name}`,
-    head: headTags({ url, title: post.title, description: post.description, type: 'article', jsonLd }),
+    head: [
+      headTags({ url, title: post.title, description: post.description, type: 'article', jsonLd, image }),
+      ...articleMeta,
+      ...styles,
+    ].join('\n    '),
     html,
   };
 }
 
-/** Every blog page, keyed by its file inside dist/. */
-export function buildBlogPages(profile, posts) {
+/** Every blog page, keyed by its file inside dist/. `assets` = postAssets(): diagrams and details by slug. */
+export function buildBlogPages(profile, posts, assets = {}) {
   const pages = { [fileOf(BLOG_DIR)]: buildBlogIndex(profile, posts) };
-  for (const post of posts) pages[fileOf(postDir(post.slug))] = buildPostPage(profile, posts, post);
+  for (const post of posts) pages[fileOf(postDir(post.slug))] = buildPostPage(profile, posts, post, assets[post.slug]);
   for (const tag of allTags(posts)) pages[fileOf(tagDir(tag))] = buildTagPage(profile, posts, tag);
   return pages;
 }

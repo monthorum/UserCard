@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
-import { POST_FILES, PROJECT_FILES, evidenceFiles, render } from '../../src/entry-server.jsx';
+import { DETAIL_FILES, DIAGRAM_FILES, POST_FILES, PROJECT_FILES, evidenceFiles, render } from '../../src/entry-server.jsx';
 import { buildProjectPages, loadProjects } from '../../src/lib/projects.js';
-import { blogRedirects, buildBlogPages, loadPosts } from '../../src/lib/blog.js';
+import { blogRedirects, browserScript, buildBlogPages, loadPosts, postAssets } from '../../src/lib/blog.js';
+import interactiveSource from '../../src/lib/blogInteractive.js?raw';
+import diagramCss from '../../src/styles/blog-diagramas.css?raw';
 import { buildPrivacyPage } from '../../src/lib/privacy.js';
 import { redirectPage } from '../../src/lib/routes.js';
 import { buildHeadTags } from '../../src/lib/seo.js';
@@ -31,7 +33,7 @@ describe('entry-server (prerender del build)', () => {
       'privacidad/index.html': buildPrivacyPage(profile),
       'proteccion-de-datos/linea-de-tiempo/index.html': buildTimelinePage(profile, now),
       'versiones/index.html': buildVersionsPage(profile, changelog),
-      ...buildBlogPages(profile, posts),
+      ...buildBlogPages(profile, posts, postAssets(DIAGRAM_FILES, DETAIL_FILES)),
       ...buildProjectPages(
         profile,
         loadProjects(PROJECT_FILES, { profile, postSlugs: posts.map((p) => p.slug), files: evidenceFiles() }),
@@ -47,7 +49,16 @@ describe('entry-server (prerender del build)', () => {
     const posts = loadPosts(POST_FILES);
     expect(files['privacidad.html']).toBe(redirectPage('privacidad.html', 'privacidad/'));
     for (const [oldPath, newDir] of blogRedirects(posts)) expect(files[oldPath]).toBe(redirectPage(oldPath, newDir));
-    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + blogRedirects(posts).length); // + the CV (spec 14)
+    // + the CV (spec 14) + the script and styles of the blog figures (spec 16)
+    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + 2 + blogRedirects(posts).length);
+  });
+
+  it('spec 16: sirve el script y los estilos de las figuras del blog desde el mismo sitio', () => {
+    expect(files['blog/interactivo.js']).toBe(browserScript(interactiveSource));
+    expect(files['blog/interactivo.js']).not.toMatch(/^export /m);
+    expect(files['blog/diagramas.css']).toBe(diagramCss);
+    expect(files['llms.txt']).not.toContain('dynatrace-ley-ia-chile');
+    expect(files['sitemap.xml']).toContain('/blog/dynatrace-ley-ia-chile/</loc>');
   });
 
   it('sin argumento usa la fecha del build', () => {

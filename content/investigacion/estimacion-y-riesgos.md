@@ -43,6 +43,8 @@ Con esto se puede decir: "entre 6,7 y 10 h, con un 68 % de confianza" (E ± σ).
 
 Se prioriza por riesgo, respetando las dependencias (sin login no hay pago) y enfocando la regresión en lo que cambió.
 
+Un caso aplicado a normativa y herramientas: la [matriz de riesgos de Dynatrace frente a la ley de IA y la Ley 21.719](../dynatrace-ley-ia-chile/).
+
 ## Cuadrantes de pruebas ágiles (Brian Marick)
 
 Los popularizaron Lisa Crispin y Janet Gregory.
