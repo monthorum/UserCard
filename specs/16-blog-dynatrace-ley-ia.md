@@ -81,7 +81,32 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo del blog solo puede tener grises y esos dos colores; cualquier otro hace fallar la prueba;
      - **`CLAUDE.md` documenta la excepción**, para que la regla siga clara: blanco y negro en todo el sitio, salvo el rojo y el verde de los diagramas del blog.
 
-6. **SEO y AEO técnico** (spec 02 y `.claude/rules/seo.md`). Todo sale en el HTML prerenderizado, sin depender de JavaScript, porque los rastreadores de IA no lo ejecutan.
+6. **Cita textual, formato APA y enlace directo al texto** (pedido por Manuel el 2026-12-21). Cada afirmación con insignia "Oficial" o "Secundaria" lleva:
+   - **cita en el texto, en APA 7**, junto a la afirmación. Por ejemplo: (Ministerio de Ciencia, 2026) o (Ley N.º 21.719, 2024, art. 11);
+   - **un desplegable "Ver cita"** (`<details>`, que funciona sin JavaScript y queda en el HTML para buscadores) con:
+     - el **texto citado, entre comillas y tal como aparece** en la fuente;
+     - la **ubicación exacta**: artículo, página o sección;
+     - la **referencia APA completa**;
+     - **"Ir al texto"**: un enlace que lleva al pasaje exacto. En páginas web usa un fragmento de texto (`#:~:text=`), que el navegador resalta. En PDF usa `#page=N`. Si el navegador no admite fragmentos de texto, el enlace abre la página igual.
+   - **Límite de cada cita: fragmentos breves, de hasta 15 palabras, y una sola cita textual por fuente.**
+     - El artículo 71 B de la Ley 17.336 permite incluir fragmentos breves de una obra a título de cita, con fines de crítica, ilustración, enseñanza e investigación, siempre que se mencione su fuente, título y autor.
+     - Las demás afirmaciones que salen de una fuente ya citada llevan su ubicación exacta y su enlace "Ir al texto", sin repetir texto.
+   - **Referencias (sección 21) en APA 7:**
+     - orden alfabético y sangría francesa;
+     - con "Recuperado el … de" en las páginas que cambian, como fichas de tramitación, precios y documentación;
+     - las leyes, con su número, título oficial, fecha y Diario Oficial.
+   - **Datos:**
+     - las fuentes, con sus campos APA (autor, fecha, título, sitio, URL y fecha de consulta), en el frontmatter `sources[]`;
+     - las citas, en `content/investigacion/dynatrace-ley-ia-chile/citas.json` (id, fuente, texto, ubicación y enlace);
+     - el `.md` marca cada afirmación con el id de su cita.
+   - **Verificación de cada cita textual** (nunca de memoria):
+     - **en el build, sin red:** cada insignia "Oficial" o "Secundaria" tiene su cita; ninguna cita pasa de 15 palabras; hay una sola cita textual por fuente; y el formato APA de cada tipo de fuente (ley, minuta, página web y documentación) coincide con su caso de prueba;
+     - **con red, en un workflow aparte** (`.github/workflows/citas.yml`): un script (`npm run blog:verificar-citas`) descarga cada fuente (HTML o PDF), normaliza los espacios y comprueba que el texto citado aparece tal cual y que cada enlace responde;
+     - corre en cada PR que toque el artículo y cada semana. Si una fuente cambia o desaparece, abre un issue con la etiqueta `cita-rota`;
+     - no es un check obligatorio de `qa`, porque depende de sitios de terceros y eso volvería inestable el CI;
+     - **publicar exige ese workflow en verde.**
+
+7. **SEO y AEO técnico** (spec 02 y `.claude/rules/seo.md`). Todo sale en el HTML prerenderizado, sin depender de JavaScript, porque los rastreadores de IA no lo ejecutan.
    - **Título y descripción:**
      - `title` de hasta 60 caracteres, con la consulta principal al inicio. Por ejemplo: "Dynatrace en Chile: ley de IA y Ley 21.719 para QA";
      - `description` de 120 a 160 caracteres, que responda qué encontrará el lector;
@@ -117,9 +142,9 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
    - **Accesibilidad, que también cuenta para el SEO:** cada diagrama tiene `figcaption` y un texto alternativo. Los gráficos llevan `title` y `desc` con sus datos.
    - **Revisión con `@seo-auditor`** sobre el build, antes del PR: meta, canonical, JSON-LD, sitemap y `llms.txt`.
 
-7. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
+8. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
 
-8. **Pruebas:**
+9. **Pruebas:**
    - **Unitarias:**
      - el validador con los campos nuevos;
      - la exclusión de `llms.txt` con `review: abierta`;
@@ -156,6 +181,8 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
   - Con el hash, CI detecta cualquier SVG desactualizado.
 - **Sí: rojo y verde como acentos en los diagramas del blog** (Manuel, 2026-12-21). Es una excepción acotada a su propia regla. Solo cubre los diagramas y las insignias del blog, siempre va acompañada de una señal que no es color (trazo o texto) y queda vigilada por la prueba de colores, que admite solo esos dos tonos.
 - **No: la caja de revisión interna en el artículo.** El lector ve el resultado en el registro de validación (sección 18) y en los errores de la IA (sección 19.7).
+- **Sí: citas breves y una sola cita textual por fuente.** Copiar pasajes largos de terceros arriesga infringir derechos de autor, aunque se citen. Con la ubicación exacta y el enlace directo, el lector llega al texto completo en un clic.
+- **Sí: verificar las citas contra la fuente, con un script.** Una cita textual mal copiada es peor que ninguna. La IA no puede garantizar que una cita sea exacta, y por eso cada una se compara con el documento original.
 - **Sí: `FAQPage` aunque Google ya casi no muestre ese resultado enriquecido.** Sirve para los motores de respuesta (AEO), que lo leen como preguntas y respuestas listas para citar. Solo vale si las preguntas también se ven en la página.
 - **No: `ClaimReview`.** Es para verificar afirmaciones de otros, y aquí el análisis es propio.
 - **AEO frente a `llms.txt`:** mientras esté en revisión abierta, el artículo apuesta al AEO por la propia página (respuesta primero, preguntas frecuentes y JSON-LD), no por `llms.txt`. Al validarlo entra también ahí.
@@ -177,6 +204,10 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 - [ ] El sitemap trae `lastmod` igual a `updated`.
 - [ ] Hay enlaces internos de ida y vuelta con la línea de tiempo, la privacidad y el artículo de riesgos.
 - [ ] `@seo-auditor` no deja hallazgos abiertos.
+- [ ] Cada insignia "Oficial" o "Secundaria" tiene cita en el texto en APA, un desplegable con el texto citado, su ubicación y "Ir al texto".
+- [ ] Ninguna cita pasa de 15 palabras, y hay una sola cita textual por fuente.
+- [ ] Las referencias están en APA 7, en orden alfabético.
+- [ ] El workflow de citas está en verde: cada texto citado aparece tal cual en su fuente, y cada enlace responde.
 - [ ] `blackAndWhite.test.js` en verde: grises en todo el sitio y, en el blog, solo grises más el rojo `#e5484d` y el verde `#3fb950`.
 - [ ] Lo rojo lleva trazo segmentado, lo verde trazo continuo, y cada insignia su texto.
 - [ ] Si un bloque Mermaid cambia sin regenerar su SVG, una prueba falla.
