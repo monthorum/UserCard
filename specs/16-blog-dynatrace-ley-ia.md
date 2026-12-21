@@ -1,6 +1,7 @@
 # SPEC 16 — Artículo en revisión abierta: Dynatrace, ley de IA y datos personales
 
-> **Estado:** Borrador
+> **Estado:** Aprobado (en dos fases)
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-21 ("Apruebo en dos fases")
 > **Depende de:** SPEC 08 (blog de investigación), SPEC 02 (SEO/AEO y prerender) y SPEC 07 (datos personales y `src/lib/legal.js`)
 > **Fecha:** 2026-12-21
 > **Objetivo:** publicar en el blog un análisis propio sobre Dynatrace, el proyecto de ley de IA y la Ley 21.719, como **análisis en revisión abierta**: con versión, aviso de que puede contener errores y una forma pública y trazable de reportarlos con la fuente oficial, para que cualquiera pueda corregirlo. Incluye los diagramas interactivos de la propuesta, dentro de las reglas del sitio.
@@ -20,6 +21,15 @@ El 2026-12-21 Manuel pidió un artículo de investigación sobre lo que signific
 La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base visual de este spec.
 
 ---
+
+## Fases
+
+Manuel aprobó la spec en dos fases, para publicar antes:
+
+- **Fase 1, publicación:** puntos 1 a 5, 7, 8 y 9 del alcance. El artículo sale con insignias y enlaces a cada fuente, pero sin el desplegable de cita textual.
+- **Fase 2, citas verificadas:** el punto 6 (cita textual en APA, enlace directo al texto y workflow de verificación). Se implementa en una rama `spec-16-fase-2` después de publicar la fase 1. Mientras tanto, el aviso de revisión abierta dice que las citas textuales están en preparación.
+
+Cada fase tiene su PR a `qa`. El texto del artículo es el de la propuesta revisada del 2026-12-21. Incluye lo que se agregó después de escribir la spec: la minuta del Ministerio baja a fuente secundaria por la observación del dominio (minctci.gob.cl), y la sección 19.7 suma los puntos en contra del análisis con IA.
 
 ## Alcance
 
@@ -81,7 +91,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo del blog solo puede tener grises y esos dos colores; cualquier otro hace fallar la prueba;
      - **`CLAUDE.md` documenta la excepción**, para que la regla siga clara: blanco y negro en todo el sitio, salvo el rojo y el verde de los diagramas del blog.
 
-6. **Cita textual, formato APA y enlace directo al texto** (pedido por Manuel el 2026-12-21). Cada afirmación con insignia "Oficial" o "Secundaria" lleva:
+6. **(Fase 2) Cita textual, formato APA y enlace directo al texto** (pedido por Manuel el 2026-12-21). Cada afirmación con insignia "Oficial" o "Secundaria" lleva:
    - **cita en el texto, en APA 7**, junto a la afirmación. Por ejemplo: (Ministerio de Ciencia, 2026) o (Ley N.º 21.719, 2024, art. 11);
    - **un desplegable "Ver cita"** (`<details>`, que funciona sin JavaScript y queda en el HTML para buscadores) con:
      - el **texto citado, entre comillas y tal como aparece** en la fuente;
@@ -192,6 +202,8 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 ---
 
 ## Criterios de aceptación
+
+Los criterios de citas textuales, referencias APA y workflow de citas son de la fase 2. Los demás cierran la fase 1.
 
 - [ ] El artículo se publica en `/blog/dynatrace-ley-ia-chile/` con el aviso de revisión abierta, la versión 1.0, la vigencia y el plazo de 7 días.
 - [ ] "Reportar un error" aparece al inicio, al final y en cada sección, y abre el formulario de GitHub con el artículo y la sección ya rellenados.
