@@ -96,6 +96,10 @@ export function loadPosts(files) {
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'es'));
 }
 
+/** The visible text of inline Markdown tokens (bold, links, code…), without any markup. */
+// (join() turns a token without text, like a line break, into an empty string.)
+const plainText = (tokens) => tokens.map((t) => (t.tokens ? plainText(t.tokens) : t.text)).join('');
+
 const slugify = (text) =>
   text
     .toLowerCase()
@@ -127,8 +131,10 @@ export function renderMarkdown(markdown, { figure, afterH2, tables = false } = {
       },
       heading({ tokens, depth }) {
         const inner = this.parser.parseInline(tokens);
-        const id = slugify(inner.replace(/<[^>]+>/g, ''));
-        const after = depth === 2 && afterH2 ? afterH2(id, inner.replace(/<[^>]+>/g, '')) : '';
+        // The anchor and the section name come from the tokens' text, never from HTML with its tags stripped.
+        const text = plainText(tokens);
+        const id = slugify(text);
+        const after = depth === 2 && afterH2 ? afterH2(id, text) : '';
         return `<h${depth} id="${id}">${inner}</h${depth}>\n${after}`;
       },
       // Spec 16: Mermaid blocks become figures; anything else keeps marked's own rendering.

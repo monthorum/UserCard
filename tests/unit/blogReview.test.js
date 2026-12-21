@@ -119,6 +119,22 @@ describe('blog en revisión abierta: página (spec 16)', () => {
     expect(page.html).toContain('Reportar un error en este artículo');
   });
 
+  it('el nombre de la sección se toma del texto del título, sin marcas ni HTML', () => {
+    const names = [];
+    const html = renderMarkdown('## **Multas** y `art. 35` <script>x</script>\n\n## [Enlace](https://example.org/)', {
+      afterH2: (id, text) => names.push([id, text]) && '',
+    });
+    expect(names).toEqual([
+      ['multas-y-art-35-script-x-script', 'Multas y art. 35 <script>x</script>'],
+      ['enlace', 'Enlace'],
+    ]);
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).not.toContain('<script>');
+    const section = new URL(reportUrl(post, names[0][1])).searchParams.get('seccion');
+    expect(section).toBe('Multas y art. 35 <script>x</script>');
+    expect(badges(page.html)).not.toContain('<script>x');
+  });
+
   it('con 8 secciones o más tiene índice, que incluye las preguntas y las fuentes', () => {
     expect(page.html).toContain('<nav class="indice" aria-label="Índice" data-testid="indice">');
     expect(page.html).toContain('<li><a href="#seccion-1">Sección 1</a></li>');
