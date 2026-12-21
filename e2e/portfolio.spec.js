@@ -410,6 +410,93 @@ test.describe('Cookies y Google Analytics', () => {
     });
   }
 
+  /**
+   * Spec 15: a gtag.js stub that behaves like the real one where it matters here. It reads the dataLayer
+   * (also what arrives after it loads), follows the consent state and, for each hit with analytics granted,
+   * calls g/collect and writes _ga and _ga_<id>. Like the real one measured in issue #50, it writes them with
+   * the global `set` values only, not the ones in `config`. Cookie values are fixed placeholders.
+   */
+  async function faithfulGoogle(page, hits) {
+    const stub = `(() => {
+      const id = new URL(document.currentScript.src).searchParams.get('id');
+      const state = { granted: false, settings: {} };
+      const hit = (name) => {
+        if (!state.granted) return;
+        fetch('https://region1.google-analytics.com/g/collect?v=2&tid=' + id + '&en=' + name, { method: 'POST', mode: 'no-cors' });
+        const s = state.settings;
+        const attrs = ['path=/', s.cookie_domain && 'domain=' + s.cookie_domain, s.cookie_expires && 'max-age=' + s.cookie_expires]
+          .concat(s.cookie_flags ? s.cookie_flags.split(';') : [])
+          .filter(Boolean)
+          .join('; ');
+        document.cookie = '_ga=e2e; ' + attrs;
+        document.cookie = '_ga_' + id.slice(2) + '=e2e; ' + attrs;
+      };
+      const run = (args) => {
+        const [command, a, b] = Array.from(args);
+        if (command === 'set' && typeof a === 'object') Object.assign(state.settings, a);
+        else if (command === 'consent') state.granted = b.analytics_storage === 'granted';
+        else if (command === 'config') hit('page_view');
+        else if (command === 'event') hit(a);
+      };
+      const layer = (window.dataLayer = window.dataLayer || []);
+      layer.forEach(run);
+      const push = layer.push.bind(layer);
+      layer.push = (...items) => { items.forEach(run); return push(...items); };
+    })();`;
+    await page.route(GTAG, (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+    await page.route(COLLECT, (route) => {
+      hits.push(route.request().url());
+      return route.fulfill({ status: 204, body: '' });
+    });
+  }
+
+  test('spec 15: aceptar → rechazar → aceptar sin recargar: las _ga vuelven igual y sale un solo hit nuevo', async ({ page, context }) => {
+    const hits = [];
+    await faithfulGoogle(page, hits);
+    await page.goto('./');
+    // Only the attributes, never the value of a cookie.
+    const ga = async () =>
+      (await context.cookies())
+        .filter((c) => c.name.startsWith('_ga'))
+        .map(({ name, expires, secure, sameSite }) => ({ name, expires, secure, sameSite }))
+        .sort((a, b) => a.name.localeCompare(b.name));
+    const session = { expires: -1, secure: true, sameSite: 'Strict' };
+    const expected = [
+      { name: '_ga', ...session },
+      { name: '_ga_SRH9KVL93Y', ...session },
+    ];
+    const flip = page.getByTestId('flip-button');
+    const preferences = async (button) => {
+      await page.getByTestId('cookie-preferences').click();
+      await page.locator('#cc-main .pm').getByRole('button', { name: button }).click();
+    };
+
+    // 1. Accept in the banner: session cookies, Secure and Strict, and the page_view of the config.
+    await page.locator('#cc-main').getByRole('button', { name: 'Aceptar todo' }).first().click();
+    await expect.poll(ga).toEqual(expected);
+    await expect.poll(() => hits.length).toBe(1);
+    expect(hits[0]).toContain('en=page_view');
+
+    // 2. Reject in the preferences: the cookies go, and flipping the card sends nothing.
+    await preferences('Rechazar todo');
+    await expect.poll(ga).toEqual([]);
+    await expect(flip).toBeVisible({ timeout: 20_000 });
+    await flip.click();
+    await page.waitForTimeout(500);
+    expect(hits).toHaveLength(1);
+
+    // 3. Accept again without reloading: the cookies come back the same, with exactly one new hit.
+    await preferences('Aceptar todo');
+    await expect.poll(ga).toEqual(expected);
+    await expect.poll(() => hits.length).toBe(2);
+    expect(hits[1]).toContain('en=page_view');
+
+    // 4. With consent, flipping the card is measured.
+    await flip.click();
+    await expect.poll(() => hits.length).toBe(3);
+    expect(hits[2]).toContain('en=dar_vuelta_tarjeta');
+  });
+
   test('antes de aceptar no sale ninguna petición a Google; el banner ofrece Aceptar, Rechazar y Configurar', async ({ page }) => {
     const external = [];
     page.on('request', (req) => {

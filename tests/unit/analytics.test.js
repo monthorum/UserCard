@@ -23,6 +23,36 @@ beforeEach(() => {
 afterEach(() => analytics?.dispose());
 
 describe('createAnalytics', () => {
+  it('spec 15: aceptar → rechazar → aceptar en la misma visita deja el dataLayer en este orden', () => {
+    analytics = createAnalytics();
+    analytics.grant();
+    analytics.revoke();
+    analytics.grant();
+    const granted = { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+    const denied = { ...granted, analytics_storage: 'denied' };
+    expect(calls().map((call) => (call[0] === 'js' ? ['js'] : call))).toEqual([
+      ['consent', 'default', denied],
+      ['set', COOKIES],
+      ['consent', 'update', granted],
+      ['js'],
+      ['config', GA_ID, COOKIES],
+      ['consent', 'update', denied],
+      ['consent', 'update', granted],
+      ['event', 'page_view'],
+    ]);
+    expect(scripts()).toHaveLength(1);
+  });
+
+  it('spec 15: el primer consentimiento no manda page_view (lo manda el config) y rechazar no manda nada', () => {
+    analytics = createAnalytics();
+    analytics.grant();
+    analytics.revoke();
+    track('dar_vuelta_tarjeta', { lado: 'qr' });
+    const names = calls().map((call) => call[0] + (call[1] === 'page_view' ? ':page_view' : ''));
+    expect(names).not.toContain('event:page_view');
+    expect(calls().filter((call) => call[0] === 'event')).toEqual([]);
+  });
+
   it('sin consentimiento: todo denegado, sin script de Google y sin eventos', () => {
     analytics = createAnalytics();
     track('copiar_skills', { alcance: 'todas', cantidad: 3 });

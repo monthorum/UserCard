@@ -47,7 +47,12 @@ export function createAnalytics({ id = GA_ID, win = globalThis.window, doc = glo
     // the config carried these values: whatever writes the cookie first must already see them.
     if (!loaded) gtag('set', COOKIE_CONFIG(win));
     gtag('consent', 'update', { analytics_storage: 'granted', ...DENIED });
-    if (loaded) return;
+    // Spec 15 (issue #87): a second consent in the same visit. gtag.js only writes its cookies when it sends
+    // a hit, and revoke() deleted them, so without this the visit went unmeasured until a reload.
+    if (loaded) {
+      gtag('event', 'page_view');
+      return;
+    }
     loaded = true;
     const params = new URLSearchParams(win.location.search);
     gtag('js', new Date());

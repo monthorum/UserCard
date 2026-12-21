@@ -2,6 +2,12 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.4.0] - 2026-12-20
+
+### Nuevo
+
+- Spec 15 (issue #87): si alguien acepta, rechaza y vuelve a aceptar la analítica en la misma visita, ahora se mide sin tener que recargar: al volver a aceptar se envía un `page_view`, y con eso GA vuelve a crear las cookies de sesión. Con la analítica rechazada sigue sin enviarse nada. Suma un escenario E2E automatizado "aceptar → rechazar → aceptar" con un gtag.js falso que se porta como el real ([#88](https://github.com/monthorum/UserCard/pull/88)).
+
 ## [1.3.1] - 2026-12-20
 
 ### Correcciones
