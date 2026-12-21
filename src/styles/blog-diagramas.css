@@ -1,0 +1,530 @@
+/*
+ * Spec 16: interactive figures, review notice and error reports of the blog posts.
+ * Only grays, plus two accents allowed in this file alone (tests/unit/blackAndWhite.test.js):
+ * #e5484d for what is critical or wrong (always dashed) and #3fb950 for what is good or right (always solid).
+ */
+.post .aviso-revision {
+  border: 2px dashed #ededed;
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.25rem 0;
+}
+.post .aviso-revision p {
+  margin: 0.35rem 0;
+}
+.post .reportar {
+  font-size: 0.8rem;
+  margin: -0.4rem 0 1rem;
+}
+.post .reportar a {
+  color: #a3a3a3;
+}
+.post .indice {
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.25rem 0;
+}
+.post .indice ol {
+  margin: 0.5rem 0 0;
+  padding-left: 0;
+  list-style: none;
+  columns: 2 16rem;
+}
+.post .indice li {
+  margin: 0.2rem 0;
+  break-inside: avoid;
+}
+.post .tabla {
+  overflow-x: auto;
+  margin: 1rem 0;
+  border: 1px solid #2a2a2a;
+  border-radius: 10px;
+}
+.post .tabla table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 560px;
+  font-size: 0.9rem;
+}
+.post .tabla th,
+.post .tabla td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.65rem;
+  border-bottom: 1px solid #2a2a2a;
+}
+.post .tabla th {
+  background: #1c1c1c;
+}
+.post .faq dt {
+  font-weight: 600;
+  margin-top: 0.9rem;
+}
+.post .faq dd {
+  margin: 0.3rem 0 0;
+}
+
+/* Validation badges: told apart by text and shape; only "Oficial" carries the green accent. */
+.insignia {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  filter: grayscale(1);
+}
+.insignia.ok {
+  background: #3fb950;
+  color: #000000;
+  filter: none;
+}
+.insignia.sec {
+  border: 1px solid #ffffff;
+  color: #ffffff;
+}
+.insignia.nv {
+  border: 1px dashed #a3a3a3;
+  color: #a3a3a3;
+}
+.insignia.fix {
+  background: #3a3a3a;
+  color: #ffffff;
+  text-decoration: line-through;
+}
+.insignia.warn {
+  border: 1px dotted #ffffff;
+  color: #ffffff;
+}
+
+/* Figures */
+.figura {
+  margin: 1.5rem 0;
+  background: #141414;
+  border: 1px solid #2a2a2a;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.figura .titulo-fig {
+  color: #ffffff;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.figura .tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  border: 1px solid #a3a3a3;
+  border-radius: 999px;
+  padding: 0 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #a3a3a3;
+}
+.figura .pista {
+  color: #a3a3a3;
+  font-size: 0.8rem;
+  margin: 0.5rem 0 0;
+}
+.lienzo {
+  overflow-x: auto;
+}
+.lienzo svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100%;
+  height: auto;
+}
+[data-tip] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+[data-tip]:focus {
+  outline: none;
+}
+li[data-tip]:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+.detalle {
+  position: fixed;
+  z-index: 50;
+  max-width: min(340px, calc(100vw - 16px));
+  background: #ffffff;
+  color: #000000;
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.detalle[hidden] {
+  display: none;
+}
+.detalle strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+.detalle dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.7rem;
+  margin: 0;
+}
+.detalle dt {
+  color: #555555;
+}
+.detalle dd {
+  margin: 0;
+  font-weight: 600;
+}
+.detalle p {
+  margin: 0.5rem 0 0;
+  padding-top: 0.4rem;
+  border-top: 1px solid #dddddd;
+  color: #222222;
+}
+
+/* Flowcharts rendered by Mermaid: its colors come from these variables. */
+.diagrama svg {
+  --_mb: #1c1c1c;
+  --_nb: #ededed;
+  --_nt: #ededed;
+  --_sw: 1.5px;
+  --_ah: #8a8a8a;
+  --_l: #8a8a8a;
+  --_feb: #141414;
+  --_fel: #ededed;
+  --_ff: system-ui, sans-serif;
+  --_fs: 14px;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+.diagrama text {
+  fill: #ededed;
+}
+.diagrama .flowchart-link > path:not(.marker) {
+  stroke: #8a8a8a;
+  stroke-width: 1.5px;
+}
+.diagrama .node,
+.diagrama .flowchart-link {
+  transition: opacity 0.2s;
+}
+.diagrama.enfocado .node:not(.activo):not(.vecino) {
+  opacity: 0.28;
+}
+.diagrama.enfocado .flowchart-link:not(.activo),
+.diagrama.enfocado .edgeLabel {
+  opacity: 0.25;
+}
+.diagrama .node.activo rect,
+.diagrama .node.activo polygon {
+  stroke: #ffffff;
+  stroke-width: 3px;
+  fill: #2b2b2b;
+}
+.diagrama .flowchart-link.activo > path:not(.marker) {
+  stroke: #ffffff;
+  stroke-width: 2.5px;
+}
+.diagrama.mal .node rect,
+.diagrama.mal .node polygon {
+  stroke: #e5484d;
+  stroke-dasharray: 7 5;
+}
+.diagrama.mal .flowchart-link > path:not(.marker) {
+  stroke: #e5484d;
+  stroke-dasharray: 7 5;
+}
+.diagrama.bien .node rect,
+.diagrama.bien .node polygon {
+  stroke: #3fb950;
+  stroke-width: 2px;
+}
+.diagrama.bien .flowchart-link > path:not(.marker) {
+  stroke: #3fb950;
+}
+
+/* Line charts: good = green solid, medium = gray dotted, critical = red dashed. */
+.grafico .lienzo svg {
+  width: 100%;
+  min-width: 520px;
+  font:
+    13px system-ui,
+    sans-serif;
+  fill: #a3a3a3;
+}
+.grafico .rejilla {
+  stroke: #2a2a2a;
+}
+.grafico .serie path,
+.muestra {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.serie-0 path,
+.muestra.serie-0 {
+  stroke: #3fb950;
+  stroke-width: 2.5px;
+}
+.serie-1 path,
+.muestra.serie-1 {
+  stroke: #a3a3a3;
+  stroke-width: 2.5px;
+  stroke-dasharray: 2 5;
+}
+.serie-2 path,
+.muestra.serie-2 {
+  stroke: #e5484d;
+  stroke-width: 3.5px;
+  stroke-dasharray: 9 6;
+}
+.serie-0 circle,
+.serie-0 .fin {
+  fill: #3fb950;
+}
+.serie-1 circle,
+.serie-1 .fin {
+  fill: #a3a3a3;
+}
+.serie-2 circle,
+.serie-2 .fin {
+  fill: #e5484d;
+}
+.grafico .fin {
+  font-weight: 700;
+}
+.grafico .columna {
+  fill: transparent;
+}
+.grafico .columna.activo {
+  fill: rgba(255, 255, 255, 0.07);
+}
+.grafico circle {
+  transition: r 0.15s;
+}
+.grafico circle.activo {
+  r: 6px;
+  stroke: #0a0a0a;
+  stroke-width: 2px;
+}
+.grafico.sin-0 .serie-0,
+.grafico.sin-1 .serie-1,
+.grafico.sin-2 .serie-2 {
+  display: none;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.leyenda svg {
+  flex: none;
+}
+.leyenda button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  color: #ededed;
+  border: 1px solid #2a2a2a;
+  border-radius: 999px;
+  padding: 0.25rem 0.75rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.leyenda button[aria-pressed='false'] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.leyenda button:focus-visible {
+  outline: 2px solid #ffffff;
+}
+
+/* Donut */
+.pastel {
+  display: grid;
+  grid-template-columns: minmax(200px, 280px) 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+.pastel .titulo-fig,
+.pastel .pie-figura {
+  grid-column: 1 / -1;
+}
+.pastel svg {
+  width: 100%;
+  height: auto;
+}
+.porcion {
+  stroke: #141414;
+  stroke-width: 2;
+  transition: opacity 0.2s;
+}
+.porcion.activo {
+  stroke: #ffffff;
+  stroke-width: 3;
+}
+.pastel.enfocado .porcion:not(.activo) {
+  opacity: 0.3;
+}
+.tono-0 {
+  fill: #ededed;
+  background: #ededed;
+}
+.tono-1 {
+  fill: #bdbdbd;
+  background: #bdbdbd;
+}
+.tono-2 {
+  fill: #8f8f8f;
+  background: #8f8f8f;
+}
+.tono-3 {
+  fill: #686868;
+  background: #686868;
+}
+.tono-4 {
+  fill: #474747;
+  background: #474747;
+}
+.pastel .centro {
+  fill: #ffffff;
+  font:
+    700 26px system-ui,
+    sans-serif;
+}
+.pastel .centro-sub {
+  fill: #a3a3a3;
+  font:
+    12px system-ui,
+    sans-serif;
+}
+.leyenda-pastel {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+}
+.leyenda-pastel li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+}
+.leyenda-pastel li.activo {
+  background: #222222;
+}
+.leyenda-pastel .muestra {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.leyenda-pastel .valor {
+  color: #a3a3a3;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .pastel {
+    grid-template-columns: 1fr;
+  }
+  .pastel svg {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+}
+
+/* Timeline: past milestones solid, future ones dashed, today's marker red and dashed. */
+.linea-tiempo {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.4rem;
+  border-left: 2px solid #2a2a2a;
+}
+.linea-tiempo li {
+  position: relative;
+  padding: 0.45rem 0.6rem;
+  margin: 0.15rem 0;
+  border-radius: 8px;
+}
+.linea-tiempo li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.4rem - 7px);
+  top: 0.85rem;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ededed;
+  border: 2px solid #141414;
+}
+.linea-tiempo li.futuro::before {
+  background: #141414;
+  border: 2px dashed #ededed;
+}
+.linea-tiempo li.activo {
+  background: #222222;
+}
+.linea-tiempo time {
+  display: block;
+  font-size: 0.8rem;
+  color: #a3a3a3;
+}
+.linea-tiempo li.hoy {
+  color: #e5484d;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-top: 2px dashed #e5484d;
+  border-radius: 0;
+}
+.linea-tiempo li.hoy::before {
+  background: #e5484d;
+  border-color: #e5484d;
+}
+
+/* Entry animations, only with JavaScript and without reduced motion; --i comes from data-i. */
+.js .anim .node,
+.js .anim .porcion,
+.js .linea.anim li {
+  opacity: 0;
+  transition: opacity 0.45s;
+}
+.js .anim:not(.listo) .node,
+.js .anim:not(.listo) .porcion,
+.js .linea.anim:not(.listo) li {
+  transition-delay: calc(var(--i, 0) * 110ms);
+}
+.js .anim.visible .node,
+.js .anim.visible .porcion,
+.js .linea.anim.visible li {
+  opacity: 1;
+}
+.js .anim.visible.enfocado .node:not(.activo):not(.vecino),
+.js .anim.visible.enfocado .porcion:not(.activo) {
+  opacity: 0.28;
+}
+.js .grafico.anim .revelar {
+  transform: scaleX(0);
+  transform-origin: left;
+  transform-box: fill-box;
+  transition: transform 1.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.js .grafico.anim.visible .revelar {
+  transform: scaleX(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .anim *,
+  .js .anim .revelar {
+    transition: none;
+  }
+}
