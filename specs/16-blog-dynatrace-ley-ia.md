@@ -55,7 +55,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - actualiza `updated`;
      - agrega una fila en el registro de cambios del artículo (sección 18), con la fecha y el número del issue, sin nombres.
 
-4. **Índice automático** en los artículos con 8 o más secciones `h2`. Este tiene 21.
+4. **Índice automático** en los artículos con 8 o más secciones `h2`. Este tiene 22, con la de preguntas frecuentes.
 
 5. **Diagramas interactivos**, con el mismo comportamiento de la propuesta: detalle al pasar el cursor, al tocar y con el teclado (foco y Escape); resaltado de pasos y flechas conectados; leyenda que muestra y oculta las líneas; y animación de entrada, sin animar con `prefers-reduced-motion`. Dentro de las reglas del sitio:
    - **Flujos (7):**
@@ -81,9 +81,45 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo del blog solo puede tener grises y esos dos colores; cualquier otro hace fallar la prueba;
      - **`CLAUDE.md` documenta la excepción**, para que la regla siga clara: blanco y negro en todo el sitio, salvo el rojo y el verde de los diagramas del blog.
 
-6. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
+6. **SEO y AEO técnico** (spec 02 y `.claude/rules/seo.md`). Todo sale en el HTML prerenderizado, sin depender de JavaScript, porque los rastreadores de IA no lo ejecutan.
+   - **Título y descripción:**
+     - `title` de hasta 60 caracteres, con la consulta principal al inicio. Por ejemplo: "Dynatrace en Chile: ley de IA y Ley 21.719 para QA";
+     - `description` de 120 a 160 caracteres, que responda qué encontrará el lector;
+     - un solo `h1`, y jerarquía `h2`/`h3` sin saltos;
+     - las pruebas unitarias revisan los largos.
+   - **Respuesta primero (AEO):**
+     - cada sección `h2` abre con una o dos frases que responden su pregunta de forma directa, con fecha y norma explícitas;
+     - el resumen ejecutivo queda al inicio.
+   - **Preguntas frecuentes visibles**, en una sección "Preguntas frecuentes" antes de las referencias:
+     - 6 preguntas reales sobre el tema. Por ejemplo: "¿La ley de IA de Chile prohíbe usar Dynatrace?", "¿Desde cuándo rige la Ley 21.719?", "¿Qué plazo hay para responder una solicitud de acceso?" y "¿Sensitive Data Center cubre todos los datos?";
+     - cada respuesta empieza con la respuesta directa en una frase, tiene de 40 a 60 palabras y cita su fuente;
+     - las mismas preguntas van en el JSON-LD `FAQPage`. Una prueba exige que cada pregunta y respuesta del JSON-LD esté también visible en la página, porque Google no acepta datos marcados que el lector no ve.
+   - **JSON-LD (`@graph`):**
+     - `BlogPosting` con `dateModified` igual a `updated`, `version`, `inLanguage: es-CL`, `isAccessibleForFree`, `wordCount`, `citation` con las fuentes y `author` con `sameAs` a LinkedIn y GitHub (desde `profile.json`);
+     - `about`, con las normas como `Legislation`: Ley 21.719 y Ley 21.663, con `legislationIdentifier`, `legislationDate` y `legislationJurisdiction: CL`. Las fechas salen de `src/lib/legal.js`;
+     - `mentions` con Dynatrace como `SoftwareApplication`;
+     - `FAQPage` y `BreadcrumbList`.
+   - **Etiquetas `head`:**
+     - `canonical` absoluto;
+     - Open Graph con `article:published_time`, `article:modified_time` y `article:tag`;
+     - `robots: index, follow, max-image-preview:large`.
+   - **Imagen para compartir propia:** `og.png` de 1200 × 630, generada en el build con el título del artículo, en el estilo del sitio.
+   - **Enlaces internos:**
+     - a la línea de tiempo de la protección de datos (`/proteccion-de-datos/linea-de-tiempo/`, spec 10), donde el artículo menciona la Ley 21.719;
+     - a la política de privacidad, donde habla de derechos;
+     - a otro artículo del blog relacionado con riesgos (`estimacion-y-riesgos`);
+     - y desde esos artículos y desde el índice del blog de vuelta a este.
+   - **Sitemap:** `lastmod` igual a `updated`, para que los buscadores vean cada corrección.
+   - **Rendimiento (Core Web Vitals):**
+     - los SVG llevan `viewBox`, ancho y alto, para que no muevan la página al cargar (CLS);
+     - el módulo de los diagramas se carga con `type="module"`, solo en este artículo, y no bloquea el primer pintado;
+     - una prueba fija un tope al peso del HTML del artículo. Si los diagramas lo inflan, se optimizan los SVG.
+   - **Accesibilidad, que también cuenta para el SEO:** cada diagrama tiene `figcaption` y un texto alternativo. Los gráficos llevan `title` y `desc` con sus datos.
+   - **Revisión con `@seo-auditor`** sobre el build, antes del PR: meta, canonical, JSON-LD, sitemap y `llms.txt`.
 
-7. **Pruebas:**
+7. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
+
+8. **Pruebas:**
    - **Unitarias:**
      - el validador con los campos nuevos;
      - la exclusión de `llms.txt` con `review: abierta`;
@@ -92,6 +128,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - el generador de gráficos;
      - el hash de los SVG;
      - que cada diagrama tenga los datos de sus detalles.
+     - SEO: largos del título y la descripción, un solo `h1`, JSON-LD válido con los tipos y campos de este spec, cada pregunta del `FAQPage` visible en la página, `lastmod` igual a `updated` y el tope de peso del HTML.
    - **E2E en escritorio y móvil:**
      - detalle con mouse, teclado y toque, y cierre al tocar fuera y con Escape;
      - leyenda;
@@ -103,6 +140,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 
 - **La validación por especialistas** (sección 19.8 del artículo). La coordina Manuel con sus revisores. Al cerrarla, un PR `fix-*` cambia `review` a `validada` y decide si el artículo entra en `llms.txt`.
 - **Comentarios en el sitio.** Necesitarían un servicio de terceros, y la CSP no lo permite.
+- **Search Console y el `robots.txt` de la raíz del dominio.** Son tareas pendientes de Manuel (repo `monthorum.github.io`). Sin ellas el artículo se indexa igual, pero más lento y sin medición.
 - **Un evento de Analytics para los clics en "Reportar un error".** Sería un dato nuevo, que no hace falta para corregir.
 - Cambios en los otros artículos, salvo el índice automático, si llegan a 8 secciones.
 
@@ -118,6 +156,9 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
   - Con el hash, CI detecta cualquier SVG desactualizado.
 - **Sí: rojo y verde como acentos en los diagramas del blog** (Manuel, 2026-12-21). Es una excepción acotada a su propia regla. Solo cubre los diagramas y las insignias del blog, siempre va acompañada de una señal que no es color (trazo o texto) y queda vigilada por la prueba de colores, que admite solo esos dos tonos.
 - **No: la caja de revisión interna en el artículo.** El lector ve el resultado en el registro de validación (sección 18) y en los errores de la IA (sección 19.7).
+- **Sí: `FAQPage` aunque Google ya casi no muestre ese resultado enriquecido.** Sirve para los motores de respuesta (AEO), que lo leen como preguntas y respuestas listas para citar. Solo vale si las preguntas también se ven en la página.
+- **No: `ClaimReview`.** Es para verificar afirmaciones de otros, y aquí el análisis es propio.
+- **AEO frente a `llms.txt`:** mientras esté en revisión abierta, el artículo apuesta al AEO por la propia página (respuesta primero, preguntas frecuentes y JSON-LD), no por `llms.txt`. Al validarlo entra también ahí.
 - **Sí: plazo de 7 días para revisar cada reporte.** Hace creíble la revisión abierta. Si Manuel prefiere otro plazo, se cambia en el texto del aviso.
 
 ---
@@ -127,9 +168,15 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 - [ ] El artículo se publica en `/blog/dynatrace-ley-ia-chile/` con el aviso de revisión abierta, la versión 1.0, la vigencia y el plazo de 7 días.
 - [ ] "Reportar un error" aparece al inicio, al final y en cada sección, y abre el formulario de GitHub con el artículo y la sección ya rellenados.
 - [ ] El artículo no aparece en `llms.txt`, pero sí en el sitemap y en el índice del blog.
-- [ ] El índice automático lista las 21 secciones.
+- [ ] El índice automático lista las 22 secciones.
 - [ ] Los 7 flujos, los 2 gráficos de líneas, la dona y la línea de tiempo muestran su detalle con mouse, teclado y toque, en escritorio y en móvil.
 - [ ] Cero violaciones de CSP y sin desborde horizontal en móvil.
+- [ ] El `title` tiene hasta 60 caracteres, la `description` de 120 a 160, y hay un solo `h1`.
+- [ ] El JSON-LD trae `BlogPosting` (con `dateModified`, `version` y `citation`), `Legislation`, `SoftwareApplication`, `FAQPage` y `BreadcrumbList`, y cada pregunta del `FAQPage` se ve en la página.
+- [ ] La imagen para compartir es propia, de 1200 × 630.
+- [ ] El sitemap trae `lastmod` igual a `updated`.
+- [ ] Hay enlaces internos de ida y vuelta con la línea de tiempo, la privacidad y el artículo de riesgos.
+- [ ] `@seo-auditor` no deja hallazgos abiertos.
 - [ ] `blackAndWhite.test.js` en verde: grises en todo el sitio y, en el blog, solo grises más el rojo `#e5484d` y el verde `#3fb950`.
 - [ ] Lo rojo lleva trazo segmentado, lo verde trazo continuo, y cada insignia su texto.
 - [ ] Si un bloque Mermaid cambia sin regenerar su SVG, una prueba falla.
