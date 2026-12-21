@@ -426,6 +426,18 @@ button.button {
   --cc-footer-border-color: #2a2a2a;
 }
 
+/*
+ * Issue #98: in Chrome 161 the preferences panel stayed on screen after Escape, because its fade-out
+ * (a transition of visibility) did not finish. When the panel is not open it is hidden at once, with no
+ * transition; opening it keeps its animation.
+ */
+html:not(.show--preferences) #cc-main .cc--anim .pm,
+html:not(.show--preferences) #cc-main .cc--anim .pm-overlay {
+  transition: none;
+  visibility: hidden;
+  opacity: 0;
+}
+
 .link-button {
   padding: 0;
   border: 0;
