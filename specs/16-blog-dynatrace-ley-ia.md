@@ -102,6 +102,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
    - **Verificación de cada cita textual** (nunca de memoria):
      - **en el build, sin red:** cada insignia "Oficial" o "Secundaria" tiene su cita; ninguna cita pasa de 15 palabras; hay una sola cita textual por fuente; y el formato APA de cada tipo de fuente (ley, minuta, página web y documentación) coincide con su caso de prueba;
      - **con red, en un workflow aparte** (`.github/workflows/citas.yml`): un script (`npm run blog:verificar-citas`) descarga cada fuente (HTML o PDF), normaliza los espacios y comprueba que el texto citado aparece tal cual y que cada enlace responde;
+     - además registra la cadena de redirecciones de cada fuente oficial. Avisa si el dominio final no es el que publica gob.cl ni el del Congreso o el Diario Oficial. Es el caso de la minuta del MinCTCI: gob.cl publica minciencia.gob.cl, que redirige a minctci.gob.cl;
      - corre en cada PR que toque el artículo y cada semana. Si una fuente cambia o desaparece, abre un issue con la etiqueta `cita-rota`;
      - no es un check obligatorio de `qa`, porque depende de sitios de terceros y eso volvería inestable el CI;
      - **publicar exige ese workflow en verde.**
