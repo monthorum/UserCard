@@ -1,6 +1,6 @@
 # SPEC 16 — Artículo en revisión abierta: Dynatrace, ley de IA y datos personales
 
-> **Estado:** Aprobado (en dos fases)
+> **Estado:** Aprobado (en dos fases) · **Fase 1 implementada** el 2026-12-21 (PR a `qa`); fase 2 pendiente
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-21 ("Apruebo en dos fases")
 > **Depende de:** SPEC 08 (blog de investigación), SPEC 02 (SEO/AEO y prerender) y SPEC 07 (datos personales y `src/lib/legal.js`)
 > **Fecha:** 2026-12-21
@@ -72,7 +72,7 @@ Cada fase tiene su PR a `qa`. El texto del artículo es el de la propuesta revis
      - se pasan de Mermaid a SVG con un script, `npm run blog:diagramas`, que usa Mermaid como dependencia de desarrollo y el Chromium que ya instala Playwright;
      - los SVG se guardan en el repo, en `content/investigacion/dynatrace-ley-ia-chile/diagramas/`, **sin `<style>` ni atributos `style`**, porque la CSP es `style-src 'self'`. Los estilos van a la hoja de estilos del sitio;
      - cada SVG guarda el hash de su bloque Mermaid. Una prueba unitaria falla si el bloque del `.md` cambió y el SVG no se regeneró.
-   - **Gráficos de líneas, de dona y línea de tiempo:** los genera el build con código propio (`src/lib/blogCharts.js`), a partir de los datos del artículo. Son deterministas y no necesitan navegador.
+   - **Gráficos de líneas, de dona y línea de tiempo:** los genera el build con código propio (`src/lib/blogFigures.js`, que también arma las figuras de los diagramas), a partir de los datos del artículo. Son deterministas y no necesitan navegador.
    - **Datos de cada detalle:** en `content/investigacion/dynatrace-ley-ia-chile/detalles.json`. Todo sale de las tablas del mismo artículo. El validador exige que cada elemento interactivo tenga sus datos.
    - **JavaScript:**
      - un módulo `src/lib/blogInteractive.js`, servido como archivo del mismo sitio, sin scripts en línea;
@@ -139,7 +139,7 @@ Cada fase tiene su PR a `qa`. El texto del artículo es el de la propuesta revis
      - `canonical` absoluto;
      - Open Graph con `article:published_time`, `article:modified_time` y `article:tag`;
      - `robots: index, follow, max-image-preview:large`.
-   - **Imagen para compartir propia:** `og.png` de 1200 × 630, generada en el build con el título del artículo, en el estilo del sitio.
+   - **Imagen para compartir propia:** `og.png` de 1200 × 630, con el título del artículo, en el estilo del sitio. La genera una vez el script `npm run blog:og` (usa el Chromium de Playwright, como `blog:diagramas`) y queda en `public/blog/<slug>/og.png`; el build no abre un navegador.
    - **Enlaces internos:**
      - a la línea de tiempo de la protección de datos (`/proteccion-de-datos/linea-de-tiempo/`, spec 10), donde el artículo menciona la Ley 21.719;
      - a la política de privacidad, donde habla de derechos;
@@ -244,3 +244,9 @@ El enlace "Reportar un error" lleva a GitHub, un sitio de terceros con su propia
 - **El contenido legal puede quedar desactualizado.** El proyecto de ley tiene urgencia de discusión inmediata. Lo mitigan la fecha de vigencia visible, la prueba de fechas legales y los reportes.
 - **Mermaid como dependencia de desarrollo** puede generar alertas en `npm audit`. Si aparece una alerta sin arreglo, se fija la versión o se ejecuta el script con `npx`, sin dejarla en `package.json`.
 - **Nadie reporta errores.** Por eso la revisión por especialistas de la sección 19.8 sigue pendiente aunque el artículo esté publicado.
+
+## Cambios durante la implementación
+
+- **2026-12-21, fase 1.** Dos ajustes de forma, sin cambiar el alcance:
+  - los gráficos viven en `src/lib/blogFigures.js` (no `blogCharts.js`), porque el mismo módulo arma las figuras de los diagramas;
+  - la imagen para compartir la genera `npm run blog:og` y se versiona, igual que los SVG de los diagramas: generarla en el build obligaría a abrir un navegador en cada build.
