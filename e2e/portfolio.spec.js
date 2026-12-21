@@ -635,6 +635,7 @@ test.describe('Blog de investigación QA', () => {
   const SLUGS = [
     'ariane-5',
     'caja-blanca-y-experiencia',
+    'dynatrace-ley-ia-chile',
     'estimacion-y-riesgos',
     'niveles-y-defectos',
     'siete-principios',
@@ -690,13 +691,20 @@ test.describe('Blog de investigación QA', () => {
     });
   });
 
-  test('el sitemap y llms.txt incluyen el blog y cada artículo', async ({ request, baseURL }) => {
+  // Spec 16: a post in open review stays in the sitemap but out of llms.txt until a specialist validates it.
+  const IN_REVIEW = ['dynatrace-ley-ia-chile'];
+
+  test('el sitemap incluye el blog y cada artículo; llms.txt, cada uno salvo los que están en revisión abierta', async ({
+    request,
+    baseURL,
+  }) => {
     const sitemap = await (await request.get(new URL('sitemap.xml', baseURL).href)).text();
     const llms = await (await request.get(new URL('llms.txt', baseURL).href)).text();
     expect(sitemap).toContain('<loc>https://monthorum.github.io/UserCard/blog/</loc>');
     for (const slug of SLUGS) {
       expect(sitemap).toContain(`<loc>https://monthorum.github.io/UserCard/blog/${slug}/</loc>`);
-      expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}/`);
+      if (IN_REVIEW.includes(slug)) expect(llms).not.toContain(`/blog/${slug}/`);
+      else expect(llms).toContain(`https://monthorum.github.io/UserCard/blog/${slug}/`);
     }
     expect(sitemap).not.toContain('.html');
     expect(sitemap).not.toContain('etiqueta');
@@ -801,7 +809,7 @@ test.describe('Línea de tiempo y rutas limpias', () => {
       if (refresh) queue.push(new URL(refresh[1], url).href);
     }
     expect(broken).toEqual([]);
-    expect(listed).toHaveLength(14);
+    expect(listed).toHaveLength(15); // + the post in open review (spec 16)
     for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });

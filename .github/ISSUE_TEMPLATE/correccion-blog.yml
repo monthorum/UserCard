@@ -1,0 +1,53 @@
+# Spec 16: how anyone reports an error in a blog post in open review, with the official source.
+name: Corrección de un artículo del blog
+description: Reporta un dato incorrecto o desactualizado en un análisis del blog, con la fuente oficial que lo corrige.
+title: 'Corrección: '
+labels: [correccion-blog]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por revisar el análisis. Este formulario es **público**: no escribas correos, teléfonos, RUT ni datos de otras personas.
+        Si prefieres escribir en privado, usa el contacto de la página de privacidad del sitio.
+        Reviso cada reporte en un plazo de 7 días y cada corrección queda en el registro de cambios del artículo.
+  - type: input
+    id: articulo
+    attributes:
+      label: Artículo
+      description: Dirección del artículo (el enlace "Reportar un error" la completa solo).
+    validations:
+      required: true
+  - type: input
+    id: seccion
+    attributes:
+      label: Sección
+      description: Título de la sección donde está el error.
+  - type: textarea
+    id: afirmacion
+    attributes:
+      label: Qué dice el artículo
+      description: Copia la frase o el dato que crees incorrecto.
+    validations:
+      required: true
+  - type: input
+    id: fuente_oficial
+    attributes:
+      label: Fuente oficial
+      description: Enlace a la fuente oficial que lo corrige (Diario Oficial, BCN, Senado, Cámara, documentación del proveedor…).
+      placeholder: https://
+    validations:
+      required: true
+  - type: textarea
+    id: correccion
+    attributes:
+      label: Qué debería decir
+      description: La corrección, y si puedes, el texto exacto de la fuente que la respalda.
+    validations:
+      required: true
+  - type: checkboxes
+    id: datos
+    attributes:
+      label: Datos personales
+      options:
+        - label: No incluyo datos personales de terceros en este reporte.
+          required: true
