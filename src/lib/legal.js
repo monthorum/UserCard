@@ -160,6 +160,25 @@ export const HISTORY_LAWS = [
   },
 ];
 
+/**
+ * Rules a blog post can say it is about (spec 16): its JSON-LD `about` lists them as Legislation, so their
+ * dates live here and not in the post. `date` is the Diario Oficial publication.
+ */
+export const BLOG_LEGISLATION = {
+  'ley-21719': {
+    name: 'Ley 21.719, de protección de datos personales',
+    identifier: 'Ley N.º 21.719',
+    date: '2024-12-13',
+    url: 'https://www.bcn.cl/leychile/navegar?idNorma=1209272',
+  },
+  'ley-21663': {
+    name: 'Ley 21.663, Marco de Ciberseguridad',
+    identifier: 'Ley N.º 21.663',
+    date: '2024-04-08',
+    url: 'https://www.bcn.cl/leychile/navegar?idNorma=1202434',
+  },
+};
+
 /** Every official link the site cites: the monthly check (scripts/legal-check.js) tries them all. */
 export const LEGAL_LINKS = [...LAWS, ...HISTORY_LAWS];
 
