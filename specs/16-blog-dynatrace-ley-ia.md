@@ -68,12 +68,14 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - un módulo `src/lib/blogInteractive.js`, servido como archivo del mismo sitio, sin scripts en línea;
      - se carga solo en los artículos con diagramas;
      - tiene 100 % de cobertura en Vitest (jsdom) y pruebas E2E.
-   - **Blanco y negro**, sin el rojo de la propuesta:
-     - en los gráficos, el escenario crítico es una línea blanca segmentada y más gruesa, el medio va punteado en gris y el bueno, continuo;
-     - el flujo incorrecto lleva borde segmentado;
-     - la marca "Hoy" es una línea blanca segmentada;
-     - las insignias de colores se muestran en escala de grises;
-     - `tests/unit/blackAndWhite.test.js` revisa también los estilos nuevos.
+   - **Colores como en la propuesta: una excepción a la regla de blanco y negro**, decidida por Manuel en el chat el 2026-12-21 ("dejar los colores"):
+     - **un solo color de acento, rojo (`#e5484d`), y solo en los diagramas del blog.** Marca lo crítico o incorrecto: la línea del escenario crítico, el flujo incorrecto y la marca "Hoy";
+     - **el rojo nunca va solo:** siempre lleva trazo segmentado. Así se distingue también sin ver colores (daltonismo o impresión en blanco y negro);
+     - en los gráficos, el escenario medio va punteado en gris y el bueno, continuo en blanco;
+     - las insignias se muestran en escala de grises, como en la propuesta;
+     - los estilos de los diagramas viven en un archivo propio (`src/styles/blog-diagramas.css`);
+     - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo de diagramas solo puede tener grises y ese rojo; cualquier otro color hace fallar la prueba;
+     - **`CLAUDE.md` documenta la excepción**, para que la regla siga siendo clara: blanco y negro en todo el sitio, salvo el acento rojo de los diagramas del blog.
 
 6. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
 
@@ -110,7 +112,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
   - Mermaid desde un CDN rompe la CSP.
   - Generarlos en cada build sumaría un navegador al build y a CI.
   - Con el hash, CI detecta cualquier SVG desactualizado.
-- **No: rojo en los gráficos.** La regla de blanco y negro no se negocia. El escenario crítico se distingue por el trazo segmentado y el grosor, igual que en el resto del sitio.
+- **Sí: rojo como único acento en los diagramas del blog** (Manuel, 2026-12-21). Es una excepción acotada a su propia regla. Solo cubre los diagramas, se acompaña siempre de trazo segmentado y queda vigilada por la prueba de colores, que admite solo ese tono.
 - **No: la caja de revisión interna en el artículo.** El lector ve el resultado en el registro de validación (sección 18) y en los errores de la IA (sección 19.7).
 - **Sí: plazo de 7 días para revisar cada reporte.** Hace creíble la revisión abierta. Si Manuel prefiere otro plazo, se cambia en el texto del aviso.
 
@@ -124,7 +126,8 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 - [ ] El índice automático lista las 21 secciones.
 - [ ] Los 7 flujos, los 2 gráficos de líneas, la dona y la línea de tiempo muestran su detalle con mouse, teclado y toque, en escritorio y en móvil.
 - [ ] Cero violaciones de CSP y sin desborde horizontal en móvil.
-- [ ] Solo se usan grises: `blackAndWhite.test.js` en verde.
+- [ ] `blackAndWhite.test.js` en verde: grises en todo el sitio y, en los diagramas del blog, solo grises más el rojo `#e5484d`.
+- [ ] Todo lo que va en rojo también lleva trazo segmentado.
 - [ ] Si un bloque Mermaid cambia sin regenerar su SVG, una prueba falla.
 - [ ] Si `LEY_21719_VIGENCIA` cambia, la prueba de fechas legales del artículo falla.
 - [ ] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
