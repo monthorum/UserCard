@@ -24,6 +24,9 @@ test.describe('Artículo en revisión abierta (spec 16)', () => {
     await page.goto(URL_POST);
     await expect(page.getByTestId('aviso-revision')).toContainText('Análisis en revisión abierta · v1.0');
     await expect(page.getByTestId('indice').getByRole('link')).toHaveCount(23);
+    await expect(page.getByTestId('ficha')).toContainText('Manuel Mendoza Tapia');
+    await expect(page.getByTestId('ficha-version')).toHaveText('1.0');
+    await expect(page.getByTestId('ficha')).toContainText('Cómo citar (APA)');
     const report = page.getByTestId('reportar');
     expect(await report.count()).toBeGreaterThan(20);
     const href = new URL(await report.first().getAttribute('href'));

@@ -6,6 +6,10 @@ date: 2026-12-21
 updated: 2026-12-21
 version: '1.0'
 review: abierta
+changes:
+  - version: '1.0'
+    date: 2026-12-21
+    note: 'Primera publicación en revisión abierta, con 8 correcciones registradas antes de publicar (sección 18).'
 tags: [normativa, ia, datos-personales, observabilidad, riesgos]
 aiAssisted: true
 image: og.png

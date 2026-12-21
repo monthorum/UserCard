@@ -78,6 +78,17 @@ function validateReview(meta, file) {
     errors.push(`${file}: "mentions" debe ser una lista con name y url https`);
   if (meta.image !== undefined && !/^[a-z0-9-]+\.png$/.test(meta.image))
     errors.push(`${file}: "image" debe ser un .png de la carpeta del artículo`);
+  const change = (c) => /^\d+\.\d+$/.test(String(c?.version)) && DATE.test(c?.date ?? '') && c.date >= meta.date && isText(c?.note);
+  if (
+    meta.changes !== undefined &&
+    !(
+      Array.isArray(meta.changes) &&
+      meta.changes.length > 0 &&
+      meta.changes.every(change) &&
+      String(meta.changes[0].version) === String(meta.version)
+    )
+  )
+    errors.push(`${file}: "changes" debe ser una lista con version, date y note, y empezar por la versión actual`);
   return errors;
 }
 
@@ -213,7 +224,14 @@ export function headTags({
   ].join('\n    ');
 }
 
-export const author = (profile) => ({ '@type': 'Person', '@id': `${SITE_URL}#manuel`, name: profile.name, url: SITE_URL });
+export const author = (profile) => ({
+  '@type': 'Person',
+  '@id': `${SITE_URL}#manuel`,
+  name: profile.name,
+  url: SITE_URL,
+  jobTitle: profile.title,
+  sameAs: [profile.contact?.linkedin, profile.contact?.github].filter(Boolean),
+});
 
 export const breadcrumb = (items) => ({
   '@type': 'BreadcrumbList',
@@ -327,6 +345,40 @@ export function reportUrl(post, section = '') {
 }
 const reportLink = (post, section, text = 'Reportar un error en esta sección') =>
   `<p class="reportar"><a href="${escapeHtml(reportUrl(post, section))}" target="_blank" rel="noopener noreferrer" data-testid="reportar">${text}</a></p>\n`;
+
+/** Spec 16: "Mendoza Tapia, M." from "Manuel Mendoza Tapia", for the APA reference. */
+const apaAuthor = (name) => {
+  const [first, ...rest] = name.split(' ');
+  return `${rest.join(' ')}, ${first[0]}.`;
+};
+
+/** Spec 16: the sheet of a post in review: author, version, dates, state, how to cite it and its versions. */
+export function documentSheet(profile, post) {
+  const version = String(post.version ?? '1.0');
+  const modified = post.updated ?? post.date;
+  const year = post.date.slice(0, 4);
+  const day = longDate(post.date).replace(` de ${year}`, '');
+  const cite = `${apaAuthor(profile.name)} (${year}, ${day}). <em>${escapeHtml(post.title)}</em> (versión ${escapeHtml(version)}). Blog de investigación QA. ${absolute(postDir(post.slug))}`;
+  const link = (href, text) => `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+  const history = (post.changes ?? [])
+    .map(
+      (c) =>
+        `<li><strong>v${escapeHtml(String(c.version))}</strong> · <time datetime="${c.date}">${longDate(c.date)}</time>: ${escapeHtml(c.note)}</li>`,
+    )
+    .join('');
+  return `<section class="ficha" aria-labelledby="ficha-titulo" data-testid="ficha">
+<h2 id="ficha-titulo">Ficha del documento</h2>
+<dl>
+<dt>Autor</dt><dd>${escapeHtml(profile.name)}, ${escapeHtml(profile.title)} · ${link(profile.contact.linkedin, 'LinkedIn')} · ${link(profile.contact.github, 'GitHub')}</dd>
+<dt>Versión</dt><dd data-testid="ficha-version">${escapeHtml(version)}</dd>
+<dt>Publicado</dt><dd><time datetime="${post.date}">${longDate(post.date)}</time></dd>
+<dt>Actualizado</dt><dd><time datetime="${modified}">${longDate(modified)}</time></dd>
+<dt>Estado</dt><dd>${post.review === 'abierta' ? 'Revisión abierta: puede contener errores' : 'Validado por especialistas'}</dd>
+<dt>Cómo citar (APA)</dt><dd class="cita">${cite}</dd>
+</dl>
+${history ? `<details><summary>Historial de versiones</summary><ol class="versiones">${history}</ol></details>\n` : ''}</section>
+`;
+}
 
 /** Spec 16: posts with this many sections or more get an index at the top. */
 export const INDEX_MIN_SECTIONS = 8;
@@ -462,7 +514,7 @@ ${post.review ? reportLink(post, 'Preguntas frecuentes') : ''}<dl>${faq.map((f) 
 <p class="muted">Por ${escapeHtml(profile.name)} · <time datetime="${post.date}">${longDate(post.date)}</time>${post.updated && post.updated !== post.date ? ` · actualizado el <time datetime="${post.updated}">${longDate(post.updated)}</time>` : ''}</p>
 ${tagLinks(post.tags, dir)}
 </header>
-${notice}${indexHtml}${content}
+${notice}${post.review ? documentSheet(profile, post) : ''}${indexHtml}${content}
 ${faqHtml}<section class="sources" id="fuentes"><h2>Fuentes</h2><ul>
 ${sources}
 </ul></section>

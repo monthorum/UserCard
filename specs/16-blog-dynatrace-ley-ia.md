@@ -249,4 +249,5 @@ El enlace "Reportar un error" lleva a GitHub, un sitio de terceros con su propia
 
 - **2026-12-21, fase 1.** Dos ajustes de forma, sin cambiar el alcance:
   - los gráficos viven en `src/lib/blogFigures.js` (no `blogCharts.js`), porque el mismo módulo arma las figuras de los diagramas;
+  - **ficha del documento** (pedido por Manuel en el chat el 2026-12-21: "agregarle una versión al blog o documento" y "agrega el autor"): bajo el aviso, una ficha con autor (nombre, cargo, LinkedIn y GitHub desde `profile.json`), versión, fechas, estado, cómo citar en APA e historial de versiones (campo `changes` del frontmatter, validado: la primera entrada debe ser la versión actual). El `author` del JSON-LD suma `jobTitle` y `sameAs`;
   - la imagen para compartir la genera `npm run blog:og` y se versiona, igual que los SVG de los diagramas: generarla en el build obligaría a abrir un navegador en cada build.

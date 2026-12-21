@@ -4,6 +4,7 @@ import profile from '../../src/data/profile.json';
 import { DETAIL_FILES, DIAGRAM_FILES, POST_FILES } from '../../src/entry-server.jsx';
 import {
   BADGES,
+  documentSheet,
   INDEX_MIN_SECTIONS,
   badges,
   browserScript,
@@ -43,6 +44,10 @@ const review = {
   legislation: ['ley-21719'],
   mentions: [{ name: 'Dynatrace', url: 'https://www.dynatrace.com/' }],
   faq: [{ q: '¿Qué cambia?', a: 'La ley <nueva>.' }],
+  changes: [
+    { version: '1.1', date: '2026-12-22', note: 'Corrige <una> fecha.' },
+    { version: '1.0', date: '2026-12-21', note: 'Primera versión.' },
+  ],
 };
 const without = (meta, key) => Object.fromEntries(Object.entries(meta).filter(([k]) => k !== key));
 const errorsOf = (meta, body) => validatePost(parsePost(file(meta, body), 'x.md'));
@@ -78,6 +83,14 @@ describe('blog en revisión abierta: validación (spec 16)', () => {
     [{ mentions: [null] }, '"mentions" debe ser una lista'],
     [{ mentions: 'x' }, '"mentions" debe ser una lista'],
     [{ image: '../og.png' }, '"image" debe ser un .png de la carpeta del artículo'],
+    [{ changes: [] }, '"changes" debe ser una lista con version, date y note, y empezar por la versión actual'],
+    [{ changes: 'x' }, '"changes" debe ser una lista'],
+    [{ changes: [null] }, '"changes" debe ser una lista'],
+    [{ changes: [{ version: '1.0', date: '2026-12-21', note: 'x' }] }, '"changes" debe ser una lista'],
+    [{ changes: [{ version: 'uno', date: '2026-12-21', note: 'x' }] }, '"changes" debe ser una lista'],
+    [{ changes: [{ version: '1.1', date: '2026-12-01', note: 'x' }] }, '"changes" debe ser una lista'],
+    [{ changes: [{ version: '1.1', note: 'x' }] }, '"changes" debe ser una lista'],
+    [{ changes: [{ version: '1.1', date: '2026-12-22' }] }, '"changes" debe ser una lista'],
   ])('rechaza %j', (change, message) => {
     expect(errorsOf({ ...review, ...change }).join('\n')).toContain(message);
   });
@@ -101,8 +114,33 @@ describe('blog en revisión abierta: página (spec 16)', () => {
     expect(page.html).toContain('plazo de 7 días');
     expect(page.html).toContain('<a href="../../privacidad/">contacto del sitio</a>');
     expect(page.html).toContain('actualizado el <time datetime="2026-12-22">');
-    const sinVersion = loadPosts({ 'a.md': file(without(review, 'version'), BODY) });
+    const sinVersion = loadPosts({ 'a.md': file(without(without(review, 'version'), 'changes'), BODY) });
     expect(buildPostPage(profile, sinVersion, sinVersion[0]).html).toContain('revisión abierta · v1.0 ·');
+  });
+
+  it('la ficha del documento muestra autor, versión, fechas, estado, cómo citar y el historial', () => {
+    expect(page.html).toContain('<section class="ficha" aria-labelledby="ficha-titulo" data-testid="ficha">');
+    expect(page.html).toContain(
+      `<dd>${profile.name}, ${profile.title} · <a href="${profile.contact.linkedin}" target="_blank" rel="noopener noreferrer">LinkedIn</a>`,
+    );
+    expect(page.html).toContain('<dd data-testid="ficha-version">1.1</dd>');
+    expect(page.html).toContain('<dt>Estado</dt><dd>Revisión abierta: puede contener errores</dd>');
+    expect(page.html).toContain(
+      '<dd class="cita">Mendoza Tapia, M. (2026, 21 de diciembre). <em>Un análisis</em> (versión 1.1). Blog de investigación QA. https://monthorum.github.io/UserCard/blog/analisis/</dd>',
+    );
+    expect(page.html).toContain(
+      '<li><strong>v1.1</strong> · <time datetime="2026-12-22">22 de diciembre de 2026</time>: Corrige &lt;una&gt; fecha.</li>',
+    );
+    const validated = documentSheet(profile, { ...base, review: 'validada' });
+    expect(validated).toContain('<dd data-testid="ficha-version">1.0</dd>');
+    expect(validated).toContain('Validado por especialistas');
+    expect(validated).not.toContain('Historial de versiones');
+    const [article] = jsonLd(page.head);
+    expect(article.author).toMatchObject({
+      name: profile.name,
+      jobTitle: profile.title,
+      sameAs: [profile.contact.linkedin, profile.contact.github],
+    });
   });
 
   it('cada sección tiene su enlace para reportar un error, con el artículo y la sección ya llenos', () => {

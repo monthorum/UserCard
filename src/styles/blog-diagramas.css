@@ -528,3 +528,56 @@ li[data-tip]:focus-visible {
     transition: none;
   }
 }
+
+/* Spec 16: the document sheet (author, version, dates, how to cite). */
+.post .ficha {
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  padding: 0.9rem 1.1rem;
+  margin: 1.2rem 0;
+}
+.post .ficha h2 {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+.post .ficha dl {
+  display: grid;
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  margin: 0;
+}
+.post .ficha dt {
+  color: #a3a3a3;
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.post .ficha dd {
+  margin: 0;
+  padding: 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.post .ficha details {
+  margin-top: 0.7rem;
+}
+.post .ficha summary {
+  cursor: pointer;
+  color: #d4d4d4;
+}
+.post .ficha .versiones {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+@media (max-width: 520px) {
+  .post .ficha dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post .ficha dl {
+    gap: 0.1rem;
+  }
+  .post .ficha dd {
+    margin-bottom: 0.55rem;
+  }
+}
