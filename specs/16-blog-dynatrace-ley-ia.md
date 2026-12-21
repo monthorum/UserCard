@@ -68,14 +68,18 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
      - un módulo `src/lib/blogInteractive.js`, servido como archivo del mismo sitio, sin scripts en línea;
      - se carga solo en los artículos con diagramas;
      - tiene 100 % de cobertura en Vitest (jsdom) y pruebas E2E.
-   - **Colores como en la propuesta: una excepción a la regla de blanco y negro**, decidida por Manuel en el chat el 2026-12-21 ("dejar los colores"):
-     - **un solo color de acento, rojo (`#e5484d`), y solo en los diagramas del blog.** Marca lo crítico o incorrecto: la línea del escenario crítico, el flujo incorrecto y la marca "Hoy";
-     - **el rojo nunca va solo:** siempre lleva trazo segmentado. Así se distingue también sin ver colores (daltonismo o impresión en blanco y negro);
-     - en los gráficos, el escenario medio va punteado en gris y el bueno, continuo en blanco;
-     - las insignias se muestran en escala de grises, como en la propuesta;
-     - los estilos de los diagramas viven en un archivo propio (`src/styles/blog-diagramas.css`);
-     - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo de diagramas solo puede tener grises y ese rojo; cualquier otro color hace fallar la prueba;
-     - **`CLAUDE.md` documenta la excepción**, para que la regla siga siendo clara: blanco y negro en todo el sitio, salvo el acento rojo de los diagramas del blog.
+   - **Colores de acento: una excepción a la regla de blanco y negro**, decidida por Manuel en el chat el 2026-12-21 ("dejar los colores" y "verde igual"):
+     - **dos colores de acento, y solo en los diagramas y las insignias del blog:**
+       - **rojo (`#e5484d`)** para lo crítico o incorrecto: la línea del escenario crítico, el flujo incorrecto y la marca "Hoy";
+       - **verde (`#3fb950`)** para lo bueno o correcto: la línea del escenario bueno, el flujo correcto y la insignia "Oficial";
+     - **el color nunca va solo, porque rojo y verde son el par que más confunde el daltonismo:**
+       - el rojo siempre lleva trazo segmentado y el verde, trazo continuo;
+       - las insignias llevan su texto ("Oficial", "Corregido") además del color;
+       - así todo se distingue también sin ver colores o impreso en blanco y negro;
+     - el escenario medio va punteado en gris, y las demás insignias siguen en gris;
+     - los estilos viven en un archivo propio (`src/styles/blog-diagramas.css`);
+     - **`tests/unit/blackAndWhite.test.js` se amplía, no se desactiva.** El resto del sitio sigue revisado solo en grises. El archivo del blog solo puede tener grises y esos dos colores; cualquier otro hace fallar la prueba;
+     - **`CLAUDE.md` documenta la excepción**, para que la regla siga clara: blanco y negro en todo el sitio, salvo el rojo y el verde de los diagramas del blog.
 
 6. **Una sola fuente para las fechas legales (spec 07).** Una prueba unitaria revisa que cada mención en el artículo de la entrada en vigencia de la Ley 21.719 coincida con `LEY_21719_VIGENCIA` de `src/lib/legal.js`. Si la ley se vuelve a postergar, la prueba falla y obliga a actualizar el artículo.
 
@@ -112,7 +116,7 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
   - Mermaid desde un CDN rompe la CSP.
   - Generarlos en cada build sumaría un navegador al build y a CI.
   - Con el hash, CI detecta cualquier SVG desactualizado.
-- **Sí: rojo como único acento en los diagramas del blog** (Manuel, 2026-12-21). Es una excepción acotada a su propia regla. Solo cubre los diagramas, se acompaña siempre de trazo segmentado y queda vigilada por la prueba de colores, que admite solo ese tono.
+- **Sí: rojo y verde como acentos en los diagramas del blog** (Manuel, 2026-12-21). Es una excepción acotada a su propia regla. Solo cubre los diagramas y las insignias del blog, siempre va acompañada de una señal que no es color (trazo o texto) y queda vigilada por la prueba de colores, que admite solo esos dos tonos.
 - **No: la caja de revisión interna en el artículo.** El lector ve el resultado en el registro de validación (sección 18) y en los errores de la IA (sección 19.7).
 - **Sí: plazo de 7 días para revisar cada reporte.** Hace creíble la revisión abierta. Si Manuel prefiere otro plazo, se cambia en el texto del aviso.
 
@@ -126,8 +130,8 @@ La propuesta HTML que Manuel revisó en el chat (sin subirla al repo) es la base
 - [ ] El índice automático lista las 21 secciones.
 - [ ] Los 7 flujos, los 2 gráficos de líneas, la dona y la línea de tiempo muestran su detalle con mouse, teclado y toque, en escritorio y en móvil.
 - [ ] Cero violaciones de CSP y sin desborde horizontal en móvil.
-- [ ] `blackAndWhite.test.js` en verde: grises en todo el sitio y, en los diagramas del blog, solo grises más el rojo `#e5484d`.
-- [ ] Todo lo que va en rojo también lleva trazo segmentado.
+- [ ] `blackAndWhite.test.js` en verde: grises en todo el sitio y, en el blog, solo grises más el rojo `#e5484d` y el verde `#3fb950`.
+- [ ] Lo rojo lleva trazo segmentado, lo verde trazo continuo, y cada insignia su texto.
 - [ ] Si un bloque Mermaid cambia sin regenerar su SVG, una prueba falla.
 - [ ] Si `LEY_21719_VIGENCIA` cambia, la prueba de fechas legales del artículo falla.
 - [ ] Lint sin advertencias, Vitest al 100 % y Playwright en verde.
