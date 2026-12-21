@@ -2,6 +2,16 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.5.0] - 2026-12-21
+
+### Nuevo
+
+- Spec 16, fase 1: nuevo artículo del blog "Dynatrace en Chile: ley de IA y Ley 21.719 para QA", publicado como análisis en revisión abierta. Trae aviso con versión y plazo de revisión, ficha del documento (autor, versión, cómo citar en APA e historial), un enlace para reportar errores en cada sección con la fuente oficial, índice, preguntas frecuentes, 7 diagramas y gráficos con detalle por mouse, dedo y teclado (sin JavaScript se leen igual), y su imagen para compartir. Queda fuera de `llms.txt` mientras esté en revisión ([#93](https://github.com/monthorum/UserCard/pull/93)).
+
+### Mantenimiento
+
+- La acción que sube el sitio a GitHub Pages pasa de `actions/upload-pages-artifact` 5.0.0 a 5.0.1 ([#92](https://github.com/monthorum/UserCard/pull/92)).
+
 ## [1.4.0] - 2026-12-20
 
 ### Nuevo

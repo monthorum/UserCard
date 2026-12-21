@@ -2,7 +2,7 @@
   "name": "usercard",
   "private": true,
   "license": "MIT",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Tarjeta 3D y portafolio de Manuel Mendoza Tapia (QA Automation)",
   "type": "module",
   "engines": {
@@ -21,7 +21,9 @@
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "check": "npm run lint && npm run test:coverage && npm run build",
     "version:check": "node scripts/version.js check",
-    "version:prepare": "node scripts/version.js prepare"
+    "version:prepare": "node scripts/version.js prepare",
+    "blog:diagramas": "node e2e/blog/diagramas.js",
+    "blog:og": "node e2e/blog/og.js"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
@@ -52,6 +54,7 @@
     "jsdom": "31.3.0",
     "jsqr": "1.4.0",
     "marked": "18.4.2",
+    "mermaid": "^13.0.0",
     "pdfkit": "0.21.0",
     "prettier": "3.10.3",
     "vite": "8.4.4",

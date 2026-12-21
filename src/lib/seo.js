@@ -164,7 +164,8 @@ export function buildSitemap(profile, posts = [], versionsDate = null, projects 
     ...(projectsDate ? [`  <url><loc>${absolute(PROJECTS_DIR)}</loc><lastmod>${projectsDate}</lastmod></url>`] : []),
     ...projects.map((p) => `  <url><loc>${absolute(projectDir(p.slug))}</loc><lastmod>${p.fecha}</lastmod></url>`),
     ...(newest ? [`  <url><loc>${absolute(BLOG_DIR)}</loc><lastmod>${newest}</lastmod></url>`] : []),
-    ...posts.map((p) => `  <url><loc>${absolute(postDir(p.slug))}</loc><lastmod>${p.date}</lastmod></url>`),
+    // Spec 16: a corrected post tells search engines through its `updated` date.
+    ...posts.map((p) => `  <url><loc>${absolute(postDir(p.slug))}</loc><lastmod>${p.updated ?? p.date}</lastmod></url>`),
     '</urlset>',
     '',
   ].join('\n');
@@ -199,7 +200,8 @@ export function buildLlmsTxt(profile, posts = []) {
           '## Blog de investigación QA',
           '',
           `- [Blog](${absolute(BLOG_DIR)}): técnicas ISTQB, casos reales y cómo aplicarlas con IA.`,
-          ...posts.map((p) => `- [${p.title}](${absolute(postDir(p.slug))}): ${p.description}`),
+          // Spec 16: a post in open review is not offered to language models until a specialist validates it.
+          ...posts.filter((p) => p.review !== 'abierta').map((p) => `- [${p.title}](${absolute(postDir(p.slug))}): ${p.description}`),
           '',
         ]
       : []),
