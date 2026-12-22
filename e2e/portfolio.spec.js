@@ -633,6 +633,7 @@ test.describe('Cookies y Google Analytics', () => {
 // Spec 08: QA research blog, static pages readable without JavaScript.
 test.describe('Blog de investigación QA', () => {
   const SLUGS = [
+    'agentes-ia-en-qa',
     'ariane-5',
     'caja-blanca-y-experiencia',
     'dynatrace-ley-ia-chile',
@@ -809,7 +810,7 @@ test.describe('Línea de tiempo y rutas limpias', () => {
       if (refresh) queue.push(new URL(refresh[1], url).href);
     }
     expect(broken).toEqual([]);
-    expect(listed).toHaveLength(15); // + the post in open review (spec 16)
+    expect(listed).toHaveLength(16); // + the post in open review (spec 16) + the post with two views (spec 17)
     for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });
