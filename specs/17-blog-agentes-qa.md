@@ -1,6 +1,6 @@
 # SPEC 17 — Artículo: agentes de IA en QA, con casos reales, técnicas de prueba y límites
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-22 ("Spec aprobado"), después de pedir las dos vistas
 > **Depende de:** SPEC 08 (blog de investigación), SPEC 12 (páginas de proyecto), SPEC 16 (imagen para compartir, preguntas frecuentes, índice y `src/styles/blog-diagramas.css`)
 > **Fecha:** 2026-12-22
@@ -33,13 +33,13 @@ Secciones, cada una con su fuente:
 |---|---|---|---|
 | 1 | Qué es un agente en QA (y qué no) | Un agente recibe un encargo, usa herramientas (navegador, terminal, emulador) y deja un informe. La persona define qué se prueba, aprueba las specs y decide qué se fusiona. Ningún agente aprueba specs ni fusiona. | `CLAUDE.md` de los dos repos; `.claude/agents/*.md` |
 | 2 | El guardarraíl: Spec-Driven Development | Spec en Borrador, aprobación de la persona, rama por spec, un commit por paso, PR a `qa` y luego a `main`. Hooks de Prettier y ESLint, y CI obligatorio. | `CLAUDE.md`, `specs/.spec-config.yml`, `.github/rulesets/` |
-| 3 | Caso 1: móvil con emuladores Android | `@mobile-porter` revisa páginas y juegos con Playwright con puntero táctil y con el Chrome de emuladores Android conectados con `adb reverse`. Un emulador por franja de ancho, elección de GPU (NVIDIA o SwiftShader) y los problemas encontrados. Defectos reales: la cruceta de BLOQUES sin bajada (spec 21) y el teclado que se abría solo al terminar una partida (spec 22), con sus videos. Medición: 18 tamaños de pantalla sin desbordes. | arcade-vault: `docs/pruebas-mobile-android.md`, `specs/mobile/auditoria.md`, specs 20 a 22; página del proyecto en este sitio |
+| 3 | Caso 1: móvil con emuladores Android | `@mobile-porter` revisa páginas y juegos con Playwright con puntero táctil y con el Chrome de emuladores Android conectados con `adb reverse`. Un emulador por franja de ancho, elección de GPU (NVIDIA o SwiftShader) y los problemas encontrados. Defectos reales: la cruceta de BLOQUES sin bajada (spec 21) y el teclado que se abría solo al terminar una partida (spec 22), con sus videos. Medición: CRUCE en 18 tamaños de pantalla sin scroll horizontal (11 de la ficha y 7 de la partida); no cubre todo el sitio. | arcade-vault: `docs/pruebas-mobile-android.md`, `specs/mobile/auditoria.md`, specs 20 a 22; página del proyecto en este sitio |
 | 4 | Caso 2: pruebas intermitentes, sin tapar la falla | `culebra 3d` fallaba sin medir: a 1080p, DPR 2 y CPU ×4, la página tardaba más que los 3 s de gracia (`MODE_GRACE_MS`) y salía un diálogo que la prueba no esperaba. Se midió la causa, se propuso arreglar la prueba sin tocar la app, y una ejecución en paralelo borró la evidencia del segundo fallo. En este sitio, la prueba de estrés de la cinta falló una vez en la suite completa y pasó sola 12 de 12 veces: queda abierta, sin reintentos como "solución". Regla: "flaky" no es una causa. | arcade-vault: `specs/perf/vista-3d/propuesta.md`, informes del 10 y del 14 de diciembre; este repo: PR #97 |
-| 5 | Caso 3: rendimiento con un subagente por juego | `@perf-tester` prepara el entorno Docker y `@perf-juego` mide cada juego en paralelo (spec 30): FPS con CPU ×4 a 1920 × 1080, p95, cuadros largos, LoAF y LCP; k6 para HTTP; Trivy para las imágenes; Grafana e InfluxDB. Resultado: Cruce de 34,4 a 40,3 FPS en contenedor y de 40–47 a 59,5–59,7 en el emulador. | arcade-vault: `docs/pruebas-performance.md`, spec 30, `specs/perf/informes/`; métricas de la página del proyecto |
+| 5 | Caso 3: la optimización que empeoraba el juego | La caché de sprites de la spec 28 bajó Cruce de 59,0 a 45,2 FPS en el emulador; se midió, se deshizo y volvió a 59,5–59,7. Los `@perf-juego` trabajan en paralelo pero miden de uno en uno, por una cola de un turno (spec 30). El paso de 34,4 a 40,3 FPS en el contenedor se cuenta como lo que es: ruido de máquina, según la spec 30. | arcade-vault: specs 28 y 30, `docs/pruebas-performance.md` |
 | 6 | Caso 4: este sitio y la versión nueva del navegador | Al subir Playwright (PR #97), la E2E detectó que con Chrome 161 el panel de cookies no se cerraba con Escape (issue #98). La causa salió del trace del CI y el arreglo fue en el CSS, sin tocar la prueba. Además: el lock de Dependabot que rompía `npm ci` (issue #96), el hallazgo de CodeQL corregido en la spec 16, y los agentes `@cinta-estres`, `@seo-auditor` y `@versionador`. | issues #96 y #98; PR #93 y #97; `.claude/agents/*.md` |
 | 7 | Técnicas de prueba que se usaron | Tabla con técnica, para qué sirve, herramienta y proyecto. Ver la lista de abajo. | archivos de cada proyecto |
 | 8 | Otros proyectos con agentes | Simulador 3D de usuarios con IA para e-commerce, agente de pruebas mobile en emuladores Android y agente local de monitoreo para Linux. Solo lo que dice `profile.json`, sin el nombre de clientes. | `src/data/profile.json` |
-| 9 | Dónde fallan los agentes | Enlaces inventados (los 8 errores registrados en el análisis de Dynatrace), la tentación de cambiar la prueba para que pase, la evidencia borrada por ejecuciones en paralelo y la apariencia de rigor. Qué hace la persona en cada caso. | artículo `dynatrace-ley-ia-chile` (sección 18); casos 2 y 4 |
+| 9 | Dónde fallan los agentes | Enlaces inventados (los 8 errores registrados en el análisis de Dynatrace), el riesgo previsto (sin caso registrado) de que cambien la prueba para que pase, un número contado sin su contexto, la evidencia borrada por ejecuciones en paralelo y la apariencia de rigor. Qué hace la persona en cada caso. | artículo `dynatrace-ley-ia-chile` (sección 18); casos 2 y 4 |
 | 10 | Cómo empezar | Lista corta: un agente por encargo, que proponga y no fusione, que siempre deje evidencia (informe, video o trace), y CI con reglas que el agente no puede saltarse. | síntesis de las secciones anteriores |
 | — | Aplicarlo con IA, con criterio | Cierre obligatorio de la spec 08. | — |
 
@@ -117,6 +117,7 @@ Manuel aprobó sin responderlas, así que se toma lo recomendado y se dice en el
 2. **El arreglo de `culebra 3d` se cuenta como pendiente**, porque en la última copia del repo (18-dic-2026) no está aplicado. Cuando se aplique en Arcade Vault, se actualiza el artículo.
 3. **Errores conocidos** (pedido por Manuel en el chat el 2026-12-22: "dejarla identificada como errores conocidos"): el artículo tiene una sección "Errores conocidos", en las dos vistas, con lo que todavía no está resuelto:
    - `culebra 3d` (Arcade Vault): prueba intermitente con la causa medida y el arreglo propuesto, sin aplicar.
+   - 3 hallazgos móviles de Arcade Vault con propuesta abierta (H3 a H5 de `specs/mobile/auditoria.md`), que al 18-dic-2026 no estaban en `main`.
    - Prueba de estrés de la cinta (este sitio): falló una vez en la suite completa y pasó sola 12 de 12 veces; la causa sigue abierta.
    Cada uno dice qué se sabe, qué falta y dónde está registrado. En la vista Visual, el caso 2 lleva la insignia "Error conocido".
 
@@ -149,3 +150,12 @@ Ninguno nuevo. El artículo no nombra clientes ni personas, aparte del autor.
 | Cifras desactualizadas | Cada cifra va con su fecha y su informe. |
 | Enlaces a un repo privado | Pregunta 1, antes de aprobar. |
 | Prometer una técnica que no se usa | La tabla se comprueba fila por fila contra los archivos. |
+
+## Cambios durante la implementación
+
+- **2026-12-22.** Al contrastar el borrador con sus fuentes se corrigió lo que esta spec daba por bueno:
+  - el paso de 34,4 a 40,3 FPS no es una mejora: la spec 30 de Arcade Vault lo registró como ruido de máquina;
+  - los 40–47 FPS del emulador eran el resultado de la caché de la spec 28, no el punto de partida;
+  - los subagentes de rendimiento no miden a la vez, sino por turnos;
+  - los 18 tamaños de pantalla son solo de CRUCE.
+- **2026-12-22, pedido por Manuel en el chat:** secciones "Metodología de trabajo" y "Un comando por encargo", con el contexto del README, las skills y los comandos de Arcade Vault. En la vista Visual son dos campos opcionales: `metodologia` (de 3 a 8 pasos) y `comandos` (de 1 a 8).
