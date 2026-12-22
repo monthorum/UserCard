@@ -15,6 +15,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { join, relative as relativePath } from 'node:path';
 import changelog from '../CHANGELOG.md?raw';
 import interactiveSource from './lib/blogInteractive.js?raw';
+import viewsSource from './lib/blogViews.js?raw';
 import diagramCss from './styles/blog-diagramas.css?raw';
 
 /** Blog posts (spec 08), read at build time: an invalid post stops the build with its errors. */
@@ -79,6 +80,7 @@ export function render(now = Date.now(), files = evidenceFiles()) {
       }),
       // Spec 16: the script and styles of the posts with figures, served from the site (CSP 'self').
       [`${BLOG_DIR}interactivo.js`]: browserScript(interactiveSource),
+      [`${BLOG_DIR}vistas.js`]: browserScript(viewsSource, 'blogViews'),
       [`${BLOG_DIR}diagramas.css`]: diagramCss,
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),
     },
