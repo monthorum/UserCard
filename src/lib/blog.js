@@ -5,6 +5,7 @@ import { Marked } from 'marked';
 import { parse as parseYaml } from 'yaml';
 import { escapeHtml } from './privacy.js';
 import { makeFigureRenderer } from './blogFigures.js';
+import { readingMinutes, renderVisual, validateVisual, visualText } from './blogVisual.js';
 import { BLOG_LEGISLATION, REPO_URL } from './legal.js';
 import { BLOG_DIR, PRIVACY_DIR, TIMELINE_DIR, absolute, fileOf, postDir, relative, tagDir } from './routes.js';
 import { SITE_URL } from './site.js';
@@ -50,8 +51,11 @@ export function validatePost({ meta, body, file }) {
     if (!ok) errors.push(`${file}: "sources" debe tener al menos una fuente con title y url`);
   }
   errors.push(...validateReview(meta, file));
+  const visualErrors = meta.visual === undefined ? [] : validateVisual(meta.visual, file);
+  errors.push(...visualErrors);
+  const shownText = meta.visual !== undefined && visualErrors.length === 0 ? visualText(meta.visual) : '';
   const faqText = Array.isArray(meta.faq) ? meta.faq.map((f) => `${f?.q ?? ''} ${f?.a ?? ''}`).join(' ') : '';
-  const text = `${meta.title ?? ''} ${meta.description ?? ''} ${faqText} ${body}`.toLowerCase();
+  const text = `${meta.title ?? ''} ${meta.description ?? ''} ${faqText} ${shownText} ${body}`.toLowerCase();
   for (const word of BANNED_WORDS) {
     if (new RegExp(`(^|[^\\p{L}])${word}([^\\p{L}]|$)`, 'u').test(text))
       errors.push(`${file}: usa la palabra "${word}" (tono del blog, spec 08)`);
@@ -398,9 +402,31 @@ export function postAssets(diagramFiles = {}, detailFiles = {}) {
 }
 
 /** Spec 16: the browser script of the figures, as a classic script built from src/lib/blogInteractive.js. */
-export const browserScript = (source) => `${source.replace(/^export function /m, 'function ')}\nblogInteractive(document, window);\n`;
+export const browserScript = (source, name = 'blogInteractive') =>
+  `${source.replace(/^export function /m, 'function ')}\n${name}(document, window);\n`;
 
 const words = (text) => text.split(/\s+/).filter(Boolean).length;
+
+/**
+ * Spec 17: the two views of a post with `visual`. Without JavaScript the switch stays hidden and both
+ * views show; blog/vistas.js shows the switch and one view at a time.
+ */
+function views(post, indexHtml, content) {
+  const visualMinutes = readingMinutes(visualText(post.visual));
+  const analyticMinutes = readingMinutes(post.body);
+  return `<div class="vistas" data-vistas data-testid="vistas">
+<div class="selector-vistas" role="group" aria-label="Elige cómo leer: visual o analítica" hidden>
+<button type="button" data-vista-boton="visual" aria-pressed="true">Visual · ${visualMinutes} min</button>
+<button type="button" data-vista-boton="analitica" aria-pressed="false">Analítica · ${analyticMinutes} min</button>
+</div>
+<section class="vista vista-visual" aria-label="Vista visual, ${visualMinutes} min" data-testid="vista-visual">
+${renderVisual(post.visual)}
+</section>
+<section class="vista vista-analitica" aria-label="Vista analítica, ${analyticMinutes} min" data-testid="vista-analitica">
+${indexHtml}${content}
+</section>
+</div>`;
+}
 
 /** blog/<slug>/: one post, with its sources, the AI note and previous/next links. */
 export function buildPostPage(profile, posts, post, assets) {
@@ -514,7 +540,7 @@ ${post.review ? reportLink(post, 'Preguntas frecuentes') : ''}<dl>${faq.map((f) 
 <p class="muted">Por ${escapeHtml(profile.name)} · <time datetime="${post.date}">${longDate(post.date)}</time>${post.updated && post.updated !== post.date ? ` · actualizado el <time datetime="${post.updated}">${longDate(post.updated)}</time>` : ''}</p>
 ${tagLinks(post.tags, dir)}
 </header>
-${notice}${post.review ? documentSheet(profile, post) : ''}${indexHtml}${content}
+${notice}${post.review ? documentSheet(profile, post) : ''}${post.visual ? views(post, indexHtml, content) : `${indexHtml}${content}`}
 ${faqHtml}<section class="sources" id="fuentes"><h2>Fuentes</h2><ul>
 ${sources}
 </ul></section>
@@ -522,7 +548,7 @@ ${post.aiAssisted ? `<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</
 ${post.review ? reportLink(post, '', 'Reportar un error en este artículo') : ''}</article>
 ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
 <footer class="muted"><a href="${blogFolder}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
-</main>${interactive}`;
+</main>${interactive}${post.visual ? `\n<script src="${blogFolder}vistas.js" defer></script>` : ''}`;
   const articleMeta = post.review
     ? [
         `<meta property="article:published_time" content="${post.date}" />`,
@@ -530,7 +556,8 @@ ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
         ...post.tags.map((t) => `<meta property="article:tag" content="${escapeHtml(t)}" />`),
       ]
     : [];
-  const styles = figures ? [`<link rel="stylesheet" href="${blogFolder}diagramas.css" />`] : [];
+  // The blog stylesheet: figures (spec 16), the review notice and sheet, and the two views (spec 17).
+  const styles = figures || post.review || post.visual ? [`<link rel="stylesheet" href="${blogFolder}diagramas.css" />`] : [];
   return {
     title: `${post.title} · ${profile.name}`,
     head: [

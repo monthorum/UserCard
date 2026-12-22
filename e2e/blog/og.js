@@ -18,8 +18,15 @@ const html = `<!doctype html><html lang="es"><body style="margin:0">
     <div style="margin-top:24px;font-size:28px;color:#d4d4d4;line-height:1.35">${esc(meta.description)}</div>
   </div>
   <div style="display:flex;gap:16px;font-size:24px">
-    <span style="border:2px dashed #f5f5f5;border-radius:999px;padding:6px 18px">${meta.review === 'abierta' ? 'Análisis en revisión abierta' : 'Análisis'} · v${esc(meta.version ?? '1.0')}</span>
-    <span style="border:2px solid #5a5a5a;border-radius:999px;padding:6px 18px;color:#a3a3a3">Datos simulados · no es asesoría legal</span>
+    <span style="border:2px dashed #f5f5f5;border-radius:999px;padding:6px 18px">${meta.review === 'abierta' ? `Análisis en revisión abierta · v${esc(meta.version ?? '1.0')}` : 'Artículo'}</span>
+    ${
+      meta.review === 'abierta'
+        ? '<span style="border:2px solid #5a5a5a;border-radius:999px;padding:6px 18px;color:#a3a3a3">Datos simulados · no es asesoría legal</span>'
+        : meta.tags
+            .slice(0, 3)
+            .map((t) => `<span style="border:2px solid #5a5a5a;border-radius:999px;padding:6px 18px;color:#d4d4d4">#${esc(t)}</span>`)
+            .join('')
+    }
   </div>
 </div></body></html>`;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });

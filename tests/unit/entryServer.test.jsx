@@ -4,6 +4,7 @@ import { DETAIL_FILES, DIAGRAM_FILES, POST_FILES, PROJECT_FILES, evidenceFiles, 
 import { buildProjectPages, loadProjects } from '../../src/lib/projects.js';
 import { blogRedirects, browserScript, buildBlogPages, loadPosts, postAssets } from '../../src/lib/blog.js';
 import interactiveSource from '../../src/lib/blogInteractive.js?raw';
+import viewsSource from '../../src/lib/blogViews.js?raw';
 import diagramCss from '../../src/styles/blog-diagramas.css?raw';
 import { buildPrivacyPage } from '../../src/lib/privacy.js';
 import { redirectPage } from '../../src/lib/routes.js';
@@ -49,14 +50,16 @@ describe('entry-server (prerender del build)', () => {
     const posts = loadPosts(POST_FILES);
     expect(files['privacidad.html']).toBe(redirectPage('privacidad.html', 'privacidad/'));
     for (const [oldPath, newDir] of blogRedirects(posts)) expect(files[oldPath]).toBe(redirectPage(oldPath, newDir));
-    // + the CV (spec 14) + the script and styles of the blog figures (spec 16)
-    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + 2 + blogRedirects(posts).length);
+    // + the CV (spec 14) + the script and styles of the blog figures (spec 16) + the views script (spec 17)
+    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + 3 + blogRedirects(posts).length);
   });
 
   it('spec 16: sirve el script y los estilos de las figuras del blog desde el mismo sitio', () => {
     expect(files['blog/interactivo.js']).toBe(browserScript(interactiveSource));
     expect(files['blog/interactivo.js']).not.toMatch(/^export /m);
     expect(files['blog/diagramas.css']).toBe(diagramCss);
+    expect(files['blog/vistas.js']).toBe(browserScript(viewsSource, 'blogViews'));
+    expect(files['blog/vistas.js']).toMatch(/\nblogViews\(document, window\);\n$/);
     expect(files['llms.txt']).not.toContain('dynatrace-ley-ia-chile');
     expect(files['sitemap.xml']).toContain('/blog/dynatrace-ley-ia-chile/</loc>');
   });

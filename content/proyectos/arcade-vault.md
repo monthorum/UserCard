@@ -7,6 +7,7 @@ estado: prototipo
 repositorio: https://github.com/p8751771-hue/arcade-vault
 fecha: 2026-12-18
 blog:
+  - agentes-ia-en-qa
   - niveles-y-defectos
   - estimacion-y-riesgos
 metricas:
