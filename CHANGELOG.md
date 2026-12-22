@@ -2,6 +2,16 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.5.1] - 2026-12-21
+
+### Correcciones
+
+- Issue #98: con Chrome 161 el panel de preferencias de cookies no se cerraba con `Escape` y quedaba en pantalla. Ahora se oculta al instante al cerrarse y mantiene su animación al abrirse ([#97](https://github.com/monthorum/UserCard/pull/97)).
+
+### Mantenimiento
+
+- Playwright pasa de 1.66.0 a 1.66.1 (pruebas con Chrome 161). Reemplaza al PR #91 de Dependabot, cuyo lock fallaba en `npm ci` (issue #96) ([#97](https://github.com/monthorum/UserCard/pull/97)).
+
 ## [1.5.0] - 2026-12-21
 
 ### Nuevo

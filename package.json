@@ -2,7 +2,7 @@
   "name": "usercard",
   "private": true,
   "license": "MIT",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "description": "Tarjeta 3D y portafolio de Manuel Mendoza Tapia (QA Automation)",
   "type": "module",
   "engines": {
@@ -37,7 +37,7 @@
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "7.0.1",
     "@eslint/js": "10.0.1",
-    "@playwright/test": "1.66.0",
+    "@playwright/test": "1.66.1",
     "@react-three/test-renderer": "9.1.1",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
