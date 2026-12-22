@@ -18,8 +18,8 @@ metricas:
     valor: '~2,3/s → 0,03–0,15/s'
     como: 'Contador de renders de React medido por Playwright (spec 28).'
   - nombre: Cruce en contenedor (CPU ×4, 1920×1080, DPR 2)
-    valor: '34,4 → 40,3 FPS'
-    como: 'Informes de /perf del 10 y del 14 de diciembre de 2026, mismas condiciones (specs/perf/informes/*.json).'
+    valor: '34,4 y 40,3 FPS'
+    como: 'Informes de /perf del 10 y del 14 de diciembre de 2026 (specs/perf/informes/*.json). La spec 30 registró la diferencia como ruido de máquina, no como mejora.'
   - nombre: Criterios del spec 01 verificados
     valor: '122 de 122'
     como: 'Playwright MCP, 22-nov-2026: una carpeta por ejecución con capturas por bloque, consola y un README del resultado.'
@@ -52,8 +52,8 @@ evidencia:
     archivo: fps-antes-y-despues.png
     ancho: 1200
     alto: 640
-    titulo: FPS por juego, antes y después
-    descripcion: 'Gráfico de barras con los FPS de los cinco juegos y de Cruce sin capa CRT, el 10 y el 14 de diciembre de 2026, con CPU ×4 a 1920×1080. Todos suben: Cruce de 34,4 a 40,3.'
+    titulo: FPS por juego en dos informes
+    descripcion: 'Gráfico de barras con los FPS de los cinco juegos y de Cruce sin capa CRT, el 10 y el 14 de diciembre de 2026, con CPU ×4 a 1920×1080. El segundo informe da más FPS en todos (Cruce, 34,4 y 40,3), pero la spec 30 lo registró como ruido de máquina, no como mejora.'
   - tipo: video
     archivo: teclado-al-terminar-emulador.mp4
     portada: teclado-al-terminar-emulador-portada.png
