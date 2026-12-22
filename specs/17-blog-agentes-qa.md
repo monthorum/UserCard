@@ -1,7 +1,8 @@
 # SPEC 17 — Artículo: agentes de IA en QA, con casos reales, técnicas de prueba y límites
 
-> **Estado:** Borrador
-> **Depende de:** SPEC 08 (blog de investigación), SPEC 12 (páginas de proyecto), SPEC 16 (imagen para compartir con `npm run blog:og`)
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-22 ("Spec aprobado"), después de pedir las dos vistas
+> **Depende de:** SPEC 08 (blog de investigación), SPEC 12 (páginas de proyecto), SPEC 16 (imagen para compartir, preguntas frecuentes, índice y `src/styles/blog-diagramas.css`)
 > **Fecha:** 2026-12-22
 > **Objetivo:** publicar un artículo que muestre cómo uso agentes de IA en el trabajo de QA. Se basa en casos reales de mis proyectos (Arcade Vault y este sitio): qué hace cada agente, qué técnicas de prueba aplica, qué defectos encontró, dónde falló y qué decide siempre la persona. Sirve también de base para un carrusel en LinkedIn.
 
@@ -64,9 +65,27 @@ Secciones, cada una con su fuente:
 
 Al escribir se comprueba cada fila contra el archivo. Si una fila no se puede respaldar, se quita.
 
+### 1b. Dos vistas: Visual y Analítica
+
+Pedido por Manuel en el chat el 2026-12-22: el texto largo cansa en el teléfono, pero el detalle no se borra. La página ofrece dos formas de leer el mismo artículo, con un selector arriba: **Visual · 3 min** y **Analítica · 6 min**. La propuesta de diseño está en el lienzo "Agentes de IA en QA: propuesta de diseño" (artboards "Artículo en el teléfono").
+
+- **Analítica:** el cuerpo Markdown del artículo, como cualquier otro, con su índice.
+- **Visual:** se arma desde un campo nuevo del frontmatter, `visual`, que valida `src/lib/blog.js`:
+  - `resumen`: de 2 a 4 cifras con su texto ("En 30 segundos").
+  - `reparto`: dos listas, `agente` y `persona`.
+  - `casos`: de 1 a 6 tarjetas con `kicker`, `proyecto`, `titulo`, `cifra`, `cifraTexto`, `filas` (de 2 a 4 pares de etiqueta y texto) y `detalle`.
+  - `tecnicas`: de 3 a 20 etiquetas.
+  - `fallas`: de 1 a 5, con `titulo` y `texto`.
+  - `empezar`: de 2 a 6 pasos.
+  Todos los textos pasan por el control de palabras prohibidas de la spec 08.
+- **"Ver cómo se midió"** es un `<details>` nativo: abre y cierra sin JavaScript y con teclado.
+- **El selector** son dos botones con `aria-pressed`, dentro de un `role="group"`. Lo maneja `blog/vistas.js`, un script clásico del mismo sitio, generado desde `src/lib/blogViews.js`, como `blog/interactivo.js`. Sin JavaScript no se muestra el selector y se ven las dos vistas, una debajo de la otra.
+- **Las dos vistas van en el HTML**, para que buscadores y respuestas de IA lean todo. El tiempo de lectura de cada una se calcula de sus palabras (200 por minuto, redondeado hacia arriba).
+- **Estilos** en `src/styles/blog-diagramas.css`, solo grises. La hoja se carga también en los artículos con `visual`, y el índice de los artículos sin figuras usa los mismos estilos que el de Dynatrace.
+
 ### 2. Imagen para compartir
 
-`public/blog/agentes-ia-en-qa/og.png` (1200 × 630) con `npm run blog:og agentes-ia-en-qa`, en el estilo del sitio, y `image: og.png` en el frontmatter.
+`public/blog/agentes-ia-en-qa/og.png` (1200 × 630) con `npm run blog:og agentes-ia-en-qa`, en el estilo del sitio, y `image: og.png` en el frontmatter. `e2e/blog/og.js` deja de poner "Datos simulados · no es asesoría legal" en todos los artículos: esa etiqueta queda solo para los que están en revisión abierta, y los demás muestran sus primeras etiquetas.
 
 ### 3. Enlaces internos
 
@@ -90,7 +109,14 @@ Al escribir se comprueba cada fila contra el archivo. Si una fila no se puede re
 - **Evidencia enlazada, no copiada.** Los videos y gráficos de Arcade Vault ya están en su página de proyecto: el artículo enlaza a ella.
 - **Lo pendiente se dice como pendiente.** Si la prueba intermitente de Arcade Vault no está arreglada al publicar, el artículo lo dice.
 
-## Preguntas para Manuel antes de aprobar
+## Respuestas a las preguntas (decididas al aprobar)
+
+Manuel aprobó sin responderlas, así que se toma lo recomendado y se dice en el PR:
+
+1. **Arcade Vault se enlaza como público.** Su página de proyecto y `profile.json` ya enlazan al repositorio. Si resulta privado, se quitan los enlaces en un fix.
+2. **El arreglo de `culebra 3d` se cuenta como pendiente**, porque en la última copia del repo (18-dic-2026) no está aplicado. Cuando se aplique en Arcade Vault, se actualiza el artículo.
+
+## Preguntas que se hicieron antes de aprobar
 
 1. ¿El repo `p8751771-hue/arcade-vault` es público? Si lo es, el artículo enlaza a sus specs e informes. Si no, solo a la página del proyecto en este sitio.
 2. La prueba intermitente de `culebra 3d`: ¿el artículo dice que su arreglo está pendiente, o se arregla antes en Arcade Vault?
@@ -103,6 +129,7 @@ Al escribir se comprueba cada fila contra el archivo. Si una fila no se puede re
 - No aparece ningún nombre de cliente, correo, clave ni identificador de cookies.
 - `og.png` de 1200 × 630 se sirve desde el sitio.
 - Preguntas frecuentes visibles y en `FAQPage`.
+- Las dos vistas: el selector cambia de vista con mouse, dedo y teclado; sin JavaScript se ven las dos; `<details>` abre el detalle de cada caso; sin desborde horizontal a 390 px y cero violaciones de CSP.
 - El artículo está en el sitemap y en `llms.txt`.
 - Lint, 100 % de cobertura, build, E2E en escritorio y móvil, y `version:check` en verde.
 
