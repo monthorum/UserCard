@@ -115,6 +115,10 @@ Manuel aprobó sin responderlas, así que se toma lo recomendado y se dice en el
 
 1. **Arcade Vault se enlaza como público.** Su página de proyecto y `profile.json` ya enlazan al repositorio. Si resulta privado, se quitan los enlaces en un fix.
 2. **El arreglo de `culebra 3d` se cuenta como pendiente**, porque en la última copia del repo (18-dic-2026) no está aplicado. Cuando se aplique en Arcade Vault, se actualiza el artículo.
+3. **Errores conocidos** (pedido por Manuel en el chat el 2026-12-22: "dejarla identificada como errores conocidos"): el artículo tiene una sección "Errores conocidos", en las dos vistas, con lo que todavía no está resuelto:
+   - `culebra 3d` (Arcade Vault): prueba intermitente con la causa medida y el arreglo propuesto, sin aplicar.
+   - Prueba de estrés de la cinta (este sitio): falló una vez en la suite completa y pasó sola 12 de 12 veces; la causa sigue abierta.
+   Cada uno dice qué se sabe, qué falta y dónde está registrado. En la vista Visual, el caso 2 lleva la insignia "Error conocido".
 
 ## Preguntas que se hicieron antes de aprobar
 
