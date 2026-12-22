@@ -2,6 +2,16 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.6.0] - 2026-12-22
+
+### Nuevo
+
+- Spec 17: nuevo artículo del blog "Agentes de IA en QA: casos reales, técnicas y límites". Se puede leer en dos vistas, Visual (corta) y Analítica (completa), con un botón para cambiar; sin JavaScript se leen las dos. Cuenta la metodología de trabajo, cuatro casos reales, las técnicas de prueba usadas y los errores conocidos ([#101](https://github.com/monthorum/UserCard/pull/101)).
+
+### Correcciones
+
+- Issue #102: la página de Arcade Vault mostraba como mejora un cambio de FPS (34,4 y 40,3) que era ruido de máquina. Las cifras siguen y ahora se dice qué son ([#103](https://github.com/monthorum/UserCard/pull/103)).
+
 ## [1.5.1] - 2026-12-21
 
 ### Correcciones
