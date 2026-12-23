@@ -1048,7 +1048,7 @@ test.describe('CV, formación e idiomas (spec 14)', () => {
     expect(body.subarray(0, 5).toString()).toBe('%PDF-');
     expect(body.length).toBeLessThan(200_000);
     await expect(page.getByRole('heading', { level: 2, name: 'Certificaciones y formación' })).toBeVisible();
-    await expect(page.getByTestId('cert').first().locator('.tag')).toHaveText('certificación');
+    await expect(page.getByTestId('cert').first().locator('.tag')).toHaveText('título');
     await expect(page.getByRole('heading', { level: 2, name: 'Idiomas' })).toBeVisible();
     await expect(page.getByTestId('language')).toHaveText(['Español · Nativo', 'Inglés · Básico (A2): lectura de documentación técnica']);
   });
