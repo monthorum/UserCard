@@ -108,7 +108,8 @@ export default function CertificateViewer({ certifications, canRender3D }) {
   };
   const onKeyDown = (event) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-    if (!step || zoomed) return;
+    // With Alt, Ctrl or Cmd the arrows belong to the browser: Alt+← goes back.
+    if (!step || zoomed || event.altKey || event.ctrlKey || event.metaKey) return;
     event.preventDefault();
     go(index + step);
   };

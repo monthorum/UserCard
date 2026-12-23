@@ -243,7 +243,7 @@ export class CertificateScene {
 
   #letGo(event) {
     if (event.pointerId !== this.#grab?.id) return;
-    const { index, startX, startY } = this.#grab;
+    const { index, startX, startY, time } = this.#grab;
     const item = this.items[this.#current];
     const tapped = event.type === 'pointerup' && Math.hypot(event.clientX - startX, event.clientY - startY) < TAP_PIXELS;
     this.#grab = null;
@@ -251,12 +251,12 @@ export class CertificateScene {
     this.#wake();
     if (tapped && index === this.#current) this.#onTurn(!item.showsBack);
     else if (tapped) this.#onSelect(index);
-    else if (index === this.#current) this.#throw(item);
+    else if (index === this.#current) this.#throw(item, event.timeStamp - time);
   }
 
-  #throw(item) {
+  #throw(item, idle) {
     const before = item.showsBack;
-    item.release();
+    item.release(idle);
     if (this.#reducedMotion) item.settle();
     if (item.showsBack !== before) this.#onTurn(!before);
   }

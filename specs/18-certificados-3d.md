@@ -176,6 +176,7 @@ Ninguno llegó al sitio publicado: todos aparecieron antes del merge.
 | 7 | Un arrastre largo y rápido daba la vuelta completa y dejaba la misma cara | CI del PR #107, E2E "en la escena…" en móvil | Al soltar se sumaba el impulso aunque el dedo ya hubiera dado vuelta la lámina | Si el arrastre ya cambió de cara, el impulso no suma. Prueba unitaria con varias velocidades |
 | 8 | En un equipo lento la animación se veía en cámara lenta | Tres E2E del CI (sin tarjeta gráfica) fallaron o agotaron su tiempo en el PR #107 | Cada cuadro avanzaba como máximo 33 ms, aunque hubiera pasado más tiempo. La causa explica las fallas, pero no se pudieron repetir en local | La animación sigue el tiempo real, en pasos cortos. Prueba unitaria a 60, 10 y 2 cuadros por segundo |
 | 9 | Las E2E nuevas esperaban a ciegas, y leer el QR en otra pestaña empeoró la prueba | Segunda corrida del CI del PR #107 | Una pausa fija supone cuánto tarda el equipo. Abrir otra pestaña puede dejar en pausa la animación de la principal | La escena avisa cuándo está quieta (`data-moving`) y la prueba espera esa señal. El QR se lee en la misma página |
+| 10 | Cuatro defectos menores: fecha imposible aceptada, imagen pintada dos veces, Alt+← no volvía atrás, impulso conservado tras una pausa (issue #111) | Revisión de código del PR #110 | Una por defecto, en el issue | Los cuatro corregidos, cada uno con su prueba, y una comprobación nueva: la cinta no se quiebra al girar |
 
 ## Criterios de aceptación
 
