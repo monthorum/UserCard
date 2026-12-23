@@ -113,6 +113,11 @@ describe('Escena de los certificados (spec 18)', () => {
     expect(await play()).toBeLessThan(400);
     await play();
     expect(frames.size).toBe(0);
+    expect(canvas.dataset.moving).toBe('false');
+    scene.show(0, true);
+    expect(canvas.dataset.moving).toBe('true');
+    scene.show(0, false);
+    await play();
     expect(renderer.render).toHaveBeenCalled();
     expect(scene.items.map((item) => item.dressed).flatMap((dressed, i) => (dressed ? [i] : []))).toEqual([0, 1, 12]);
     expect(scene.items.filter((item) => item.hanger.visible)).toHaveLength(5);
@@ -157,6 +162,21 @@ describe('Escena de los certificados (spec 18)', () => {
     arrive({});
     await play();
     expect(textures.drawFront).not.toHaveBeenCalled();
+  });
+
+  it('con pocos cuadros por segundo la lámina igual termina de girar en menos de 3 segundos', async () => {
+    const { scene } = open();
+    scene.show(0, true);
+    const [[id, first]] = frames;
+    frames.delete(id);
+    first(time);
+    for (let elapsed = 0; frames.size && elapsed < 2700; elapsed += 300) {
+      const [[key, callback]] = frames;
+      frames.delete(key);
+      callback((time += 300));
+    }
+    expect(Math.abs(scene.items[0].yaw)).toBeCloseTo(Math.PI, 1);
+    await play();
   });
 
   it('da vuelta la lámina pedida y deja las demás de frente', async () => {

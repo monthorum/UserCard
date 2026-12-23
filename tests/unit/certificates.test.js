@@ -3,7 +3,7 @@ import { readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
 import { certificateCards, longDate, ringOffset, wrapIndex } from '../../src/lib/certificates.js';
-import { clamp, isBack, isStill, releaseYaw, restingYaw, spring } from '../../src/components/certificados/certMotion.js';
+import { clamp, isBack, isStill, releaseYaw, restingYaw, spring, timeSteps } from '../../src/components/certificados/certMotion.js';
 
 const FOLDER = new URL('../../public/certificados/', import.meta.url);
 
@@ -72,6 +72,20 @@ describe('Movimiento de las láminas (spec 18)', () => {
     expect(isStill(...state, Math.PI)).toBe(true);
     expect(isStill(0, 0, 1)).toBe(false);
     expect(isStill(1, 1, 1)).toBe(false);
+  });
+
+  it('dura lo mismo en un equipo rápido y en uno lento', () => {
+    const after = (milliseconds, frames) => {
+      let state = [0, 0];
+      for (let i = 0; i < frames; i++) for (const dt of timeSteps(milliseconds)) state = spring(...state, Math.PI, 38, 7.2, dt);
+      return state[0];
+    };
+    // Half a second of motion at 60, 10 and 2 frames per second.
+    expect(after(100, 5)).toBeCloseTo(after(1000 / 60, 30), 5);
+    expect(after(500, 1)).toBeCloseTo(after(1000 / 60, 30), 5);
+    expect(timeSteps(0)).toEqual([0]);
+    // Back from a hidden tab: at most two seconds.
+    expect(timeSteps(3_600_000).reduce((sum, dt) => sum + dt)).toBeCloseTo(2);
   });
 
   it('sabe qué cara se ve y elige el reposo más cercano según el giro', () => {

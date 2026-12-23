@@ -1,6 +1,20 @@
 /** Motion of the certificates (spec 18): plain numbers, no 3D library. */
 const STILL = 0.002;
 
+const STEP = 1 / 60;
+/** After a long pause (a hidden tab) the motion does not try to catch up more than this, in seconds. */
+const LONGEST = 2;
+
+/**
+ * Splits the real time since the last frame into short steps. A slow phone draws fewer frames but the motion
+ * lasts the same: with one capped step per frame, it played in slow motion (found by the CI, without a graphics card).
+ */
+export function timeSteps(milliseconds) {
+  const seconds = Math.min(LONGEST, milliseconds / 1000);
+  const count = Math.max(1, Math.ceil(seconds / STEP - 1e-6));
+  return Array(count).fill(seconds / count);
+}
+
 /** One step of a damped spring. Returns the new [value, speed]. */
 export function spring(value, speed, target, stiffness, damping, dt) {
   const nextSpeed = speed + ((target - value) * stiffness - speed * damping) * dt;

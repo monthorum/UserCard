@@ -28,6 +28,9 @@ async function open3d(page) {
   await page.getByTestId('cert-stage').evaluate((stage) => stage.scrollIntoView({ block: 'center' }));
 }
 
+/** Waits until nothing moves in the 3D row. Without a graphics card it can take a while: a fixed pause is a guess. */
+const still = (page) => expect(page.getByTestId('cert-canvas')).toHaveAttribute('data-moving', 'false', { timeout: 45_000 });
+
 /** Pixels of an image as jsQR needs them. They travel as base64 greys: a plain array of a phone screenshot exhausts the tab. */
 async function readPixels(page, url) {
   const { gray, width, height } = await page.evaluate(async (source) => {
@@ -48,10 +51,7 @@ async function readPixels(page, url) {
 /** Decodes a QR from what the canvas shows on screen. */
 async function qrOnScreen(page) {
   const png = await page.getByTestId('cert-stage').screenshot();
-  // In a blank tab: the page is busy drawing two 3D scenes.
-  const reader = await page.context().newPage();
-  const { rgba, width, height } = await readPixels(reader, `data:image/png;base64,${png.toString('base64')}`);
-  await reader.close();
+  const { rgba, width, height } = await readPixels(page, `data:image/png;base64,${png.toString('base64')}`);
   return jsQR(rgba, width, height)?.data;
 }
 
@@ -110,19 +110,19 @@ test.describe('Certificados en 3D (spec 18)', () => {
   test('en la escena: tocar da vuelta la lámina, arrastrar la gira y tocar la de al lado la trae al centro', async ({ page }) => {
     await page.goto('./');
     await open3d(page);
-    await page.waitForTimeout(1500);
+    await still(page);
     const turn = page.getByTestId('cert-turn');
     const box = await page.getByTestId('cert-canvas').boundingBox();
     const centre = { x: box.x + box.width / 2, y: box.y + box.height * 0.6 };
     await page.mouse.click(centre.x, centre.y);
     await expect(turn).toHaveText('Ver frente');
-    await page.waitForTimeout(2500);
+    await still(page);
     await page.mouse.move(centre.x - 60, centre.y);
     await page.mouse.down();
     await page.mouse.move(centre.x + 230, centre.y, { steps: 12 });
     await page.mouse.up();
     await expect(turn).toHaveText('Ver reverso');
-    await page.waitForTimeout(2500);
+    await still(page);
     await page.mouse.click(box.x + box.width - 4, box.y + box.height * 0.5);
     await expect(name(page)).toHaveText(cards[1].name);
   });
@@ -132,7 +132,8 @@ test.describe('Certificados en 3D (spec 18)', () => {
     await open3d(page);
     await goTo(page, verifiable);
     await page.getByTestId('cert-turn').click();
-    await expect.poll(() => qrOnScreen(page), { timeout: 20_000 }).toBe(cards[verifiable].url);
+    await still(page);
+    expect(await qrOnScreen(page)).toBe(cards[verifiable].url);
     await expect(page.getByTestId('cert-verify')).toHaveAttribute('href', cards[verifiable].url);
     await expect(page.getByTestId('cert-verify')).toHaveAttribute('rel', 'noopener noreferrer');
   });
@@ -178,7 +179,7 @@ test.describe('Certificados en 3D (spec 18)', () => {
     await open3d(page);
     await goTo(page, verifiable);
     await page.getByTestId('cert-turn').click();
-    await page.waitForTimeout(400);
+    await still(page);
     expect(await qrOnScreen(page)).toBe(cards[verifiable].url);
   });
 

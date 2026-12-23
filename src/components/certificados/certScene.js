@@ -18,7 +18,7 @@ import {
 import { ringOffset } from '../../lib/certificates.js';
 import { bendSheet, hangerPieces, MAX_WIDTH, PIVOT_Y, sheetGeometry } from './certGeometry.js';
 import { createLights, createReflections, sheetMaterial } from './certLight.js';
-import { clamp, isBack, isStill, releaseYaw, restingYaw, spring } from './certMotion.js';
+import { clamp, isBack, isStill, releaseYaw, restingYaw, spring, timeSteps } from './certMotion.js';
 import { drawBack, drawFront, drawStrap, loadImage } from './certTextures.js';
 
 const BACKGROUND = '#050505';
@@ -100,6 +100,7 @@ export function createCertScene(canvas, { certificates, reducedMotion = false, o
   const wake = () => {
     if (frame || !onScreen || disposed) return;
     lastTime = 0;
+    canvas.dataset.moving = 'true';
     frame = requestAnimationFrame(draw);
   };
 
@@ -133,7 +134,24 @@ export function createCertScene(canvas, { certificates, reducedMotion = false, o
     }
   }
 
-  function moveItem(item, index, dt) {
+  const swingPull = (item) => (reducedMotion ? 0 : item.spin * 0.012 - focusSpeed * 0.055);
+
+  /** Moves everything forward by `dt` seconds. Only numbers: the drawing comes after all the steps of the frame. */
+  function advance(dt) {
+    const target = focus + ringOffset(current, focus, count);
+    [focus, focusSpeed] = spring(focus, focusSpeed, target, 46, 12.5, dt);
+    const step = Math.min(1, dt * 7);
+    lean.x += (lean.toX - lean.x) * step;
+    lean.y += (lean.toY - lean.y) * step;
+    items.forEach((item, index) => {
+      if (!(grab?.index === index && index === current)) [item.yaw, item.spin] = spring(item.yaw, item.spin, item.rest, 38, 7.2, dt);
+      // The sheet swings when the row moves and when it spins.
+      [item.swing, item.swingSpeed] = spring(item.swing, item.swingSpeed, swingPull(item), 70, 5, dt);
+    });
+  }
+
+  /** Puts a certificate where the numbers say. Returns whether it is still moving. */
+  function place(item, index) {
     const offset = ringOffset(index, focus, count);
     const distance = Math.abs(offset);
     item.hanger.visible = distance < DRAWN;
@@ -143,32 +161,25 @@ export function createCertScene(canvas, { certificates, reducedMotion = false, o
     }
     if (distance < DRESSED) dress(item);
     item.hanger.position.set(offset * SPACING, 0, -distance * 2.1);
-    if (!(grab?.index === index && index === current)) [item.yaw, item.spin] = spring(item.yaw, item.spin, item.rest, 38, 7.2, dt);
-    // The sheet swings when the row moves and when it spins.
-    const pull = reducedMotion ? 0 : item.spin * 0.012 - focusSpeed * 0.055;
-    [item.swing, item.swingSpeed] = spring(item.swing, item.swingSpeed, pull, 70, 5, dt);
     const centred = Math.max(0, 1 - distance);
     const yaw = item.yaw - offset * 0.34 * Math.min(1, distance) + lean.x * 0.2 * centred;
     item.sheet.rotation.set(lean.y * 0.07 * centred, yaw, item.swing);
     item.sheet.position.set(Math.sin(item.swing) * PIVOT_Y, PIVOT_Y - Math.cos(item.swing) * PIVOT_Y, 0);
     bendSheet(item.geometry, 0.022 + Math.min(0.07, Math.abs(item.spin) * 0.008));
-    return !isStill(item.yaw, item.spin, item.rest) || !isStill(item.swing, item.swingSpeed, pull);
+    return !isStill(item.yaw, item.spin, item.rest) || !isStill(item.swing, item.swingSpeed, swingPull(item));
   }
 
   function draw(time) {
-    const dt = lastTime ? Math.min(0.033, (time - lastTime) / 1000) : 0.016;
+    for (const dt of timeSteps(lastTime ? time - lastTime : 16)) advance(dt);
     lastTime = time;
     const target = focus + ringOffset(current, focus, count);
-    [focus, focusSpeed] = spring(focus, focusSpeed, target, 46, 12.5, dt);
     const rowStill = isStill(focus, focusSpeed, target);
     if (rowStill) [focus, focusSpeed] = [current, 0];
-    const step = Math.min(1, dt * 7);
-    lean.x += (lean.toX - lean.x) * step;
-    lean.y += (lean.toY - lean.y) * step;
     const leaning = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) > 0.002;
-    const moving = items.map((item, index) => moveItem(item, index, dt)).includes(true);
+    const moving = items.map(place).includes(true);
     renderer.render(scene, camera);
     frame = moving || leaning || !rowStill || grab ? requestAnimationFrame(draw) : 0;
+    canvas.dataset.moving = String(Boolean(frame));
   }
 
   function resize() {
