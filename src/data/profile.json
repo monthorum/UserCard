@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-22",
   "name": "Manuel Mendoza Tapia",
   "title": "QA Automation Engineer · Analista QA Senior",
   "location": "Santiago, Chile · Remoto o híbrido",
@@ -129,26 +129,168 @@
   ],
   "certifications": [
     {
-      "name": "Claude 101",
-      "type": "curso",
-      "issuer": "Anthropic",
-      "year": "2026",
-      "url": "https://academy.claude.com/verify/1e327409d4f9f2fe833956abddf45bc1"
+      "name": "Técnico de Nivel Superior en Programación Computacional",
+      "type": "título",
+      "issuer": "Instituto Profesional AIEP",
+      "year": "2020",
+      "date": "2020-01-03",
+      "code": "162829",
+      "image": "certificados/aiep-programacion.webp",
+      "width": 1700,
+      "height": 2200
     },
-    { "name": "Scrum Master", "type": "certificación", "issuer": "Scrum Manager", "year": "2021" },
-    { "name": "Scrum Foundation Professional Certificate (SFPC)", "type": "certificación", "issuer": "CertiProf", "year": "2020" },
+    {
+      "name": "Scrum Master",
+      "type": "certificación",
+      "issuer": "Scrum Manager",
+      "year": "2021",
+      "date": "2021-11-15",
+      "code": "632eb7dd37c102.68995550",
+      "url": "https://scrummanager.com/website/c/verify-cert.php?code=632eb7dd37c102.68995550",
+      "image": "certificados/scrum-master.webp",
+      "width": 2200,
+      "height": 1556
+    },
+    {
+      "name": "Scrum Foundation Professional Certificate (SFPC)",
+      "type": "certificación",
+      "issuer": "CertiProf",
+      "year": "2020",
+      "date": "2020-10-28",
+      "code": "49517250",
+      "image": "certificados/sfpc.webp",
+      "width": 2200,
+      "height": 1556
+    },
     {
       "name": "Diplomado en Gestión de Proyectos TI (Magna Cum Laude)",
       "type": "diplomado",
       "issuer": "Universidad Andrés Bello",
-      "year": "2021"
+      "year": "2021",
+      "date": "2021-02-18",
+      "code": "1838080",
+      "image": "certificados/diplomado-gestion-ti.webp",
+      "width": 1700,
+      "height": 2200
     },
-    { "name": "Desarrollo web: Control de calidad automatizado", "type": "curso", "issuer": "LinkedIn Learning", "year": "2025" },
-    { "name": "Seguridad defensiva: OWASP como framework", "type": "curso", "issuer": "LinkedIn Learning", "year": "2025" },
-    { "name": "Performance Testing con k6", "type": "curso", "issuer": "Platzi", "year": "2024" }
+    {
+      "name": "Claude 101",
+      "type": "curso",
+      "issuer": "Anthropic",
+      "year": "2026",
+      "date": "2026-04-23",
+      "code": "1e327409d4f9f2fe833956abddf45bc1",
+      "url": "https://academy.claude.com/verify/1e327409d4f9f2fe833956abddf45bc1",
+      "image": "certificados/claude-101.webp",
+      "width": 2200,
+      "height": 1612
+    },
+    {
+      "name": "Performance Testing en NodeJS con k6",
+      "type": "curso",
+      "issuer": "Platzi",
+      "year": "2024",
+      "date": "2024-12-09",
+      "duration": "19 h",
+      "code": "bcb95652-c3a1-4aa3-a4c7-b1702c68d5aa",
+      "image": "certificados/k6.webp",
+      "width": 864,
+      "height": 667
+    },
+    {
+      "name": "Desarrollo web: Control de calidad automatizado",
+      "type": "curso",
+      "issuer": "LinkedIn Learning",
+      "year": "2025",
+      "date": "2025-05-03",
+      "duration": "2 h 37 min",
+      "code": "7f5eca61aec6c8701823317cd5a61b82ba388ef97085eea1aa4b3fe86e951046",
+      "image": "certificados/control-calidad-automatizado.webp",
+      "width": 2200,
+      "height": 1700
+    },
+    {
+      "name": "Seguridad defensiva: OWASP como framework",
+      "type": "curso",
+      "issuer": "LinkedIn Learning",
+      "year": "2025",
+      "date": "2025-05-10",
+      "duration": "1 h 1 min",
+      "code": "f80173daad4cdeb5e21b5c3801432ba3c9c0d0b099df085944b57247afedf9c8",
+      "image": "certificados/owasp.webp",
+      "width": 2200,
+      "height": 1700
+    },
+    {
+      "name": "Seguridad ofensiva: Bash para pentesting",
+      "type": "curso",
+      "issuer": "LinkedIn Learning",
+      "year": "2025",
+      "date": "2025-05-22",
+      "duration": "1 h 33 min",
+      "code": "c7ea8173fb306fe9d99e966d146a206be1e56caa33350286b6a588363290b080",
+      "image": "certificados/bash-pentesting.webp",
+      "width": 2200,
+      "height": 1700
+    },
+    {
+      "name": "Introducción al pentesting",
+      "type": "curso",
+      "issuer": "Platzi",
+      "year": "2025",
+      "date": "2025-01-18",
+      "duration": "9 h",
+      "code": "100de39d-8c40-4e42-89a1-46081f3150f8",
+      "image": "certificados/introduccion-pentesting.webp",
+      "width": 864,
+      "height": 667
+    },
+    {
+      "name": "Domina Go: Test de código",
+      "type": "curso",
+      "issuer": "LinkedIn Learning",
+      "year": "2025",
+      "date": "2025-05-02",
+      "duration": "37 min",
+      "code": "40eb3299d37340ba2df009e400485d2ef36bbfd944e0141acb85cb81997b451a",
+      "image": "certificados/go-test-de-codigo.webp",
+      "width": 2200,
+      "height": 1700
+    },
+    {
+      "name": "Docker: Fundamentos",
+      "type": "curso",
+      "issuer": "Platzi",
+      "year": "2024",
+      "date": "2024-12-17",
+      "duration": "14 h",
+      "code": "d63f17c6-ad4f-4af2-ba0e-582b72cea229",
+      "image": "certificados/docker-fundamentos.webp",
+      "width": 864,
+      "height": 667
+    },
+    {
+      "name": "Docker avanzado",
+      "type": "curso",
+      "issuer": "Platzi",
+      "year": "2025",
+      "date": "2025-01-02",
+      "duration": "18 h",
+      "code": "c61fbaa3-27fa-48c1-a498-1265caa539ca",
+      "image": "certificados/docker-avanzado.webp",
+      "width": 864,
+      "height": 667
+    }
   ],
   "languages": [
-    { "name": "Español", "level": "Nativo" },
-    { "name": "Inglés", "level": "Básico (A2)", "note": "lectura de documentación técnica" }
+    {
+      "name": "Español",
+      "level": "Nativo"
+    },
+    {
+      "name": "Inglés",
+      "level": "Básico (A2)",
+      "note": "lectura de documentación técnica"
+    }
   ]
 }

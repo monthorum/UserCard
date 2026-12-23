@@ -20,6 +20,19 @@ function checkTextList(list, path, errors) {
   });
 }
 
+const isSize = (value) => Number.isInteger(value) && value > 0;
+
+/** Spec 18: the image of the real document and what the back of the sheet says. Everything is optional. */
+function checkCertificateDocument(cert, path, errors) {
+  if (cert?.date !== undefined && !(DATE_PATTERN.test(cert.date) && cert.date.slice(0, 4) === cert.year))
+    errors.push(`${path}.date debe ser AAAA-MM-DD y del mismo año que year`);
+  if (cert?.code !== undefined && !isText(cert.code, 80)) errors.push(`${path}.code debe ser un texto de 1 a 80 caracteres`);
+  if (cert?.duration !== undefined && !isText(cert.duration, 20)) errors.push(`${path}.duration debe ser un texto de 1 a 20 caracteres`);
+  if (cert?.image === undefined) return;
+  if (!/^certificados\/[a-z0-9-]+\.webp$/.test(cert.image)) errors.push(`${path}.image debe ser certificados/<nombre>.webp`);
+  if (!isSize(cert.width) || !isSize(cert.height) || !cert.date) errors.push(`${path}.image necesita width, height y date`);
+}
+
 function checkUniqueNames(list, field, path, errors) {
   const seen = new Set();
   list.forEach((item, i) => {
@@ -116,6 +129,7 @@ export function validateProfile(profile) {
       checkOptionalUrl(cert?.url, `certifications[${i}].url`, errors);
       // Spec 14: a course is not shown as a certification.
       if (!CERT_TYPES.includes(cert?.type)) errors.push(`certifications[${i}].type debe ser ${CERT_TYPES.join(', ')}`);
+      checkCertificateDocument(cert, `certifications[${i}]`, errors);
     });
     checkUniqueNames(profile.certifications, 'name', 'certifications', errors);
   }

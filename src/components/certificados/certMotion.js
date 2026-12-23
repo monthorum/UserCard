@@ -1,0 +1,24 @@
+/** Motion of the certificates (spec 18): plain numbers, no 3D library. */
+const STILL = 0.002;
+
+/** One step of a damped spring. Returns the new [value, speed]. */
+export function spring(value, speed, target, stiffness, damping, dt) {
+  const nextSpeed = speed + ((target - value) * stiffness - speed * damping) * dt;
+  return [value + nextSpeed * dt, nextSpeed];
+}
+
+export const isStill = (value, speed, target) => Math.abs(target - value) < STILL && Math.abs(speed) < STILL * 2;
+
+/** Half turns to radians: even = front, odd = back. */
+export const isBack = (yaw) => Math.abs(Math.round(yaw / Math.PI) % 2) === 1;
+
+/** Nearest resting angle that shows the asked side, turning on in the direction the sheet already moves. */
+export function restingYaw(yaw, speed, back) {
+  const half = Math.round(yaw / Math.PI);
+  return (isBack(yaw) === back ? half : half + (speed < 0 ? -1 : 1)) * Math.PI;
+}
+
+/** Where a released sheet comes to rest: a quick flick carries it to the next side. */
+export const releaseYaw = (yaw, speed) => Math.round((yaw + speed * 0.16) / Math.PI) * Math.PI;
+
+export const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
