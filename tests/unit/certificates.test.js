@@ -82,8 +82,11 @@ describe('Movimiento de las láminas (spec 18)', () => {
   });
 
   it('al soltarla con impulso pasa a la cara siguiente, y la velocidad tiene tope', () => {
-    expect(releaseYaw(0.4, 0)).toBe(0);
-    expect(releaseYaw(0.4, 10)).toBeCloseTo(Math.PI);
+    expect(releaseYaw(0.4, 0, 0)).toBe(0);
+    expect(releaseYaw(0.4, 10, 0)).toBeCloseTo(Math.PI);
+    // Found by the CI: a long and fast drag must not go all the way around, back to the same side.
+    for (const speed of [0, 4, 14]) expect(releaseYaw(3, speed, 0), `velocidad ${speed}`).toBeCloseTo(Math.PI);
+    for (const speed of [0, -4, -14]) expect(releaseYaw(Math.PI - 3, speed, Math.PI), `velocidad ${speed}`).toBeCloseTo(0);
     expect([clamp(50, 14), clamp(-50, 14), clamp(3, 14)]).toEqual([14, -14, 3]);
   });
 });

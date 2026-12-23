@@ -48,7 +48,10 @@ async function readPixels(page, url) {
 /** Decodes a QR from what the canvas shows on screen. */
 async function qrOnScreen(page) {
   const png = await page.getByTestId('cert-stage').screenshot();
-  const { rgba, width, height } = await readPixels(page, `data:image/png;base64,${png.toString('base64')}`);
+  // In a blank tab: the page is busy drawing two 3D scenes, and without a graphics card (CI) reading there could take a minute.
+  const reader = await page.context().newPage();
+  const { rgba, width, height } = await readPixels(reader, `data:image/png;base64,${png.toString('base64')}`);
+  await reader.close();
   return jsQR(rgba, width, height)?.data;
 }
 

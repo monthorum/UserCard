@@ -18,7 +18,13 @@ export function restingYaw(yaw, speed, back) {
   return (isBack(yaw) === back ? half : half + (speed < 0 ? -1 : 1)) * Math.PI;
 }
 
-/** Where a released sheet comes to rest: a quick flick carries it to the next side. */
-export const releaseYaw = (yaw, speed) => Math.round((yaw + speed * 0.16) / Math.PI) * Math.PI;
+/**
+ * Where a released sheet comes to rest. A quick flick carries it to the next side, but if the drag already
+ * passed to the other side the speed adds nothing: otherwise a long fast drag went all the way around.
+ */
+export function releaseYaw(yaw, speed, rest) {
+  const dragged = Math.round(yaw / Math.PI);
+  return (dragged === Math.round(rest / Math.PI) ? Math.round((yaw + speed * 0.16) / Math.PI) : dragged) * Math.PI;
+}
 
 export const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));

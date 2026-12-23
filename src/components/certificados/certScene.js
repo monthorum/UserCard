@@ -242,7 +242,7 @@ export function createCertScene(canvas, { certificates, reducedMotion = false, o
     if (index !== current) return;
     const wasBack = isBack(item.rest);
     item.spin = clamp(item.spin, MAX_SPIN);
-    item.rest = releaseYaw(item.yaw, item.spin);
+    item.rest = releaseYaw(item.yaw, item.spin, item.rest);
     if (reducedMotion) settle();
     if (isBack(item.rest) !== wasBack) onTurn(!wasBack);
   }
