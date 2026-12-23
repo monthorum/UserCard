@@ -2,6 +2,17 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.7.0] - 2026-12-23
+
+### Nuevo
+
+- Spec 18: 13 certificados reales en 3D, colgados de una cinta, en "Certificaciones y formación". Se recorren con botones, teclado, toque o arrastre, se dan vuelta y se ven en grande. Los que tienen verificación en línea llevan enlace y QR. Sin WebGL se ven las imágenes ([#107](https://github.com/monthorum/UserCard/pull/107)).
+- Google Analytics mide, solo con consentimiento, cada certificado que se ve, se da vuelta, se amplía o se verifica. La página de privacidad lo explica (aviso 2.1) ([#107](https://github.com/monthorum/UserCard/pull/107)).
+
+### Correcciones
+
+- Issue #106: el CV en PDF agrupa los cursos por institución y sigue en 2 páginas ([#107](https://github.com/monthorum/UserCard/pull/107)).
+
 ## [1.6.0] - 2026-12-22
 
 ### Nuevo
