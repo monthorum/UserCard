@@ -134,7 +134,7 @@ describe('Secciones del perfil', () => {
     const types = screen.getAllByTestId('cert').map((item) => item.querySelector('.tag').textContent);
     expect(types).toEqual([...types].sort((a, b) => CERT_TYPES.indexOf(a) - CERT_TYPES.indexOf(b)));
     expect(types.slice(0, 4)).toEqual(['título', 'certificación', 'certificación', 'diplomado']);
-    expect(types.filter((type) => type === 'curso')).toHaveLength(9);
+    expect(types.filter((type) => type === 'curso')).toHaveLength(11);
   });
 
   it('spec 14: Idiomas muestra el nivel y la nota solo si existe', async () => {
