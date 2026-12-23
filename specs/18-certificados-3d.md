@@ -1,6 +1,6 @@
 # SPEC 18 — Certificados en 3D: los documentos reales, colgados de una cinta
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-22 ("Ok", en respuesta a la solicitud de aprobar el spec con lo recomendado)
 > **Depende de:** SPEC 03 y 15 (consentimiento y analítica), SPEC 08 (formación), SPEC 14 (tipos de formación y CV en PDF), SPEC 16 (primera excepción al blanco y negro)
 > **Fecha:** 2026-12-22
@@ -172,6 +172,7 @@ Ninguno llegó al sitio publicado: todos aparecieron antes del merge.
 | 3 | El brillo quemaba el papel blanco y borraba el texto | Captura de pantalla de la propuesta | Las franjas de luz también sumaban luz pareja a la lámina | Las franjas solo se reflejan. Una prueba unitaria revisa el sombreador |
 | 4 | La primera tarjeta no se medía si la persona solo miraba | Manuel pidió en el chat que cada tarjeta quede medida | El evento salía solo al cambiar de tarjeta | Se mide cuando media sección está a la vista, una vez por visita |
 | 5 | Las E2E nuevas fallaban por tiempo y por memoria | Primera ejecución de la suite | Sin tarjeta gráfica cada cambio tarda unos 2 s, y el lector de QR de la prueba copiaba la captura como una lista de números | Más tiempo en esas pruebas y lectura en grises. La app no cambió |
+| 6 | Sin WebGL quedaba un lienzo 3D vacío en la página | Regresión: la E2E "sin WebGL muestra un aviso y el perfil sigue visible", en escritorio y móvil | El visor creaba el lienzo oculto aunque no se fuera a usar | El lienzo solo existe si hay WebGL. No se cambió la prueba |
 
 ## Criterios de aceptación
 
