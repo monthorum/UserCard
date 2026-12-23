@@ -3,7 +3,16 @@ import { readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import profile from '../../src/data/profile.json';
 import { certificateCards, longDate, ringOffset, wrapIndex } from '../../src/lib/certificates.js';
-import { clamp, isBack, isStill, releaseYaw, restingYaw, spring, timeSteps } from '../../src/components/certificados/certMotion.js';
+import {
+  clamp,
+  isBack,
+  isStill,
+  releaseYaw,
+  restingYaw,
+  softLimit,
+  spring,
+  timeSteps,
+} from '../../src/components/certificados/certMotion.js';
 
 const FOLDER = new URL('../../public/certificados/', import.meta.url);
 
@@ -93,6 +102,9 @@ describe('Movimiento de las láminas (spec 18)', () => {
     expect(restingYaw(0.2, 0, false)).toBe(0);
     expect(restingYaw(0, 1, true)).toBeCloseTo(Math.PI);
     expect(restingYaw(0, -1, true)).toBeCloseTo(-Math.PI);
+    // Back to the front by the way it came: the strap untwists.
+    expect(restingYaw(Math.PI, 5, false)).toBe(0);
+    expect(restingYaw(-Math.PI, -5, false)).toBeCloseTo(0);
   });
 
   it('al soltarla con impulso pasa a la cara siguiente, y la velocidad tiene tope', () => {
@@ -101,6 +113,7 @@ describe('Movimiento de las láminas (spec 18)', () => {
     // Found by the CI: a long and fast drag must not go all the way around, back to the same side.
     for (const speed of [0, 4, 14]) expect(releaseYaw(3, speed, 0), `velocidad ${speed}`).toBeCloseTo(Math.PI);
     for (const speed of [0, -4, -14]) expect(releaseYaw(Math.PI - 3, speed, Math.PI), `velocidad ${speed}`).toBeCloseTo(0);
+    expect([softLimit(0, 1), softLimit(100, 0.9), softLimit(-100, 0.9)]).toEqual([0, 0.9, -0.9]);
     expect([clamp(50, 14), clamp(-50, 14), clamp(3, 14)]).toEqual([14, -14, 3]);
   });
 });

@@ -30,7 +30,8 @@ const COLOR_FILES = [
   'src/components/badge/fabricTexture.js',
   'src/components/badge/BadgeScene.jsx',
   'src/components/certificados/certLight.js',
-  'src/components/certificados/certScene.js',
+  'src/components/certificados/CertificateScene.js',
+  'src/components/certificados/HangingCertificate.js',
   'src/components/certificados/certTextures.js',
   'index.html',
 ];

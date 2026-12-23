@@ -4,7 +4,13 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import CertificateViewer from '../../src/components/certificados/CertificateViewer.jsx';
 
 const three = vi.hoisted(() => ({ create: null }));
-vi.mock('../../src/components/certificados/certScene.js', () => ({ createCertScene: (...args) => three.create(...args) }));
+vi.mock('../../src/components/certificados/CertificateScene.js', () => ({
+  CertificateScene: class {
+    constructor(...args) {
+      return three.create(...args);
+    }
+  },
+}));
 
 const certifications = [
   {

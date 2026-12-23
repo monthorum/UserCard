@@ -1,5 +1,4 @@
 import {
-  BufferAttribute,
   CubicBezierCurve3,
   CurvePath,
   CylinderGeometry,
@@ -13,15 +12,24 @@ import {
   Vector3,
 } from 'three';
 
-/** Sizes of the hanger, in scene units. The sheet swings from PIVOT_Y; the strap folds over the bar at BAR_Y. */
-export const PIVOT_Y = 1.9;
-export const BAR_Y = PIVOT_Y + 0.36;
-export const SHEET_TOP = PIVOT_Y - 0.14;
+/**
+ * Sizes of the hanger, in scene units. Ring and sheet meet at JOINT_Y, the loop under the ring: it is the origin
+ * of both, so every geometry of this file is measured from there and they can turn without coming apart (issue 109).
+ */
+const PIN_Y = 1.9;
+const BAR_Y = PIN_Y + 0.36;
+export const JOINT_Y = PIN_Y + 0.112;
+/** Height of the bar of the ring and of the metal crimp that closes the strap, from the joint. */
+export const BAR_HEIGHT = BAR_Y - JOINT_Y;
+export const CRIMP_HEIGHT = BAR_HEIGHT + 0.17;
+/** Top edge of the sheets, from the joint. */
+export const SHEET_TOP = PIN_Y - 0.14 - JOINT_Y;
+export const STRAP_WIDTH = 0.3;
 export const MAX_WIDTH = 3.2;
 export const MAX_HEIGHT = 2.95;
 const FOLD_RADIUS = 0.036;
-const STRAP_LENGTH = 6;
-const TAIL_LENGTH = 0.34;
+/** How much strap goes up on each side of the bar, up to the crimp. */
+const FOLD_SIDE = 0.2;
 
 /** Every document fits in the same box and keeps its own shape, wide or tall. */
 export function sheetSize({ width, height }) {
@@ -42,26 +50,25 @@ export function bendSheet(geometry, amount) {
   geometry.computeVertexNormals();
 }
 
-/** The strap comes down in front, wraps the bar of the D ring and goes back up behind it. */
-export function strapGeometry() {
-  const fold = Math.PI * FOLD_RADIUS;
-  const total = STRAP_LENGTH + fold + TAIL_LENGTH;
-  const geometry = new PlaneGeometry(0.3, total, 1, 220);
+/** End of the strap: it wraps the bar of the ring and both ends meet inside the crimp. It turns with the ring. */
+export function foldGeometry() {
+  const around = Math.PI * FOLD_RADIUS;
+  const total = 2 * FOLD_SIDE + around;
+  const geometry = new PlaneGeometry(STRAP_WIDTH, total, 1, 60);
   const position = geometry.attributes.position;
   for (let i = 0; i < position.count; i++) {
     const s = total / 2 - position.getY(i);
-    const angle = Math.max(0, Math.min(Math.PI, (s - STRAP_LENGTH) / FOLD_RADIUS));
-    const straight = s < STRAP_LENGTH ? STRAP_LENGTH - s : Math.max(0, s - STRAP_LENGTH - fold);
-    position.setXYZ(i, position.getX(i), BAR_Y + straight - Math.sin(angle) * FOLD_RADIUS, Math.cos(angle) * FOLD_RADIUS);
+    const angle = Math.max(0, Math.min(Math.PI, (s - FOLD_SIDE) / FOLD_RADIUS));
+    const straight = s < FOLD_SIDE ? FOLD_SIDE - s : Math.max(0, s - FOLD_SIDE - around);
+    position.setXYZ(i, position.getX(i), BAR_HEIGHT + straight - Math.sin(angle) * FOLD_RADIUS, Math.cos(angle) * FOLD_RADIUS);
   }
-  geometry.setAttribute('position', new BufferAttribute(position.array, 3));
   geometry.computeVertexNormals();
   return geometry;
 }
 
 /** D ring: a straight bar on top for the strap, round at the bottom for the swivel. */
 export function ringGeometry() {
-  const [a, top, bottom, corner] = [0.185, BAR_Y, PIVOT_Y + 0.15, 0.045];
+  const [a, top, bottom, corner] = [0.185, BAR_HEIGHT, PIN_Y + 0.15 - JOINT_Y, 0.045];
   const v = (x, y) => new Vector3(x, y, 0);
   const path = new CurvePath();
   path.add(new LineCurve3(v(-a + corner, top), v(a - corner, top)));
@@ -90,15 +97,19 @@ export function blockGeometry(width, height, depth, radius) {
   return new ExtrudeGeometry(shape, block).translate(0, 0, -depth / 2 + bevel);
 }
 
-/** All the pieces of the hanger, shared by every certificate. `turns`: it rotates with the sheet. */
+/** The pieces of the hanger, shared by every certificate: the ones of the ring and the ones that turn with the sheet. */
 export function hangerPieces() {
-  return [
-    { geometry: strapGeometry(), y: 0, cloth: true },
-    { geometry: ringGeometry(), y: 0 },
-    { geometry: blockGeometry(0.32, 0.1, 0.11, 0.02), y: BAR_Y + 0.17 },
-    { geometry: new TorusGeometry(0.058, 0.017, 14, 36).rotateY(Math.PI / 2), y: PIVOT_Y + 0.112 },
-    { geometry: new CylinderGeometry(0.052, 0.052, 0.035, 28), y: PIVOT_Y + 0.04 },
-    { geometry: new CylinderGeometry(0.034, 0.034, 0.13, 24), y: PIVOT_Y - 0.02, turns: true },
-    { geometry: blockGeometry(0.36, 0.12, 0.08, 0.025), y: PIVOT_Y - 0.125, turns: true },
-  ];
+  return {
+    ring: [
+      { geometry: foldGeometry(), cloth: true },
+      { geometry: ringGeometry() },
+      { geometry: blockGeometry(0.32, 0.1, 0.11, 0.02).translate(0, CRIMP_HEIGHT, 0) },
+      { geometry: new TorusGeometry(0.058, 0.017, 14, 36).rotateY(Math.PI / 2) },
+      { geometry: new CylinderGeometry(0.052, 0.052, 0.035, 28).translate(0, -0.072, 0) },
+    ],
+    sheet: [
+      { geometry: new CylinderGeometry(0.034, 0.034, 0.13, 24).translate(0, -0.132, 0) },
+      { geometry: blockGeometry(0.36, 0.12, 0.08, 0.025).translate(0, -0.237, 0) },
+    ],
+  };
 }

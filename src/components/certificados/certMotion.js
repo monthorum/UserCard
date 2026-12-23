@@ -26,10 +26,14 @@ export const isStill = (value, speed, target) => Math.abs(target - value) < STIL
 /** Half turns to radians: even = front, odd = back. */
 export const isBack = (yaw) => Math.abs(Math.round(yaw / Math.PI) % 2) === 1;
 
-/** Nearest resting angle that shows the asked side, turning on in the direction the sheet already moves. */
+/**
+ * Resting angle that shows the asked side. From the front it turns in the direction the sheet already moves; from the
+ * back it returns the way it came, so the strap untwists instead of adding another turn.
+ */
 export function restingYaw(yaw, speed, back) {
   const half = Math.round(yaw / Math.PI);
-  return (isBack(yaw) === back ? half : half + (speed < 0 ? -1 : 1)) * Math.PI;
+  if (isBack(yaw) === back) return half * Math.PI;
+  return (half === 0 ? (speed < 0 ? -1 : 1) : half - Math.sign(half)) * Math.PI;
 }
 
 /**
@@ -42,3 +46,6 @@ export function releaseYaw(yaw, speed, rest) {
 }
 
 export const clamp = (value, limit) => Math.max(-limit, Math.min(limit, value));
+
+/** Follows a value freely at first and then ever less, without passing `limit`. */
+export const softLimit = (value, limit) => limit * Math.tanh(value / limit);
