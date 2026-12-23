@@ -63,6 +63,7 @@ describe('Visor de certificados (spec 18)', () => {
   it('sin 3D muestra la imagen del documento y su reverso en texto', () => {
     render(<CertificateViewer certifications={certifications} canRender3D={false} />);
     expect(screen.getByRole('img').getAttribute('src')).toBe('certificados/uno.webp');
+    expect(screen.queryByTestId('cert-canvas')).toBeNull();
     expect(screen.getByTestId('cert-count').textContent).toBe('1 de 2');
     press('Ver reverso');
     expect(screen.queryByRole('img')).toBeNull();

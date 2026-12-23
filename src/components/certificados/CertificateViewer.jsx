@@ -116,7 +116,7 @@ export default function CertificateViewer({ certifications, canRender3D }) {
   return (
     <div className="cert-viewer" role="group" aria-label="Certificados" onKeyDown={onKeyDown} data-testid="cert-viewer">
       <div ref={stage} className="cert-stage" data-mode={scene ? '3d' : 'imagen'} data-testid="cert-stage">
-        <canvas ref={canvas} aria-hidden="true" hidden={!canRender3D} data-testid="cert-canvas" />
+        {canRender3D && <canvas ref={canvas} aria-hidden="true" data-testid="cert-canvas" />}
         {!scene && !flipped && (
           <img src={certificate.image} width={certificate.width} height={certificate.height} alt={alt} loading="lazy" />
         )}

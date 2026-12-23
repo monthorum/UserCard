@@ -326,10 +326,6 @@ footer {
   object-fit: contain;
 }
 
-.cert-stage canvas[hidden] {
-  display: none;
-}
-
 .cert-back {
   display: grid;
   align-content: center;
