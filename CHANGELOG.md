@@ -12,6 +12,8 @@ Todas las versiones del portafolio. La versión de `package.json` es la única f
 ### Correcciones
 
 - Issue #106: el CV en PDF agrupa los cursos por institución y sigue en 2 páginas ([#107](https://github.com/monthorum/UserCard/pull/107)).
+- Issue #109: al dar vuelta un certificado, la argolla ya no se separa de la pinza, y la cinta se dobla y se tuerce con el movimiento ([#110](https://github.com/monthorum/UserCard/pull/110)).
+- Issue #111: cuatro defectos menores de los certificados. Se rechazan las fechas que no existen, una imagen no se pinta dos veces, Alt + ← vuelve a la página anterior y una lámina quieta en la mano no se da vuelta sola al soltarla ([#112](https://github.com/monthorum/UserCard/pull/112)).
 
 ## [1.6.0] - 2026-12-22
 
