@@ -95,10 +95,12 @@ Con `track()`, que no envía nada sin consentimiento:
 
 | Evento | Cuándo | Parámetros |
 |---|---|---|
-| `ver_certificado` | la lámina queda al centro por una acción de la persona | `certificado` (identificador), `tipo` |
+| `ver_certificado` | la lámina queda al centro por una acción de la persona. La primera, cuando media sección está a la vista (una vez por visita) | `certificado` (identificador), `tipo` |
 | `dar_vuelta_certificado` | se ve el reverso o el frente | `certificado`, `lado` |
 | `ampliar_certificado` | se abre "Ver en grande" | `certificado` |
 | `verificar_certificado` | se abre la verificación | `certificado` |
+
+Manuel confirmó en el chat el 2026-12-22 que **cada una de las tarjetas** tiene que quedar medida. Se usa la propiedad de Google Analytics que el sitio ya tiene.
 
 Los parámetros son categorías fijas. Nunca llevan el código del certificado ni texto libre. La página de privacidad suma estos eventos si hoy los enumera.
 
@@ -135,7 +137,7 @@ Los parámetros son categorías fijas. Nunca llevan el código del certificado n
 **E2E de Google Analytics** (con las peticiones interceptadas, sin enviar datos reales):
 
 - Sin responder al panel, o al rechazar: ninguna petición a Google al usar los certificados.
-- Al aceptar: cada acción envía su evento una sola vez, con los parámetros de la tabla y nada más.
+- Al aceptar: se mide cada una de las tarjetas, y cada acción envía su evento una sola vez, con los parámetros de la tabla y nada más.
 - Al retirar el consentimiento: se deja de enviar.
 
 ## Fuera de alcance
@@ -158,6 +160,18 @@ Los parámetros son categorías fijas. Nunca llevan el código del certificado n
 1. ¿Se publican los 13 de la tabla o los 21? **Recomendado: los 13.**
 2. Los 4 de Platzi (6, 10, 12 y 13) dicen "Monthorum MC", y tres de LinkedIn Learning (7, 8 y 11) no llevan nombre. ¿Manuel los descarga de nuevo antes de publicar? **Recomendado: sí.** Si no, se publican como están y se reemplazan después.
 3. ¿Se difuminan las firmas de AIEP y UNAB? **Recomendado: sí.**
+
+## Hallazgos durante la implementación
+
+Ninguno llegó al sitio publicado: todos aparecieron antes del merge.
+
+| # | Hallazgo | Cómo se detectó | Causa | Arreglo |
+|---|---|---|---|---|
+| 1 | El CV en PDF pasó de 2 a 3 páginas | Prueba unitaria "el PDF es A4, de 1 o 2 páginas" | El CV escribe un renglón por certificado, y el perfil pasó de 7 a 13 | Los cursos van juntos, un renglón por institución. No se cambió el límite de la prueba. El CV vuelve a 2 páginas |
+| 2 | Los PDF originales de AIEP y UNAB traen el RUT impreso, y el QR de UNAB lo lleva dentro | Revisión de cada documento a la vista y lectura de sus QR | Los emite así cada institución | Se borró de las imágenes antes del primer commit. Una prueba E2E lee los QR publicados y falla si alguno contiene un RUT |
+| 3 | El brillo quemaba el papel blanco y borraba el texto | Captura de pantalla de la propuesta | Las franjas de luz también sumaban luz pareja a la lámina | Las franjas solo se reflejan. Una prueba unitaria revisa el sombreador |
+| 4 | La primera tarjeta no se medía si la persona solo miraba | Manuel pidió en el chat que cada tarjeta quede medida | El evento salía solo al cambiar de tarjeta | Se mide cuando media sección está a la vista, una vez por visita |
+| 5 | Las E2E nuevas fallaban por tiempo y por memoria | Primera ejecución de la suite | Sin tarjeta gráfica cada cambio tarda unos 2 s, y el lector de QR de la prueba copiaba la captura como una lista de números | Más tiempo en esas pruebas y lectura en grises. La app no cambió |
 
 ## Criterios de aceptación
 
