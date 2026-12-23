@@ -79,6 +79,22 @@ describe('validateProfile: casos negativos', () => {
     expect(validateProfile(data)).toContain('updatedAt debe tener el formato AAAA-MM-DD');
   });
 
+  it('issue #111: rechaza fechas que no existen en el calendario', () => {
+    for (const [monthAndDay, valid] of [
+      ['13-45', false],
+      ['02-31', false],
+      ['02-28', true],
+    ]) {
+      const data = clone();
+      const [cert] = data.certifications;
+      cert.date = `${cert.year}-${monthAndDay}`;
+      data.updatedAt = `2026-${monthAndDay}`;
+      const errors = validateProfile(data);
+      expect(errors.includes('certifications[0].date debe ser AAAA-MM-DD y del mismo año que year'), monthAndDay).toBe(!valid);
+      expect(errors.includes('updatedAt debe tener el formato AAAA-MM-DD'), monthAndDay).toBe(!valid);
+    }
+  });
+
   it('rechaza textos demasiado largos (evita romper el diseño)', () => {
     const data = clone();
     data.experience[0].highlights[0] = 'x'.repeat(601);
