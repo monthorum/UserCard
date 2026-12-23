@@ -1,7 +1,7 @@
 # SPEC 18 — Certificados en 3D: los documentos reales, colgados de una cinta
 
-> **Estado:** Borrador
-> **Aprobado por:** —
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, pedido en el chat el 2026-12-22 ("Ok", en respuesta a la solicitud de aprobar el spec con lo recomendado)
 > **Depende de:** SPEC 03 y 15 (consentimiento y analítica), SPEC 08 (formación), SPEC 14 (tipos de formación y CV en PDF), SPEC 16 (primera excepción al blanco y negro)
 > **Fecha:** 2026-12-22
 > **Objetivo:** que quien visita el sitio pueda ver los certificados de Manuel tal como son, uno por uno, en una sección 3D con el mismo lenguaje de la tarjeta, y comprobar los que tienen verificación en línea.
@@ -153,7 +153,7 @@ Los parámetros son categorías fijas. Nunca llevan el código del certificado n
 | Un certificado con alias o sin nombre no convence | Se intenta reemplazar antes de publicar (pregunta 2). El sitio no afirma nada que el documento no diga. |
 | Que un curso parezca una certificación | El tipo se ve siempre junto al nombre (spec 14). |
 
-## Preguntas antes de aprobar
+## Preguntas (decididas al aprobar: se toma lo recomendado)
 
 1. ¿Se publican los 13 de la tabla o los 21? **Recomendado: los 13.**
 2. Los 4 de Platzi (6, 10, 12 y 13) dicen "Monthorum MC", y tres de LinkedIn Learning (7, 8 y 11) no llevan nombre. ¿Manuel los descarga de nuevo antes de publicar? **Recomendado: sí.** Si no, se publican como están y se reemplazan después.
