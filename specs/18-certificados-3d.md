@@ -173,6 +173,8 @@ Ninguno llegó al sitio publicado: todos aparecieron antes del merge.
 | 4 | La primera tarjeta no se medía si la persona solo miraba | Manuel pidió en el chat que cada tarjeta quede medida | El evento salía solo al cambiar de tarjeta | Se mide cuando media sección está a la vista, una vez por visita |
 | 5 | Las E2E nuevas fallaban por tiempo y por memoria | Primera ejecución de la suite | Sin tarjeta gráfica cada cambio tarda unos 2 s, y el lector de QR de la prueba copiaba la captura como una lista de números | Más tiempo en esas pruebas y lectura en grises. La app no cambió |
 | 6 | Sin WebGL quedaba un lienzo 3D vacío en la página | Regresión: la E2E "sin WebGL muestra un aviso y el perfil sigue visible", en escritorio y móvil | El visor creaba el lienzo oculto aunque no se fuera a usar | El lienzo solo existe si hay WebGL. No se cambió la prueba |
+| 7 | Un arrastre largo y rápido daba la vuelta completa y dejaba la misma cara | CI del PR #107, E2E "en la escena…" en móvil | Al soltar se sumaba el impulso aunque el dedo ya hubiera dado vuelta la lámina | Si el arrastre ya cambió de cara, el impulso no suma. Prueba unitaria con varias velocidades |
+| 8 | La E2E de movimiento reducido agotó 60 s una vez en el CI y pasó al repetirse | CI del PR #107 | Causa probable, no confirmada: leía el QR en la misma pestaña que dibuja el 3D sin tarjeta gráfica. El informe del CI no se pudo descargar para medirlo | La lectura va en una pestaña aparte. Si se repite, se mide con el trace |
 
 ## Criterios de aceptación
 
