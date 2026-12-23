@@ -158,7 +158,7 @@ Los parámetros son categorías fijas. Nunca llevan el código del certificado n
 ## Preguntas (decididas al aprobar: se toma lo recomendado)
 
 1. ¿Se publican los 13 de la tabla o los 21? **Recomendado: los 13.**
-2. Los 4 de Platzi (6, 10, 12 y 13) dicen "Monthorum MC", y tres de LinkedIn Learning (7, 8 y 11) no llevan nombre. ¿Manuel los descarga de nuevo antes de publicar? **Recomendado: sí.** Si no, se publican como están y se reemplazan después.
+2. Los 4 de Platzi (6, 10, 12 y 13) dicen "Monthorum MC", y tres de LinkedIn Learning (7, 8 y 11) no llevan nombre. ¿Manuel los descarga de nuevo antes de publicar? **Recomendado: sí.** Si no, se publican como están y se reemplazan después. **Decidido por Manuel en el chat el 2026-12-23:** se publican así, porque "Monthorum" es su alias.
 3. ¿Se difuminan las firmas de AIEP y UNAB? **Recomendado: sí.**
 
 ## Hallazgos durante la implementación
