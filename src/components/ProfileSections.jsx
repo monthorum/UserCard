@@ -130,10 +130,12 @@ export function Experience({ experience }) {
   );
 }
 
-export function Certifications({ certifications }) {
+/** `viewer`: the certificates in 3D (spec 18). It only exists in the browser; the list is always there. */
+export function Certifications({ certifications, viewer = null }) {
   return (
     <section aria-labelledby="certs-title">
       <h2 id="certs-title">Certificaciones y formación</h2>
+      {viewer}
       <ul className="cert-list">
         {byCertType(certifications).map((cert) => (
           <li key={cert.name} data-testid="cert">

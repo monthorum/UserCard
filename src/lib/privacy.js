@@ -199,7 +199,7 @@ ${rightsTable()}</section>
 <p>Si aceptas la analítica, Google Analytics 4 registra:</p>
 <ul>
 <li>visitas y páginas vistas, país y ciudad aproximados, tipo de dispositivo y de dónde llegaste (por ejemplo LinkedIn, Google o el QR);</li>
-<li>estas acciones: <code>copiar_skills</code> (qué categoría y cuántas skills), <code>dar_vuelta_tarjeta</code> (qué lado) y <code>contacto</code> (correo, LinkedIn o GitHub).</li>
+<li>estas acciones: <code>copiar_skills</code> (qué categoría y cuántas skills), <code>dar_vuelta_tarjeta</code> (qué lado), <code>contacto</code> (correo, LinkedIn o GitHub) y, en los certificados, <code>ver_certificado</code>, <code>dar_vuelta_certificado</code>, <code>ampliar_certificado</code> y <code>verificar_certificado</code> (cuál certificado, de qué tipo y qué lado).</li>
 </ul>
 <p>Los eventos llevan solo categorías y números: <strong>nunca tu nombre, tu correo ni lo que escribes</strong>. Google Analytics 4 no guarda direcciones IP. No se usa Google Signals, no hay publicidad y los datos no se venden.</p>
 <p><strong>Conservación:</strong> Google Analytics borra los datos de cada visita a los 2 meses. <strong>Menores de edad:</strong> el portafolio está dirigido a reclutadores y equipos de trabajo, y no busca datos de menores.</p>
