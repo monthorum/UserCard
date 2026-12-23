@@ -174,7 +174,7 @@ Ninguno llegó al sitio publicado: todos aparecieron antes del merge.
 | 5 | Las E2E nuevas fallaban por tiempo y por memoria | Primera ejecución de la suite | Sin tarjeta gráfica cada cambio tarda unos 2 s, y el lector de QR de la prueba copiaba la captura como una lista de números | Más tiempo en esas pruebas y lectura en grises. La app no cambió |
 | 6 | Sin WebGL quedaba un lienzo 3D vacío en la página | Regresión: la E2E "sin WebGL muestra un aviso y el perfil sigue visible", en escritorio y móvil | El visor creaba el lienzo oculto aunque no se fuera a usar | El lienzo solo existe si hay WebGL. No se cambió la prueba |
 | 7 | Un arrastre largo y rápido daba la vuelta completa y dejaba la misma cara | CI del PR #107, E2E "en la escena…" en móvil | Al soltar se sumaba el impulso aunque el dedo ya hubiera dado vuelta la lámina | Si el arrastre ya cambió de cara, el impulso no suma. Prueba unitaria con varias velocidades |
-| 8 | La E2E de movimiento reducido agotó 60 s una vez en el CI y pasó al repetirse | CI del PR #107 | Causa probable, no confirmada: leía el QR en la misma pestaña que dibuja el 3D sin tarjeta gráfica. El informe del CI no se pudo descargar para medirlo | La lectura va en una pestaña aparte. Si se repite, se mide con el trace |
+| 8 | La E2E de movimiento reducido agotó 60 s una vez en el CI y pasó al repetirse | CI del PR #107 | Sin tarjeta gráfica todo el recorrido es lento: con 3 pruebas en paralelo tarda entre 15 y 35 s en local. Leer el QR en otra pestaña no lo hizo más rápido, así que esa no era la causa. El informe del CI no se pudo descargar para medir el minuto completo | 120 s para las pruebas que dibujan el 3D. No se cambió lo que exigen. Si se repite, se mide con el trace |
 
 ## Criterios de aceptación
 
