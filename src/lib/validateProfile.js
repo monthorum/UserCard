@@ -4,6 +4,13 @@ import { isSafeHttpsUrl, isValidEmail } from './url.js';
 const MAX_TEXT = 600;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
+/** A day that exists: JavaScript turns "2026-02-31" into March 3 without complaint. */
+function isCalendarDate(value) {
+  if (!DATE_PATTERN.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 const isText = (value, max = MAX_TEXT) => typeof value === 'string' && value.trim().length > 0 && value.length <= max;
 
 function checkTextList(list, path, errors) {
@@ -24,7 +31,7 @@ const isSize = (value) => Number.isInteger(value) && value > 0;
 
 /** Spec 18: the image of the real document and what the back of the sheet says. Everything is optional. */
 function checkCertificateDocument(cert, path, errors) {
-  if (cert?.date !== undefined && !(DATE_PATTERN.test(cert.date) && cert.date.slice(0, 4) === cert.year))
+  if (cert?.date !== undefined && !(isCalendarDate(cert.date) && cert.date.slice(0, 4) === cert.year))
     errors.push(`${path}.date debe ser AAAA-MM-DD y del mismo año que year`);
   if (cert?.code !== undefined && !isText(cert.code, 80)) errors.push(`${path}.code debe ser un texto de 1 a 80 caracteres`);
   if (cert?.duration !== undefined && !isText(cert.duration, 20)) errors.push(`${path}.duration debe ser un texto de 1 a 20 caracteres`);
@@ -57,7 +64,7 @@ export function validateProfile(profile) {
     return ['El perfil debe ser un objeto JSON'];
   }
 
-  if (!DATE_PATTERN.test(profile.updatedAt ?? '') || Number.isNaN(Date.parse(profile.updatedAt))) {
+  if (!isCalendarDate(profile.updatedAt)) {
     errors.push('updatedAt debe tener el formato AAAA-MM-DD');
   }
   for (const field of ['name', 'title', 'location', 'summary']) {

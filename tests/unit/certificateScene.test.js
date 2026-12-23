@@ -127,6 +127,22 @@ describe('Escena de los certificados (spec 18)', () => {
     expect(gl.generators.at(-1).dispose).toHaveBeenCalled();
   });
 
+  it('issue #111: si se aleja y vuelve mientras su imagen carga, se pinta una sola vez', async () => {
+    const arrivals = [];
+    textures.loadImage.mockImplementation(() => new Promise((resolve) => arrivals.push(resolve)));
+    const { scene } = open();
+    const [item] = scene.items;
+    item.dress();
+    item.undress();
+    item.dress();
+    for (const arrive of arrivals) arrive({});
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(arrivals).toHaveLength(2);
+    expect(textures.drawFront).toHaveBeenCalledTimes(1);
+    expect(item.front.material.map).toBeInstanceOf(Texture);
+    scene.dispose();
+  });
+
   it('al avanzar trae el siguiente al centro y libera la memoria de los lejanos', async () => {
     const { scene } = open();
     scene.show(0, false);
@@ -175,18 +191,29 @@ describe('Escena de los certificados (spec 18)', () => {
     return Math.max(joint, strapEnd.distanceTo(item.ring.localToWorld(new Vector3(0, CRIMP_HEIGHT, 0))));
   }
 
+  /** Sharpest turn, in radians, between one piece of the strap and the next: a high one would show as a crease. */
+  function crease(item) {
+    const strap = item.strap.mesh.geometry.attributes.position;
+    const sides = Array.from({ length: strap.count / 2 }, (_, i) =>
+      new Vector3().fromBufferAttribute(strap, 2 * i + 1).sub(new Vector3().fromBufferAttribute(strap, 2 * i)),
+    );
+    return Math.max(...sides.slice(1).map((side, i) => side.angleTo(sides[i])));
+  }
+
   it('issue #109: argolla, pinza y cinta siguen unidas en todo el giro, también al arrastrar', async () => {
     const { scene } = open();
     scene.show(1, false);
     await play();
     const item = scene.items[1];
     let widest = 0;
+    let sharpest = 0;
     let leaned = 0;
     let twisted = 0;
     const watch = async () => {
       for (let i = 0; frames.size && i < 600; i++) {
         await play(1);
         widest = Math.max(widest, gap(item));
+        sharpest = Math.max(sharpest, crease(item));
         leaned = Math.max(leaned, Math.abs(item.swing));
         twisted = Math.max(twisted, Math.abs(item.ringYaw));
       }
@@ -207,6 +234,7 @@ describe('Escena de los certificados (spec 18)', () => {
     expect(leaned, 'la lámina se balancea').toBeGreaterThan(0.05);
     expect(twisted, 'la cinta se tuerce').toBeGreaterThan(3);
     expect(widest).toBeLessThan(1e-6);
+    expect(sharpest, 'la cinta no se quiebra').toBeLessThan(0.3);
     expect([item.x, item.y, item.swing, item.still]).toEqual([0, 0, 0, true]);
   });
 
@@ -331,6 +359,23 @@ describe('Escena de los certificados (spec 18)', () => {
     pointer('pointerup', at(0.7, 0.55));
     expect(onSelect).not.toHaveBeenCalled();
     expect(onTurn).toHaveBeenCalledTimes(1);
+  });
+
+  it('issue #111: si la mano se detiene antes de soltar, la lámina no conserva el impulso', async () => {
+    for (const [pause, turned] of [
+      [10, true],
+      [1000, false],
+    ]) {
+      const { scene, onTurn } = open();
+      scene.show(1, false);
+      await play();
+      pointer('pointerdown', at(0.4, 0.6), { stamp: 0 });
+      pointer('pointermove', at(0.5, 0.6), { stamp: 20 });
+      await play(5);
+      pointer('pointerup', at(0.5, 0.6), { stamp: 20 + pause });
+      expect(onTurn, `pausa de ${pause} ms`).toHaveBeenCalledTimes(turned ? 1 : 0);
+      scene.dispose();
+    }
   });
 
   it('ignora los toques fuera de las láminas y los de otro dedo', async () => {

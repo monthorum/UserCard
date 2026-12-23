@@ -92,6 +92,10 @@ describe('Visor de certificados (spec 18)', () => {
     expect(name()).toBe('Uno');
     fireEvent.keyDown(viewer, { key: 'a' });
     expect(name()).toBe('Uno');
+    // Issue #111: with Alt, Ctrl or Cmd the arrows belong to the browser (Alt+← goes back). `true`: not cancelled.
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey'])
+      expect(fireEvent.keyDown(viewer, { key: 'ArrowLeft', [modifier]: true }), modifier).toBe(true);
+    expect(name()).toBe('Uno');
     press('Certificado anterior');
     expect(name()).toBe('Dos');
   });

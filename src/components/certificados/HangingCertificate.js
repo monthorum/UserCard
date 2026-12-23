@@ -11,6 +11,8 @@ const SPACING = 3.35;
 const MAX_SPIN = 14;
 /** Below this much movement, all added up, the certificate is at rest. */
 const AT_REST = 0.012;
+/** A hand that stays still this long, in milliseconds, has no impulse left to give. */
+const PAUSE = 100;
 
 /** One certificate on its strap: the ribbon, the ring and the sheet, with the motion of the three. */
 export class HangingCertificate {
@@ -37,6 +39,8 @@ export class HangingCertificate {
 
   still = true;
   dressed = false;
+  /** The load in progress. One that is no longer this one arrives late and is not painted. */
+  #loading = null;
 
   constructor(certificate, index, { pieces, cloth, metal, reflections, anisotropy, onPaint }) {
     this.certificate = certificate;
@@ -79,9 +83,9 @@ export class HangingCertificate {
     this.spin = 0.6 * this.spin + (0.4 * angle * 1000) / Math.max(1, milliseconds);
   }
 
-  /** The hand lets go: the speed decides on which side it stops. */
-  release() {
-    this.spin = clamp(this.spin, MAX_SPIN);
+  /** The hand lets go, `idle` milliseconds after its last movement: the speed decides on which side it stops. */
+  release(idle = 0) {
+    this.spin = idle > PAUSE ? 0 : clamp(this.spin, MAX_SPIN);
     this.rest = releaseYaw(this.yaw, this.spin, this.rest);
     this.still = false;
   }
@@ -134,15 +138,18 @@ export class HangingCertificate {
     if (this.dressed) return;
     this.dressed = true;
     this.#paint(this.back, drawBack(this.certificate), true);
-    const image = await loadImage(this.certificate.image);
-    // It may have been freed (or the section closed) while the image was loading.
-    if (image && this.dressed) this.#paint(this.front, drawFront(image, this.certificate), false);
+    const loading = loadImage(this.certificate.image);
+    this.#loading = loading;
+    const image = await loading;
+    // It may have been freed (or the section closed) while the image was loading, and even asked for again.
+    if (image && this.#loading === loading) this.#paint(this.front, drawFront(image, this.certificate), false);
   }
 
   /** Frees the memory of the document. */
   undress() {
     if (!this.dressed) return;
     this.dressed = false;
+    this.#loading = null;
     for (const { material } of [this.front, this.back]) {
       material.map?.dispose();
       material.map = null;
