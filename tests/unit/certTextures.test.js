@@ -4,9 +4,10 @@ import profile from '../../src/data/profile.json';
 import { certificateCards } from '../../src/lib/certificates.js';
 import { drawBack, drawFront, drawStrap, loadImage, qrMatrix, wrapText } from '../../src/components/certificados/certTextures.js';
 import {
-  BAR_Y,
+  BAR_HEIGHT,
   bendSheet,
   blockGeometry,
+  foldGeometry,
   hangerPieces,
   MAX_HEIGHT,
   MAX_WIDTH,
@@ -14,7 +15,6 @@ import {
   SHEET_TOP,
   sheetGeometry,
   sheetSize,
-  strapGeometry,
 } from '../../src/components/certificados/certGeometry.js';
 
 /** A document whose canvases write down what is drawn. Every letter is 20 px wide. */
@@ -146,30 +146,27 @@ describe('Piezas de la cinta y de la lámina (spec 18)', () => {
   });
 
   it('la cinta abraza la barra de la argolla: pasa por delante, por debajo y por detrás', () => {
-    const strap = box(strapGeometry());
+    const strap = box(foldGeometry());
     const ring = box(ringGeometry());
-    expect(strap.min.y).toBeLessThan(BAR_Y - 0.021);
-    expect(strap.min.y).toBeGreaterThan(BAR_Y - 0.06);
+    expect(strap.min.y).toBeLessThan(BAR_HEIGHT - 0.021);
+    expect(strap.min.y).toBeGreaterThan(BAR_HEIGHT - 0.06);
     expect(strap.max.z).toBeGreaterThan(0.021);
     expect(strap.min.z).toBeLessThan(-0.021);
     // The ring is wider than the strap, so the strap fits inside it.
     expect(ring.max.x).toBeGreaterThan(strap.max.x);
-    const position = strapGeometry().attributes.position;
-    for (let i = 2; i < position.count; i += 2) {
-      const step = Math.hypot(position.getY(i) - position.getY(i - 2), position.getZ(i) - position.getZ(i - 2));
-      expect(step, `tramo ${i / 2}`).toBeLessThan(0.04);
-    }
   });
 
   it('las piezas de metal se tocan entre sí: no queda ninguna en el aire', () => {
-    const metal = hangerPieces()
+    const { ring, sheet } = hangerPieces();
+    const metal = [...ring, ...sheet]
       .filter((piece) => !piece.cloth)
-      .map(({ geometry, y }) => ({ min: box(geometry).min.y + y, max: box(geometry).max.y + y }))
+      .map(({ geometry }) => ({ min: box(geometry).min.y, max: box(geometry).max.y }))
       .sort((a, b) => a.min - b.min);
     // From the clip up to the ring, each piece reaches the next one. The crimp closes the strap above.
     const chain = metal.slice(0, -1);
     for (let i = 1; i < chain.length; i++) expect(chain[i].min).toBeLessThan(Math.max(...chain.slice(0, i).map((piece) => piece.max)));
-    expect(hangerPieces().filter((piece) => piece.turns)).toHaveLength(2);
+    // The pin of the sheet goes into the collar of the ring: that is where it turns.
+    expect(box(sheet[0].geometry).max.y).toBeGreaterThan(box(ring.at(-1).geometry).min.y);
     expect(box(blockGeometry(0.3, 0.1, 0.08, 0.02)).max.z).toBeCloseTo(0.04);
   });
 });

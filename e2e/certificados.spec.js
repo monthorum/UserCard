@@ -69,7 +69,7 @@ test.describe('Certificados en 3D (spec 18)', () => {
     const scripts = [];
     page.on('pageerror', (error) => errors.push(error.message));
     page.on('console', (message) => message.type() === 'error' && errors.push(message.text()));
-    page.on('request', (request) => request.url().includes('certScene') && scripts.push(request.url()));
+    page.on('request', (request) => request.url().includes('CertificateScene') && scripts.push(request.url()));
     await page.goto('./');
     await expect(viewer(page)).toBeAttached();
     await page.waitForTimeout(1000);
@@ -158,7 +158,7 @@ test.describe('Certificados en 3D (spec 18)', () => {
 
   test('sin WebGL se ven las imágenes, con los mismos controles y sin descargar la escena', async ({ page }) => {
     const scripts = [];
-    page.on('request', (request) => request.url().includes('certScene') && scripts.push(request.url()));
+    page.on('request', (request) => request.url().includes('CertificateScene') && scripts.push(request.url()));
     await page.addInitScript(() => {
       HTMLCanvasElement.prototype.getContext = () => null;
     });

@@ -46,13 +46,14 @@ export default function CertificateViewer({ certifications, canRender3D }) {
   const onFirstSight = useEffectEvent(() => seen(certificate));
   const onSelect = useEffectEvent(go);
   const onTurn = useEffectEvent(turn);
-  const start = useEffectEvent(({ createCertScene }) =>
-    createCertScene(canvas.current, {
-      certificates,
-      reducedMotion: prefersReducedMotion(),
-      onSelect: (next) => onSelect(next),
-      onTurn: (back) => onTurn(back),
-    }),
+  const start = useEffectEvent(
+    ({ CertificateScene }) =>
+      new CertificateScene(canvas.current, {
+        certificates,
+        reducedMotion: prefersReducedMotion(),
+        onSelect: (next) => onSelect(next),
+        onTurn: (back) => onTurn(back),
+      }),
   );
 
   // The first certificate counts as seen when half of the row is on screen, once per visit; the others, on each change.
@@ -78,7 +79,7 @@ export default function CertificateViewer({ certifications, canRender3D }) {
         if (!entry.isIntersecting) return;
         observer.disconnect();
         try {
-          const module = await import('./certScene.js');
+          const module = await import('./CertificateScene.js');
           if (closed) return;
           running = start(module);
           setScene(running);
