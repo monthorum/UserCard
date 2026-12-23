@@ -41,8 +41,19 @@ export function cvBlocks(profile, { version, commit }) {
   blocks.push({ kind: 'section', text: 'Skills' });
   for (const group of profile.skills) blocks.push({ kind: 'text', text: `${group.category}: ${group.items.join(', ')}.` });
   blocks.push({ kind: 'section', text: 'Certificaciones y formación' });
-  for (const cert of byCertType(profile.certifications))
+  // Spec 18: one line per degree, certification and diploma; the courses go together by school, so the CV stays in two pages.
+  const training = byCertType(profile.certifications);
+  for (const cert of training.filter((item) => item.type !== 'curso'))
     blocks.push({ kind: 'bullet', text: `${cert.name} · ${cert.issuer}${cert.year ? `, ${cert.year}` : ''} (${cert.type})` });
+  const courses = Map.groupBy(
+    training.filter((item) => item.type === 'curso'),
+    (item) => item.issuer,
+  );
+  for (const [issuer, list] of courses)
+    blocks.push({
+      kind: 'bullet',
+      text: `Cursos en ${issuer}: ${list.map((c) => `${c.name}${c.year ? ` (${c.year})` : ''}`).join('; ')}.`,
+    });
   blocks.push({ kind: 'section', text: 'Idiomas' });
   for (const language of profile.languages)
     blocks.push({ kind: 'bullet', text: `${language.name}: ${language.level}${language.note ? `, ${language.note}` : ''}` });

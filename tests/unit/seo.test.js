@@ -150,7 +150,7 @@ describe('archivos generados', () => {
   it('sitemap.xml con el portafolio (lastmod = updatedAt), la privacidad (fecha del aviso) y la línea de tiempo (fecha de verificación)', () => {
     const xml = buildSitemap(profile);
     expect(xml).toContain(`<loc>${SITE_URL}</loc><lastmod>${profile.updatedAt}</lastmod>`);
-    expect(xml).toContain(`<loc>${SITE_URL}privacidad/</loc><lastmod>2026-12-16</lastmod>`);
+    expect(xml).toContain(`<loc>${SITE_URL}privacidad/</loc><lastmod>2026-12-22</lastmod>`);
     expect(xml).toContain(`<loc>${SITE_URL}proteccion-de-datos/linea-de-tiempo/</loc><lastmod>2026-12-17</lastmod>`);
     expect(xml).not.toContain('.html');
     expect(xml).not.toContain('versiones');
@@ -193,7 +193,9 @@ describe('archivos generados', () => {
     expect(plain).toContain('## Idiomas\n\n- Español: Nativo\n');
     // Spec 14: the CV, the training by type (certifications first) and the languages.
     expect(md).toContain(`- [CV en PDF](${SITE_URL}cv/manuel-mendoza-tapia-cv.pdf)`);
-    expect(md).toContain('## Certificaciones y formación\n\n- Scrum Master · Scrum Manager (2021), certificación\n');
+    expect(md).toContain(
+      '## Certificaciones y formación\n\n- Técnico de Nivel Superior en Programación Computacional · Instituto Profesional AIEP (2020), título\n- Scrum Master · Scrum Manager (2021), certificación\n',
+    );
     expect(md).toContain('- Inglés: Básico (A2), lectura de documentación técnica');
   });
 

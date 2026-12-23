@@ -11,7 +11,7 @@ const pages = (bytes) => (bytes.toString('latin1').match(/\/Type \/Page\b/g) ?? 
 
 // Words the CV adds on its own (labels and the footer). Everything else must come from profile.json.
 const LABELS =
-  'Resumen Experiencia Proyectos Skills Certificaciones y formación Idiomas Cómo se hizo Repositorio Portafolio Generado desde'.split(' ');
+  'Cursos Resumen Experiencia Proyectos Skills Certificaciones y formación Idiomas Cómo se hizo Repositorio Portafolio Generado desde'.split(' ');
 
 describe('CV en PDF (spec 14)', () => {
   const blocks = cvBlocks(profile, VERSION);
@@ -40,8 +40,14 @@ describe('CV en PDF (spec 14)', () => {
     const withPage = profile.projects.filter((p) => p.page).map((p) => p.name);
     expect(projects.slice(0, withPage.length)).toEqual(withPage);
     expect(text).toContain('Cómo se hizo: https://monthorum.github.io/UserCard/proyectos/arcade-vault/');
-    const certs = byCertType(profile.certifications).map((c) => `${c.name} · ${c.issuer}, ${c.year} (${c.type})`);
-    expect(text.indexOf(certs[0])).toBeLessThan(text.indexOf(certs.at(-1)));
+    const training = byCertType(profile.certifications);
+    const lines = training.filter((c) => c.type !== 'curso').map((c) => `${c.name} · ${c.issuer}, ${c.year} (${c.type})`);
+    // Spec 18: the courses are grouped by school. Every one is there, with its year.
+    const courses = training.filter((c) => c.type === 'curso');
+    const positions = [...lines, ...new Set(courses.map((c) => `Cursos en ${c.issuer}: `))].map((line) => text.indexOf(line));
+    expect(positions).not.toContain(-1);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    for (const course of courses) expect(text).toContain(`${course.name} (${course.year})`);
     expect(text).toContain('Inglés: Básico (A2), lectura de documentación técnica');
     expect(blocks.at(-1)).toEqual({ kind: 'footer', text: 'Generado desde https://monthorum.github.io/UserCard/ · v1.2.3 · abcdef0' });
   });
@@ -50,13 +56,17 @@ describe('CV en PDF (spec 14)', () => {
     const small = {
       ...profile,
       projects: [{ name: 'P', period: '2026', description: 'd', tech: ['x'] }],
-      certifications: [{ name: 'C', issuer: 'I', type: 'curso' }],
+      certifications: [
+        { name: 'C', issuer: 'I', type: 'curso' },
+        { name: 'D', issuer: 'I', type: 'diplomado' },
+      ],
       languages: [{ name: 'Español', level: 'Nativo' }],
     };
     const smallText = cvText(cvBlocks(small, VERSION));
     expect(smallText).not.toContain('Cómo se hizo');
     expect(smallText).not.toContain('Repositorio');
-    expect(smallText).toContain('C · I (curso)');
+    expect(smallText).toContain('Cursos en I: C.');
+    expect(smallText).toContain('D · I (diplomado)');
     expect(smallText).toContain('Español: Nativo\n');
   });
 
