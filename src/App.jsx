@@ -5,6 +5,7 @@ import { track } from './lib/track.js';
 import { BUILD_DATE, COMMIT, VERSION, buildDay, commitUrl, shortCommit } from './lib/version.js';
 import profileData from './data/profile.json';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import CertificateViewer from './components/certificados/CertificateViewer.jsx';
 import HiddenBug from './components/HiddenBug.jsx';
 import { createHiddenBug } from './lib/hiddenBug.js';
 import { Certifications, Experience, Faq, Hero, Languages, Projects, Skills } from './components/ProfileSections.jsx';
@@ -68,7 +69,10 @@ export default function App() {
         <Skills profile={profile} />
         <Projects projects={profile.projects} />
         <Experience experience={profile.experience} />
-        <Certifications certifications={profile.certifications} />
+        <Certifications
+          certifications={profile.certifications}
+          viewer={browser && <CertificateViewer certifications={profile.certifications} canRender3D={canRender3D} />}
+        />
         <Languages languages={profile.languages} />
         <Faq profile={profile} />
         <footer className="muted">

@@ -79,6 +79,22 @@ describe('validateProfile: casos negativos', () => {
     expect(validateProfile(data)).toContain('updatedAt debe tener el formato AAAA-MM-DD');
   });
 
+  it('issue #111: rechaza fechas que no existen en el calendario', () => {
+    for (const [monthAndDay, valid] of [
+      ['13-45', false],
+      ['02-31', false],
+      ['02-28', true],
+    ]) {
+      const data = clone();
+      const [cert] = data.certifications;
+      cert.date = `${cert.year}-${monthAndDay}`;
+      data.updatedAt = `2026-${monthAndDay}`;
+      const errors = validateProfile(data);
+      expect(errors.includes('certifications[0].date debe ser AAAA-MM-DD y del mismo año que year'), monthAndDay).toBe(!valid);
+      expect(errors.includes('updatedAt debe tener el formato AAAA-MM-DD'), monthAndDay).toBe(!valid);
+    }
+  });
+
   it('rechaza textos demasiado largos (evita romper el diseño)', () => {
     const data = clone();
     data.experience[0].highlights[0] = 'x'.repeat(601);
@@ -159,7 +175,7 @@ describe('validateProfile: estructuras incompletas o corruptas', () => {
     data.languages = [{ name: 'Inglés', level: '' }, { name: 'inglés', level: 'B1', note: '' }, null];
     expect(validateProfile(data)).toEqual(
       expect.arrayContaining([
-        'certifications[0].type debe ser certificación, diplomado, curso',
+        'certifications[0].type debe ser título, certificación, diplomado, curso',
         'languages[0].level es obligatorio',
         'languages[1].note debe ser un texto de 1 a 120 caracteres',
         'languages[1].name está repetido: "inglés"',
@@ -168,6 +184,23 @@ describe('validateProfile: estructuras incompletas o corruptas', () => {
     );
     expect(validateProfile({ ...clone(), languages: [] })).toContain('languages debe ser una lista con al menos un idioma');
     expect(validateProfile({ ...clone(), languages: undefined })).toContain('languages debe ser una lista con al menos un idioma');
+  });
+
+  it('spec 18: revisa los datos del documento de cada certificado', () => {
+    const data = structuredClone(profile);
+    Object.assign(data.certifications[0], { date: '2019-01-03', code: '', duration: 'x'.repeat(21), image: '../rut.pdf', width: 0 });
+    Object.assign(data.certifications[1], { date: '3 de enero', height: 1.5 });
+    delete data.certifications[2].date;
+    expect(validateProfile(data)).toEqual([
+      'certifications[0].date debe ser AAAA-MM-DD y del mismo año que year',
+      'certifications[0].code debe ser un texto de 1 a 80 caracteres',
+      'certifications[0].duration debe ser un texto de 1 a 20 caracteres',
+      'certifications[0].image debe ser certificados/<nombre>.webp',
+      'certifications[0].image necesita width, height y date',
+      'certifications[1].date debe ser AAAA-MM-DD y del mismo año que year',
+      'certifications[1].image necesita width, height y date',
+      'certifications[2].image necesita width, height y date',
+    ]);
   });
 
   it('rechaza experience y certifications que no son listas', () => {
@@ -203,7 +236,7 @@ describe('validateProfile: estructuras incompletas o corruptas', () => {
   it('acepta proyectos y certificaciones sin enlace ni año (campos opcionales)', () => {
     const data = clone();
     delete data.projects[0].url;
-    delete data.certifications[0].year;
+    for (const field of ['year', 'date', 'code', 'image', 'width', 'height']) delete data.certifications[0][field];
     delete data.certifications[0].url;
     expect(validateProfile(data)).toEqual([]);
   });

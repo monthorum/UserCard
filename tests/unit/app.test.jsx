@@ -31,6 +31,14 @@ beforeEach(() => {
   sceneMode.value = 'ok';
   webgl.value = true;
   resetBrowserSnapshot();
+  // jsdom has no layout: the certificates (spec 18) never come into view here. They have their own tests.
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
 });
 afterEach(cleanup);
 

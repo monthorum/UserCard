@@ -9,8 +9,8 @@ export const VIGENCIA_MS = Date.parse(`${LEY_21719_VIGENCIA}T00:00:00-03:00`);
 export const RESPONSE_BUSINESS_DAYS = 2;
 export const CONSENT_DAYS = 30;
 export const CONTACT_EMAIL = 'manuelmendozatapia02@gmail.com';
-export const NOTICE_VERSION = '2.0';
-export const NOTICE_DATE = '2026-12-16';
+export const NOTICE_VERSION = '2.1';
+export const NOTICE_DATE = '2026-12-22';
 export const REPO_URL = 'https://github.com/monthorum/UserCard';
 
 const DAY_MS = 864e5;

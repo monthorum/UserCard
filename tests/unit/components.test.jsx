@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { CERT_TYPES } from '../../src/lib/formation.js';
 import profile from '../../src/data/profile.json';
 import ExternalLink from '../../src/components/ExternalLink.jsx';
 import ErrorBoundary from '../../src/components/ErrorBoundary.jsx';
@@ -127,15 +128,13 @@ describe('Secciones del perfil', () => {
     expect(screen.getByText('· Platzi', { exact: false }).textContent).not.toContain(',');
   });
 
-  it('spec 14: "Certificaciones y formación" pone las certificaciones primero y etiqueta cada tipo', () => {
+  it('spec 14: "Certificaciones y formación" pone el título y las certificaciones primero y etiqueta cada tipo', () => {
     render(<Certifications certifications={profile.certifications} />);
     expect(screen.getByRole('heading', { name: 'Certificaciones y formación' })).toBeTruthy();
     const types = screen.getAllByTestId('cert').map((item) => item.querySelector('.tag').textContent);
-    expect(types).toEqual(
-      [...types].sort((a, b) => ['certificación', 'diplomado', 'curso'].indexOf(a) - ['certificación', 'diplomado', 'curso'].indexOf(b)),
-    );
-    expect(types.slice(0, 2)).toEqual(['certificación', 'certificación']);
-    expect(types.filter((type) => type === 'curso')).toHaveLength(4);
+    expect(types).toEqual([...types].sort((a, b) => CERT_TYPES.indexOf(a) - CERT_TYPES.indexOf(b)));
+    expect(types.slice(0, 4)).toEqual(['título', 'certificación', 'certificación', 'diplomado']);
+    expect(types.filter((type) => type === 'curso')).toHaveLength(9);
   });
 
   it('spec 14: Idiomas muestra el nivel y la nota solo si existe', async () => {

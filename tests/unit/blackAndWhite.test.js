@@ -25,7 +25,16 @@ const isGray = (hex) => {
 };
 
 const BLOG_ACCENTS = ['#e5484d', '#3fb950'];
-const COLOR_FILES = ['src/styles.css', 'src/components/badge/fabricTexture.js', 'src/components/badge/BadgeScene.jsx', 'index.html'];
+const COLOR_FILES = [
+  'src/styles.css',
+  'src/components/badge/fabricTexture.js',
+  'src/components/badge/BadgeScene.jsx',
+  'src/components/certificados/certLight.js',
+  'src/components/certificados/CertificateScene.js',
+  'src/components/certificados/HangingCertificate.js',
+  'src/components/certificados/certTextures.js',
+  'index.html',
+];
 
 describe('Diseño en blanco y negro', () => {
   it.each(COLOR_FILES)('%s solo usa grises (sin celeste ni rosado)', async (file) => {
