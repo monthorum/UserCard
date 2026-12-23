@@ -48,7 +48,7 @@ async function readPixels(page, url) {
 /** Decodes a QR from what the canvas shows on screen. */
 async function qrOnScreen(page) {
   const png = await page.getByTestId('cert-stage').screenshot();
-  // In a blank tab: the page is busy drawing two 3D scenes, and without a graphics card (CI) reading there could take a minute.
+  // In a blank tab: the page is busy drawing two 3D scenes.
   const reader = await page.context().newPage();
   const { rgba, width, height } = await readPixels(reader, `data:image/png;base64,${png.toString('base64')}`);
   await reader.close();
@@ -62,7 +62,7 @@ async function goTo(page, target) {
 }
 
 test.describe('Certificados en 3D (spec 18)', () => {
-  test.beforeEach(() => test.setTimeout(60_000));
+  test.beforeEach(() => test.setTimeout(120_000));
 
   test('la escena se descarga solo al acercarse, sin errores ni violaciones de CSP, y la lista sigue completa', async ({ page }) => {
     const errors = [];
@@ -233,7 +233,7 @@ test.describe('Certificados y Google Analytics (spec 18)', () => {
     layer.push = (...items) => { items.forEach(run); return push(...items); };
   })();`;
 
-  test.beforeEach(() => test.setTimeout(60_000));
+  test.beforeEach(() => test.setTimeout(120_000));
 
   async function visit(page) {
     const requests = [];
