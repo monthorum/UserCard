@@ -113,7 +113,7 @@ describe('artículo: probar una oferta laboral (spec 21)', () => {
   });
 
   it('los totales de la vista analítica son los de la vista visual', () => {
-    const rows = [...post.body.matchAll(/^\| \d \| (.+?) \| (.+?) \|$/gm)].map(([, titulo, resultado]) => [titulo, resultado]);
+    const rows = [...post.body.matchAll(/^\| \d +\| (.+?) +\| (.+?) +\|$/gm)].map(([, titulo, resultado]) => [titulo, resultado]);
     expect(rows).toEqual(visual.pruebas.map((c) => [c.titulo, RESULTS[c.resultado][0]]));
   });
 
