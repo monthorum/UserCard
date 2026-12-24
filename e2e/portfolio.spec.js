@@ -636,6 +636,7 @@ test.describe('Blog de investigación QA', () => {
     'agentes-ia-en-qa',
     'ariane-5',
     'caja-blanca-y-experiencia',
+    'decidir-con-lo-que-hay',
     'dynatrace-ley-ia-chile',
     'estimacion-y-riesgos',
     'niveles-y-defectos',

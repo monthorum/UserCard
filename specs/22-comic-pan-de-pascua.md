@@ -82,7 +82,7 @@ Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender d
 
 ### 5. Imágenes
 
-- Las 31 imágenes de la propuesta, en blanco y negro, en `public/blog/decidir-con-lo-que-hay/`. Suman 1,2 MB.
+- Las 30 imágenes de la propuesta, en blanco y negro, en `public/blog/decidir-con-lo-que-hay/`. Suman 1,2 MB.
 - Se descargan solo al abrir la vista Juego.
 - El artículo dice que las ilustraciones se hicieron con IA (Higgsfield) y se editaron.
 

@@ -62,7 +62,9 @@ sources:
     url: https://www.istqb.org/certifications/certified-tester-foundation-level-ctfl-v4-0/
 ---
 
-> **Escenario ficticio.** Con la radio muerta y 1,2 km de glaciar entre dos módulos, la decisión fue probar si unos golpes en el hielo podían llevar un mensaje, y diseñar la prueba para que el viento no nos engañara.
+> **Para quién es:** QA, desarrollo y líderes técnicos que diseñan pruebas con recursos limitados o quieren ver un trabajo hecho con agentes de IA de principio a fin.
+
+**Escenario ficticio.** Con la radio muerta y 1,2 km de glaciar entre dos módulos, la decisión fue probar si unos golpes en el hielo podían llevar un mensaje, y diseñar la prueba para que el viento no nos engañara.
 
 ## El reto: dos módulos separados por un glaciar
 
@@ -239,3 +241,10 @@ Trabajé con un agente en ciclos cortos: pedido, borrador, prueba automática, l
 - Cambia una sola cosa a la vez.
 - Anota "no concluye" cuando corresponda. También es un resultado.
 - Y antes de construir algo complicado, pregunta si quedaba batería en la radio.
+
+## Aplicarlo con IA, con criterio
+
+- Pídele al agente que **recorra todas las combinaciones**, no solo el camino que sale bien.
+- Define tú qué se decide y qué se aprueba, y déjalo escrito antes de empezar.
+- Contrasta las propuestas de otra IA **línea por línea**: una parte buena no hace buena al resto.
+- Mira el resultado con tus ojos. Hay defectos que ninguna prueba buscaba.

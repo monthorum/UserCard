@@ -941,3 +941,10 @@ li[data-tip]:focus-visible {
 .b8 {
   width: 100%;
 }
+.post p > img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+}

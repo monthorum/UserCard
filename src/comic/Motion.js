@@ -42,10 +42,10 @@ export class Motion {
     this.#seen.clear();
   }
 
-  /** Scrolls to an element and moves the focus there, so a screen reader starts reading from it. */
+  /** Scrolls to a part of the page and moves the focus to its title, so a screen reader starts reading from it. */
   goTo(el) {
     el.scrollIntoView({ behavior: this.#still ? 'auto' : 'smooth', block: 'start' });
-    (el.matches('[tabindex]') ? el : el.querySelector('[tabindex]')).focus({ preventScroll: true });
+    el.querySelector('[tabindex]').focus({ preventScroll: true });
   }
 
   #name(panel) {
