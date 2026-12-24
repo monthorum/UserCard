@@ -24,6 +24,28 @@ El diseño y el guion están en la propuesta "Juego en el blog" (privada), revis
 - Aviso de escenario ficticio visible en las tres vistas.
 - Preguntas frecuentes, fuentes de las cifras físicas (velocidad de las ondas en el hielo y del sonido en el aire frío) e imagen para compartir. Una cifra sin fuente que la respalde se corrige o se quita.
 
+### 1.1. Sección "Cómo se hizo" (vista Analítica)
+
+Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender del juego. En la vista Visual queda un resumen corto.
+
+- **Tres formas de contar lo mismo:** resumen visual, análisis completo y juego. Para quién sirve cada una y qué se pierde en cada una.
+- **Otras soluciones que se evaluaron:** una imagen fija por escena, un video generado con IA, ilustrar todo a mano en SVG y usar completo el guion de otra IA. De cada una se dice por qué se descartó o qué parte se aprovechó.
+- **Método agéntico:** la persona define el objetivo, el tono y los personajes, y decide. El agente propone, construye, prueba y corrige. Ciclo: pedido, borrador, prueba automática, revisión de la persona y corrección. Dos agentes de otras IA propusieron versiones del guion, que se compararon línea por línea.
+- **Quién hizo qué:** tabla de persona y agente, sin adornar. Incluye los defectos que encontró la persona y las pruebas no vieron, como las rayas en la nube de pensamiento.
+- **Herramientas:** cada una con su uso real en este trabajo.
+
+| Herramienta | Para qué se usó |
+| --- | --- |
+| Claude, como agente | Código, guion, revisión de propuestas y pruebas |
+| Otras dos IA | Propuestas alternativas de guion; Manuel confirma cuáles fueron |
+| Higgsfield (Soul 2.0 y Muse Image 2.0) | Ilustraciones |
+| Python, Pillow y OpenCV | Recortes y capas para animar |
+| SVG y CSS | Viñetas, globos, letras y movimiento |
+| Playwright | Recorrer los 17 finales en dos tamaños de pantalla |
+| Git y GitHub Actions | Spec, ramas, revisión y publicación |
+
+- **Límites:** qué no hizo la IA, qué hubo que rehacer y qué no se midió. No se inventan tiempos ni porcentajes de ahorro.
+
 ### 2. La vista Juego
 
 - Tercer botón del selector: Visual, Analítica, Juego. Los demás artículos siguen con dos.
@@ -89,6 +111,7 @@ El diseño y el guion están en la propuesta "Juego en el blog" (privada), revis
 ## Criterios de aceptación
 
 - [ ] El artículo se lee completo en la vista Analítica.
+- [ ] La sección "Cómo se hizo" nombra las soluciones evaluadas, el método, las herramientas y los límites, y se entiende sin abrir el juego.
 - [ ] Los 17 caminos llegan a 17 finales distintos, a 390 y 1000 px, sin scroll horizontal ni errores en consola.
 - [ ] Las probabilidades del juego coinciden con las del artículo.
 - [ ] Ninguna imagen del cómic se descarga antes de abrir la vista Juego.
