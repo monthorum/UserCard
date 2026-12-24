@@ -110,22 +110,18 @@
   color: #f5f5f5;
 }
 .juego .op:not(:disabled):hover,
-.juego .op.yes {
+.juego .op.elegida {
   border-color: #f5f5f5;
   box-shadow: 0 0 0 2px #f5f5f5;
 }
 .juego .op:disabled {
   cursor: default;
 }
-.juego .op.no {
-  opacity: 0.5;
-}
 .juego .undo {
   background: none;
   border: 0;
   text-decoration: underline;
   padding: 0 4px;
-  margin-top: 0.5rem;
 }
 .juego .bits {
   display: grid;
@@ -479,8 +475,7 @@
 .juego {
   overflow-x: clip;
 }
-.fuera *,
-.op.no svg * {
+.fuera * {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -670,6 +665,7 @@
   line-height: 1.3;
 }
 .vista .juego h2.cartela {
+  color: #0b0b0b;
   font-size: 1.2rem;
   padding: 5px 12px;
 }
@@ -830,13 +826,6 @@
   font-weight: 700;
   padding: 0.55rem;
   color: #f5f5f5;
-}
-.juego .op.yes .elige {
-  background: #f5f5f5;
-  color: #0b0b0b;
-}
-.juego .op.no .elige {
-  display: none;
 }
 .juego .ocho {
   display: grid;
@@ -1657,4 +1646,173 @@
 }
 .juego .nota + .habla {
   margin-top: 2.4rem;
+}
+
+/* One decision at a time: two cards that slide sideways on a phone, and the chosen one leaves. */
+.juego .camino p {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 44px;
+}
+.juego .pasos {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.juego .pasos i {
+  height: 5px;
+  border-radius: 99px;
+  background: #3a3a3a;
+}
+.juego .pasos .ya {
+  background: #f5f5f5;
+}
+.juego .camino ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: #bdbdbd;
+}
+.juego .camino li + li::before {
+  content: '›';
+  margin-right: 0.5rem;
+}
+.juego .cartas {
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 0.8rem;
+  padding: 3px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.juego .cartas .op {
+  flex: 0 0 88%;
+  scroll-snap-align: center;
+  animation: reparte 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+.juego .cartas .op + .op {
+  animation-delay: 0.1s;
+}
+.juego .cartas .cap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.juego .cartas .elige {
+  margin-top: auto;
+}
+.juego .turnos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.juego .turnos button {
+  border: 1.5px solid #5a5a5a;
+  border-radius: 999px;
+  background: none;
+  color: #bdbdbd;
+  font-size: 0.9rem;
+  line-height: 1.15;
+  padding: 0.3rem 0.6rem;
+}
+.juego .turnos [aria-pressed='true'] {
+  border-color: #f5f5f5;
+  color: #f5f5f5;
+  font-weight: 700;
+}
+.juego .sale .op {
+  animation: descarta 0.3s ease-in both;
+}
+.juego .sale .elegida {
+  animation-name: juega;
+}
+@keyframes reparte {
+  from {
+    transform: translateX(70%) rotate(4deg);
+    opacity: 0;
+  }
+}
+@keyframes juega {
+  40% {
+    transform: scale(1.03);
+  }
+  to {
+    transform: translateY(-40%) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes descarta {
+  to {
+    transform: translateY(20%);
+    opacity: 0;
+  }
+}
+@media (min-width: 620px) {
+  .juego .cartas .op {
+    flex: 1 1 0;
+  }
+  .juego .turnos {
+    display: none;
+  }
+}
+.juego .decision .ask {
+  margin-top: 0.6rem;
+}
+.juego .decision .ask .habla {
+  margin-top: 0.4rem;
+}
+.juego .decision .ask .globo {
+  padding: 0.1rem 0.7rem 0.2rem;
+}
+.juego .cartas {
+  margin-top: 0.4rem;
+}
+.juego .cartas .cap {
+  padding: 0.9rem 0.6rem 0.6rem;
+}
+.juego .cartas .habla {
+  max-width: 95%;
+}
+.juego .cartas .habla + .habla {
+  margin-top: 0.55rem;
+}
+.juego .cartas .globo {
+  padding: 0.3rem 0.8rem 0.4rem;
+  border-radius: 18px;
+  font-size: 0.94rem;
+  line-height: 1.26;
+}
+.juego .cartas .globo b {
+  font-size: 0.75rem;
+  line-height: 1.2;
+}
+.juego .cartas .elige {
+  padding: 0.45rem;
+}
+.juego .cartas .habla:nth-last-child(2) {
+  margin-bottom: 0.7rem;
+}
+/* The tail of a balloon is shorter here, so it does not cover the words of the one above. */
+.juego .cartas .habla + .habla::before {
+  transform: scale(0.5);
+  transform-origin: 50% 100%;
+}
+@media (max-width: 619px) {
+  .juego .decision .decide {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.95rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .juego .cartas .op {
+    animation: none;
+  }
 }
