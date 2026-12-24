@@ -1776,19 +1776,19 @@
   margin-top: 0.4rem;
 }
 .juego .cartas .cap {
-  padding: 0.9rem 0.6rem 0.6rem;
+  padding: 0.8rem 0.6rem 0.5rem;
 }
 .juego .cartas .habla {
   max-width: 95%;
 }
 .juego .cartas .habla + .habla {
-  margin-top: 0.55rem;
+  margin-top: 0.4rem;
 }
 .juego .cartas .globo {
-  padding: 0.3rem 0.8rem 0.4rem;
+  padding: 0.2rem 0.8rem 0.3rem;
   border-radius: 18px;
   font-size: 0.94rem;
-  line-height: 1.26;
+  line-height: 1.24;
 }
 .juego .cartas .globo b {
   font-size: 0.75rem;
@@ -1798,7 +1798,7 @@
   padding: 0.45rem;
 }
 .juego .cartas .habla:nth-last-child(2) {
-  margin-bottom: 0.7rem;
+  margin-bottom: 0.55rem;
 }
 /* The tail of a balloon is shorter here, so it does not cover the words of the one above. */
 .juego .cartas .habla + .habla::before {

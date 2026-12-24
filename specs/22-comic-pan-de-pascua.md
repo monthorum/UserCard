@@ -76,7 +76,7 @@ Pedida por Manuel en el chat el 2026-12-24 a las 16:45, con la 1.9.0 ya publicad
 - En una pantalla ancha se ven las dos a la vez.
 - Arriba queda el avance (`Decisión 2 de 5`) y un botón para cambiar la anterior. Al final se lista el camino completo.
 - Con `prefers-reduced-motion` las cartas cambian sin animación.
-- Medido a 390 px de ancho: cada decisión pasa de entre 1.232 y 1.736 px de alto a entre 727 y 892 px, y ya no se acumulan.
+- Medido a 390 px de ancho: cada decisión pasa de entre 1.232 y 1.736 px de alto a entre 706 y 858 px, y ya no se acumulan.
 
 ### 3. Tono
 
