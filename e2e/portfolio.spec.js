@@ -639,6 +639,7 @@ test.describe('Blog de investigación QA', () => {
     'dynatrace-ley-ia-chile',
     'estimacion-y-riesgos',
     'niveles-y-defectos',
+    'probar-una-oferta-laboral',
     'siete-principios',
     'tecnicas-caja-negra',
   ];

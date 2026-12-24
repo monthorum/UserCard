@@ -50,8 +50,8 @@ describe('entry-server (prerender del build)', () => {
     const posts = loadPosts(POST_FILES);
     expect(files['privacidad.html']).toBe(redirectPage('privacidad.html', 'privacidad/'));
     for (const [oldPath, newDir] of blogRedirects(posts)) expect(files[oldPath]).toBe(redirectPage(oldPath, newDir));
-    // + the CV (spec 14) + the script and styles of the blog figures (spec 16) + the views script (spec 17)
-    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + 3 + blogRedirects(posts).length);
+    // + the CV (spec 14) + the script and styles of the blog figures (spec 16) + the views script (spec 17) + the checklist (spec 21)
+    expect(Object.keys(files)).toHaveLength(3 + 1 + 1 + 4 + blogRedirects(posts).length);
   });
 
   it('spec 16: sirve el script y los estilos de las figuras del blog desde el mismo sitio', () => {
@@ -60,6 +60,8 @@ describe('entry-server (prerender del build)', () => {
     expect(files['blog/diagramas.css']).toBe(diagramCss);
     expect(files['blog/vistas.js']).toBe(browserScript(viewsSource, 'blogViews'));
     expect(files['blog/vistas.js']).toMatch(/\nblogViews\(document, window\);\n$/);
+    expect(files['blog/lista.js']).toMatch(/\nblogChecklist\(document, window\);\n$/);
+    expect(files['blog/lista.js']).not.toMatch(/^export /m);
     expect(files['llms.txt']).not.toContain('dynatrace-ley-ia-chile');
     expect(files['sitemap.xml']).toContain('/blog/dynatrace-ley-ia-chile/</loc>');
   });
