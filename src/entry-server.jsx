@@ -16,6 +16,7 @@ import { join, relative as relativePath } from 'node:path';
 import changelog from '../CHANGELOG.md?raw';
 import interactiveSource from './lib/blogInteractive.js?raw';
 import viewsSource from './lib/blogViews.js?raw';
+import comicCss from './styles/blog-comic.css?raw';
 import diagramCss from './styles/blog-diagramas.css?raw';
 
 /** Blog posts (spec 08), read at build time: an invalid post stops the build with its errors. */
@@ -82,6 +83,8 @@ export function render(now = Date.now(), files = evidenceFiles()) {
       [`${BLOG_DIR}interactivo.js`]: browserScript(interactiveSource),
       [`${BLOG_DIR}vistas.js`]: browserScript(viewsSource, 'blogViews'),
       [`${BLOG_DIR}diagramas.css`]: diagramCss,
+      // Spec 22: blog/comic.js comes from `vite build` (src/comic/main.js); only its styles are written here.
+      [`${BLOG_DIR}comic.css`]: comicCss,
       ...redirectFiles([PRIVACY_REDIRECT, ...blogRedirects(posts)]),
     },
   };

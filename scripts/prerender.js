@@ -24,11 +24,13 @@ export function inject(template, { head, html }) {
 export function page(template, { title, head, html }, depth = 0) {
   // A page in a subfolder (blog/…/index.html) needs the template's "./" links (CSS, icons) one level up per folder.
   const base = depth ? template.replace(/(href|src)="\.\//g, `$1="${'../'.repeat(depth)}`) : template;
-  const shell = inject(base, { head, html }).replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
-  return shell
+  // The app's own scripts leave the template first, so a page can bring its own module (spec 22).
+  const shell = base
     .replace(/\s*<script type="module"[^>]*><\/script>/g, '')
     .replace(/\s*<link rel="modulepreload"[^>]*>/g, '')
-    .replace(/\s*<noscript>[\s\S]*?<\/noscript>/g, '');
+    .replace(/\s*<noscript>[\s\S]*?<\/noscript>/g, '')
+    .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  return inject(shell, { head, html });
 }
 
 export async function prerender({ dist = DIST, ssrEntry = SSR_ENTRY } = {}) {
