@@ -2,6 +2,12 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.9.0] - 2026-12-24
+
+### Nuevo
+
+- Artículo "Decidir con lo que hay: ¿puede el hielo llevar un mensaje?", con tres vistas. La vista Juego es un cómic interactivo, "¿Y el pan de Pascua?", con cinco decisiones y 17 finales. La vista Analítica cuenta cómo se hizo: proceso, soluciones evaluadas, método con agentes de IA, herramientas y límites ([#117](https://github.com/monthorum/UserCard/pull/117)).
+
 ## [1.8.0] - 2026-12-23
 
 ### Nuevo

@@ -636,6 +636,7 @@ test.describe('Blog de investigación QA', () => {
     'agentes-ia-en-qa',
     'ariane-5',
     'caja-blanca-y-experiencia',
+    'decidir-con-lo-que-hay',
     'dynatrace-ley-ia-chile',
     'estimacion-y-riesgos',
     'niveles-y-defectos',
@@ -676,7 +677,9 @@ test.describe('Blog de investigación QA', () => {
         expect(await sources.count()).toBeGreaterThan(0);
         for (const rel of await sources.evaluateAll((as) => as.map((a) => a.rel))) expect(rel).toBe('noopener noreferrer');
         await expect(page.getByTestId('ai-note')).toHaveText('Elaborado con apoyo de IA y revisado por el autor.');
-        await expect(page.locator('script[type="module"]')).toHaveCount(0);
+        // Never the app's script. Spec 22: only the post with the comic brings a module, its own.
+        const modules = await page.locator('script[type="module"]').evaluateAll((all) => all.map((s) => s.getAttribute('src')));
+        expect(modules).toEqual(slug === 'decidir-con-lo-que-hay' ? ['../comic.js'] : []);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize().width);
         expect(external).toEqual([]);
       });
@@ -810,7 +813,7 @@ test.describe('Línea de tiempo y rutas limpias', () => {
       if (refresh) queue.push(new URL(refresh[1], url).href);
     }
     expect(broken).toEqual([]);
-    expect(listed).toHaveLength(16); // + the post in open review (spec 16) + the post with two views (spec 17)
+    expect(listed).toHaveLength(17); // + the post in open review (spec 16) + the post with two views (spec 17) + the comic (spec 22)
     for (const url of [...listed, ...old]) expect(seen.has(url), url).toBe(true);
   });
 });

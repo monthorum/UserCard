@@ -44,6 +44,12 @@ describe('prerender', () => {
     expect(out).not.toContain('noscript');
   });
 
+  it('una página puede traer su propio módulo, aunque el de la app se quite (spec 22)', () => {
+    const out = page(built, { title: 'Cómic', head: '', html: '<script type="module" src="../comic.js"></script>' }, 2);
+    expect(out.match(/<script type="module"/g)).toHaveLength(1);
+    expect(out).toContain('src="../comic.js"');
+  });
+
   it('una página en una subcarpeta sube un nivel los enlaces "./" del template (spec 08)', () => {
     const out = page(built, { title: 'Blog', head: '', html: '<a href="./x.html">x</a>' }, 1);
     expect(out).toContain('<link rel="stylesheet" href="../assets/a.css">');

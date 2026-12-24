@@ -35,12 +35,13 @@ const errorsOf = (meta, body) => validatePost(parsePost(post(meta, body), 'x.md'
 describe('blog: contenido real (content/investigacion)', () => {
   const posts = loadPosts(POST_FILES);
 
-  it('trae los 8 artículos válidos, ordenados del más nuevo al más viejo', () => {
+  it('trae los 9 artículos válidos, ordenados del más nuevo al más viejo', () => {
     expect(posts.map((p) => p.slug).sort()).toEqual(
       [
         'agentes-ia-en-qa',
         'ariane-5',
         'caja-blanca-y-experiencia',
+        'decidir-con-lo-que-hay',
         'dynatrace-ley-ia-chile',
         'estimacion-y-riesgos',
         'niveles-y-defectos',
