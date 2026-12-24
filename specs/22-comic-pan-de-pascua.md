@@ -1,0 +1,98 @@
+# SPEC 22 — Artículo con cómic interactivo: ¿Y el pan de Pascua?
+
+> **Estado:** Borrador
+> **Aprobado por:** —
+> **Depende de:** SPEC 08 (blog), SPEC 16 (imagen para compartir, `src/styles/blog-diagramas.css`), SPEC 17 (vistas Visual y Analítica)
+> **Fecha:** 2026-12-24
+> **Versión prevista:** 1.9.0
+> **Objetivo:** publicar el artículo "Decidir con lo que hay" completo, con una tercera vista, Juego, que es un cómic donde quien lee decide y llega a uno de 17 finales. La idea que queda: lo mismo ocurre en las pruebas.
+
+---
+
+## Por qué existe este spec
+
+Manuel escribió el artículo y pidió el 2026-12-24 en el chat convertirlo en un cómic con decisiones, "como una matriz de prueba", donde cada camino tenga un resultado distinto. El artículo explica cómo se diseña una prueba con controles. El juego lo hace vivir: cambiar una sola condición cambia lo que se puede concluir.
+
+El diseño y el guion están en la propuesta "Juego en el blog" (privada), revisada con Manuel línea por línea.
+
+## Alcance
+
+### 1. El artículo
+
+- `content/investigacion/decidir-con-lo-que-hay.md`, con el texto completo de Manuel en la vista Analítica.
+- Vista Visual con el resumen, las tres lecturas de la simulación y la decisión.
+- Aviso de escenario ficticio visible en las tres vistas.
+- Preguntas frecuentes, fuentes de las cifras físicas (velocidad de las ondas en el hielo y del sonido en el aire frío) e imagen para compartir. Una cifra sin fuente que la respalde se corrige o se quita.
+
+### 2. La vista Juego
+
+- Tercer botón del selector: Visual, Analítica, Juego. Los demás artículos siguen con dos.
+- Prólogo, cinco decisiones y 17 finales: 16 combinaciones más el camino a pie.
+- Cada decisión pregunta a quien lee qué debería hacer Clintongs o Wilssoons. Quien lee no es ninguno de los dos.
+- Cada final muestra qué se escuchó, qué se puede concluir y qué cambia si se modifica una sola decisión. Hay una matriz con los finales ya descubiertos.
+- Cierre con el ¡PLOP! y la reflexión sobre las pruebas.
+- Las probabilidades se calculan en el código sobre los 70 mensajes posibles. No van escritas a mano.
+
+### 3. Tono
+
+- Clintongs, el hermano mayor, habla en serio y no nota el sarcasmo. Wilssoons, el menor, es quien bromea y quien pregunta por el pan de Pascua.
+- Los garabatos van solo con símbolos.
+- El texto respeta las palabras prohibidas del blog.
+
+### 4. Código
+
+- Todo en `src/comic/`, separado por responsabilidad: reglas (puras y síncronas), guion (solo datos, congelados), dibujo (SVG) y control de la página.
+- Clases con una responsabilidad, camelCase, campos privados y tipos en JSDoc. Se exporta solo lo que otro archivo usa.
+- El build genera `blog/comic.js` y `blog/comic.css`, que se cargan solo en este artículo.
+- Un guion incompleto detiene el build con un mensaje en español: falta un final, una decisión o una imagen.
+
+### 5. Imágenes
+
+- Las 31 imágenes de la propuesta, en blanco y negro, en `public/blog/decidir-con-lo-que-hay/`. Suman 1,2 MB.
+- Se descargan solo al abrir la vista Juego.
+- El artículo dice que las ilustraciones se hicieron con IA (Higgsfield) y se editaron.
+
+## Fuera de alcance
+
+- Sonido, video, puntaje o ranking.
+- Guardar el avance entre visitas.
+- Traducir el cómic.
+- Cambiar los artículos ya publicados.
+
+## Datos personales y confidencialidad
+
+- No trata datos personales. Los finales descubiertos viven en memoria y se pierden al recargar: sin `localStorage`, cookies ni red.
+- Sin eventos nuevos de analítica.
+- Los personajes, la estación y las lecturas son inventados.
+
+## Derechos de las imágenes
+
+- Los términos de uso de Higgsfield (sección 4.4, revisados el 2026-12-24) dicen que la empresa no reclama la propiedad de lo generado ni restringe su uso comercial.
+- Su tabla de precios marca el uso comercial como no incluido en el plan gratuito, según fuentes de terceros. El artículo no vende nada. Manuel decide si publica con esa diferencia a la vista.
+- Los personajes son propios y ninguna imagen lleva marca de agua.
+
+## Seguridad y accesibilidad
+
+- CSP sin cambios: sin estilos en línea, sin scripts en línea y sin recursos de otros dominios. La propuesta usa estilos en línea; aquí pasan a clases.
+- Se juega completo con teclado y con lector de pantalla: el foco y el anuncio pasan al final nuevo.
+- Botón para pausar. Con `prefers-reduced-motion` las viñetas aparecen quietas.
+- Sin JavaScript no aparece el juego: se lee una tabla con las 17 combinaciones y su resultado.
+
+## Plan de pasos
+
+1. Reglas y guion, con sus pruebas unitarias.
+2. Dibujo, estilos e imágenes.
+3. Artículo, tercera vista y build.
+4. E2E: los 17 caminos, móvil, teclado, movimiento reducido, sin JavaScript y CSP.
+5. Imagen para compartir y evidencia.
+
+## Criterios de aceptación
+
+- [ ] El artículo se lee completo en la vista Analítica.
+- [ ] Los 17 caminos llegan a 17 finales distintos, a 390 y 1000 px, sin scroll horizontal ni errores en consola.
+- [ ] Las probabilidades del juego coinciden con las del artículo.
+- [ ] Ninguna imagen del cómic se descarga antes de abrir la vista Juego.
+- [ ] Sin violaciones de CSP ni estilos en línea en el HTML servido.
+- [ ] Se completa un camino entero solo con teclado.
+- [ ] Los artículos anteriores no cambian.
+- [ ] Cobertura de 100 %, sin archivos excluidos; lint y build sin errores.
