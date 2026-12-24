@@ -28,6 +28,18 @@ El diseño y el guion están en la propuesta "Juego en el blog" (privada), revis
 
 Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender del juego. En la vista Visual queda un resumen corto.
 
+- **El proceso de creación**, como línea de tiempo, con lo que cambió en cada etapa y por qué:
+  1. *El texto:* el artículo de Manuel sobre decidir con lo que hay.
+  2. *La matriz:* cuatro decisiones de dos opciones dan 16 combinaciones; bajar a pie suma la 17. Cada una tiene su resultado.
+  3. *El estilo:* de un cómic en rojo a blanco y negro, para que se vea como parte del sitio.
+  4. *Las ilustraciones:* imágenes con IA, separadas en capas para mover cada viñeta por su cuenta.
+  5. *La historia:* no se entendía el origen del problema, así que se rehízo el prólogo. Llegaron los personajes, el humor y la Navidad.
+  6. *Los personajes:* Clintongs finge saberlo todo por miedo a equivocarse y Wilssoons se burla con cariño. Los dos cambiaron con cada lectura.
+  7. *El contraste:* dos agentes de otras IA propusieron guiones. Se tomó una parte y se descartó lo que rompía la lógica.
+  8. *La edición:* Manuel leyó frase por frase y pidió quitar, cambiar o acortar. Varios de los mejores chistes son suyos, como "No se me ocurrió".
+  9. *El final:* el ¡PLOP!, el paracaídas y el pingüino.
+  10. *Las pruebas:* los 17 caminos recorridos después de los cambios de guion y de dibujo.
+- **Lo que salió mal y cómo se arregló:** ejemplos con imagen de antes y después, como las rayas de la nube o los anteojos dobles de una ilustración.
 - **Tres formas de contar lo mismo:** resumen visual, análisis completo y juego. Para quién sirve cada una y qué se pierde en cada una.
 - **Otras soluciones que se evaluaron:** una imagen fija por escena, un video generado con IA, ilustrar todo a mano en SVG y usar completo el guion de otra IA. De cada una se dice por qué se descartó o qué parte se aprovechó.
 - **Método agéntico:** la persona define el objetivo, el tono y los personajes, y decide. El agente propone, construye, prueba y corrige. Ciclo: pedido, borrador, prueba automática, revisión de la persona y corrección. Dos agentes de otras IA propusieron versiones del guion, que se compararon línea por línea.
