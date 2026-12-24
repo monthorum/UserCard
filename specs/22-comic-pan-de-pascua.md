@@ -1,7 +1,7 @@
 # SPEC 22 — Artículo con cómic interactivo: ¿Y el pan de Pascua?
 
-> **Estado:** Borrador
-> **Aprobado por:** —
+> **Estado:** Aprobado
+> **Aprobado por:** Manuel Mendoza Tapia, en el chat el 2026-12-24 a las 08:36
 > **Depende de:** SPEC 08 (blog), SPEC 16 (imagen para compartir, `src/styles/blog-diagramas.css`), SPEC 17 (vistas Visual y Analítica)
 > **Fecha:** 2026-12-24
 > **Versión prevista:** 1.9.0
