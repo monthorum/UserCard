@@ -7,7 +7,7 @@ const info = buildInfo();
 
 // The lazy 3D chunk is ~1.1 MB gzip because Rapier ships its physics engine as WebAssembly.
 // Relative base so the same build works at https://<user>.github.io/UserCard/ and in local preview.
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   base: './',
   plugins: [react()],
   define: {
@@ -19,6 +19,15 @@ export default defineConfig({
   build: {
     sourcemap: false,
     chunkSizeWarningLimit: 3500,
+    // Spec 22: the comic is a second entry, with a fixed name because the blog's static pages point to it.
+    ...(isSsrBuild
+      ? {}
+      : {
+          rollupOptions: {
+            input: { index: 'index.html', comic: 'src/comic/main.js' },
+            output: { entryFileNames: (chunk) => (chunk.name === 'comic' ? 'blog/comic.js' : 'assets/[name]-[hash].js') },
+          },
+        }),
   },
   test: {
     include: ['tests/unit/**/*.test.{js,jsx}'],
@@ -31,4 +40,4 @@ export default defineConfig({
       thresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
     },
   },
-});
+}));

@@ -876,3 +876,68 @@ li[data-tip]:focus-visible {
     grid-template-columns: 4.4rem minmax(0, 1fr);
   }
 }
+
+/* Spec 22: the "decision" view. What works has a solid green bar and what does not, a dashed red one. */
+.aviso-ficcion {
+  border: 1.5px dashed #8a8a8a;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+}
+.v-resumen strong {
+  white-space: nowrap;
+}
+.barras {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 1rem;
+}
+.barras li {
+  margin: 0;
+}
+.barras p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  margin: 0 0 0.3rem;
+}
+.barras i {
+  display: block;
+  height: 20px;
+  border-radius: 5px;
+}
+.barras .ok i {
+  border: 2px solid #3fb950;
+}
+.barras .mal i {
+  border: 2px dashed #e5484d;
+}
+.b0 {
+  width: 0%;
+}
+.b1 {
+  width: 12.5%;
+}
+.b2 {
+  width: 25%;
+}
+.b3 {
+  width: 37.5%;
+}
+.b4 {
+  width: 50%;
+}
+.b5 {
+  width: 62.5%;
+}
+.b6 {
+  width: 75%;
+}
+.b7 {
+  width: 87.5%;
+}
+.b8 {
+  width: 100%;
+}

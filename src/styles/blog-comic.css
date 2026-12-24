@@ -1,0 +1,1660 @@
+/* Spec 22: styles of the comic, served as blog/comic.css and loaded only by the post that has it.
+   Black, white and gray: what is wrong has a dashed border and what is right a solid one. */
+.juego {
+  color: #ededed;
+  scroll-margin-top: 12px;
+}
+.juego * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.juego > * + *,
+.historia > * + *,
+.final > * + * {
+  margin-top: 1rem !important;
+}
+.juego section {
+  margin-bottom: 0 !important;
+}
+.vista .juego h2,
+.vista .juego h3 {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  line-height: 1.2;
+  color: inherit;
+}
+.vista .juego h2 {
+  font-size: 1.5rem;
+}
+.vista .juego h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.3rem;
+}
+.juego p {
+  margin: 0;
+}
+.juego .panel {
+  border: 2px solid #f5f5f5;
+  border-radius: 14px;
+  background: #111;
+  overflow: hidden;
+  padding: 0;
+  margin-bottom: 0;
+  color: inherit;
+}
+.juego .panel svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.juego .cap {
+  border: 1.5px solid #3a3a3a;
+  border-radius: 14px;
+  background: #111;
+  padding: 0.8rem 1rem;
+}
+.juego .panel .cap {
+  border: 0;
+  border-radius: 0;
+}
+.juego svg + .cap,
+.juego .panel div + .cap {
+  border-top: 2px solid #f5f5f5 !important;
+}
+.juego .two,
+.juego .facts {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 620px) {
+  .juego .two,
+  .juego .facts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.juego button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  min-height: 44px;
+}
+.juego .btn {
+  background: #f5f5f5;
+  color: #0a0a0a;
+  border: 1.5px solid #f5f5f5;
+  border-radius: 999px;
+  font-weight: 600;
+  padding: 0 1.3rem;
+}
+.juego .btn.alt {
+  background: transparent;
+  color: #f5f5f5;
+}
+.juego .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.juego .op {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  width: 100%;
+  border-color: #5a5a5a;
+}
+.juego .op .cap {
+  color: #bdbdbd;
+}
+.juego .op h3 {
+  color: #f5f5f5;
+}
+.juego .op:not(:disabled):hover,
+.juego .op.yes {
+  border-color: #f5f5f5;
+  box-shadow: 0 0 0 2px #f5f5f5;
+}
+.juego .op:disabled {
+  cursor: default;
+}
+.juego .op.no {
+  opacity: 0.5;
+}
+.juego .undo {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  padding: 0 4px;
+  margin-top: 0.5rem;
+}
+.juego .bits {
+  display: grid;
+  grid-template-columns: 72px repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  font-size: 0.92rem;
+}
+.juego .bits b {
+  border: 2px solid #6b6b6b;
+  border-radius: 6px;
+  text-align: center;
+  line-height: 34px;
+}
+.juego .bits .bien {
+  border: 2px solid #f5f5f5;
+}
+.juego .bits .err {
+  border: 2px dashed #f5f5f5;
+  background: #3a3a3a;
+}
+.juego .bits .none {
+  border: 2px dotted #6b6b6b;
+  color: #8a8a8a;
+}
+.juego .big {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.juego .calza {
+  border-left: 4px solid #f5f5f5;
+  padding-left: 0.7rem;
+}
+.juego .no-calza {
+  border-left: 4px dashed #f5f5f5;
+  padding-left: 0.7rem;
+}
+.juego .prueba-real {
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+.juego .chips {
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-top: 0.7rem;
+}
+.juego .chips button {
+  border: 1.5px solid #6b6b6b;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0.4rem 0.8rem;
+  text-align: left;
+}
+.juego .chips [aria-pressed='true'] {
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+.juego .matrix {
+  display: grid;
+  grid-template-columns: 58px repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+.juego .matrix > div {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.juego .matrix button {
+  border: 1.5px solid #4a4a4a;
+  border-radius: 8px;
+  background: #0c0c0c;
+  color: #8a8a8a;
+  min-height: 60px;
+  padding: 2px;
+  font-size: 20px;
+  font-weight: 800;
+}
+.juego .matrix small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.juego .matrix .seen {
+  color: #f5f5f5;
+  background: #1c1c1c;
+}
+.juego .matrix .here {
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+.juego .matrix .near {
+  border: 2px dashed #f5f5f5;
+}
+.juego .matrix .x {
+  grid-column: 1/-1;
+  min-height: 46px;
+}
+.juego .leida:empty,
+.juego [hidden] {
+  display: none;
+}
+.juego .moral {
+  background: #f5f5f5;
+  color: #0a0a0a;
+  border-radius: 18px;
+  padding: 1.3rem;
+}
+.juego .moral p {
+  color: #2b2b2b;
+  margin-top: 0.8rem;
+}
+.juego :focus-visible {
+  outline: 2px solid #f5f5f5;
+  outline-offset: 4px;
+}
+.juego .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .juego * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.juego .portada {
+  position: relative;
+}
+.juego .portada img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.juego .pausa {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  background: #0b0b0b;
+  color: #f5f5f5;
+  border: 1.5px solid #f5f5f5;
+  border-radius: 999px;
+  padding: 0 1rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ruta {
+  animation: ruta 1s linear infinite;
+}
+@keyframes ruta {
+  to {
+    stroke-dashoffset: -30;
+  }
+}
+.golpe {
+  offset-path: path('M330 470Q560 640 925 590');
+  offset-rotate: 0deg;
+  animation: golpe 6s ease-in infinite;
+}
+@keyframes golpe {
+  0% {
+    offset-distance: 0%;
+    opacity: 1;
+  }
+  40% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+  42%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+.eco {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eco 6s ease-out infinite;
+}
+@keyframes eco {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  44% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+.toc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: toc 6s ease-out infinite;
+}
+@keyframes toc {
+  0% {
+    scale: 1.13;
+  }
+  9% {
+    scale: 1;
+  }
+  14% {
+    scale: 1.08;
+  }
+  22%,
+  100% {
+    scale: 1;
+  }
+}
+.quieta * {
+  animation-play-state: paused !important;
+}
+
+.juego .panel g[class^='an'],
+.juego .panel path[class^='an'],
+.juego .panel rect[class^='an'] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.an-viento {
+  animation: av 3s linear infinite;
+}
+@keyframes av {
+  to {
+    transform: translateX(360px);
+  }
+}
+.an-cae {
+  animation: ac 6s linear infinite;
+}
+@keyframes ac {
+  to {
+    transform: translateY(190px);
+  }
+}
+.an-sfx {
+  animation: as 3s ease-out infinite;
+}
+@keyframes as {
+  0% {
+    transform: scale(1);
+  }
+  5% {
+    transform: scale(1.14);
+  }
+  12% {
+    transform: scale(0.98);
+  }
+  18%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.an-llama {
+  transform-origin: 50% 100% !important;
+  animation: al 1s ease-in-out infinite;
+}
+@keyframes al {
+  50% {
+    transform: scale(0.82, 1.25);
+  }
+}
+.an-onda {
+  animation: ao 3s ease-out infinite;
+}
+@keyframes ao {
+  0% {
+    opacity: 0.1;
+  }
+  25% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0.1;
+  }
+}
+
+.an-traza {
+  stroke-dasharray: 520;
+  animation: az 6s linear infinite;
+}
+@keyframes az {
+  0% {
+    stroke-dashoffset: 520;
+  }
+  55%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+.an-caja {
+  animation: ab 6s ease-in-out infinite;
+}
+@keyframes ab {
+  0%,
+  100% {
+    transform: translate(-3px, -9px);
+  }
+  50% {
+    transform: translate(4px, 5px);
+  }
+}
+.juego .panel.espera {
+  opacity: 0;
+}
+.juego .panel.entra {
+  animation: entra 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.juego .panel.entra.desde-derecha {
+  animation-name: entrad;
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateX(-46px) rotate(-3deg) scale(0.92);
+  }
+}
+@keyframes entrad {
+  from {
+    opacity: 0;
+    transform: translateX(46px) rotate(3deg) scale(0.92);
+  }
+}
+.juego .panel.entra .cap {
+  animation: texto 0.5s 0.55s ease-out both;
+}
+@keyframes texto {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.juego .panel {
+  overflow: clip;
+}
+.juego {
+  overflow-x: clip;
+}
+.fuera *,
+.op.no svg * {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .juego .golpe,
+  .juego .pausa {
+    display: none;
+  }
+}
+.cam {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+.acerca {
+  animation: cacerca 6s ease-in-out infinite;
+}
+@keyframes cacerca {
+  0%,
+  100% {
+    transform: scale(1.01);
+  }
+  50% {
+    transform: scale(1.09) translate(-3px, -2px);
+  }
+}
+.asoma {
+  animation: casoma 6s ease-in-out infinite;
+}
+@keyframes casoma {
+  0%,
+  100% {
+    transform: scale(1.02) translate(0, 0);
+  }
+  50% {
+    transform: scale(1.14) translate(12px, 8px);
+  }
+}
+.sube {
+  animation: csube 3s ease-in-out infinite;
+}
+@keyframes csube {
+  0%,
+  60%,
+  100% {
+    transform: scale(1.04) translateY(3px);
+  }
+  35% {
+    transform: scale(1.07) translateY(-4px);
+  }
+  70% {
+    transform: scale(1.04) translate(4px, 5px);
+  }
+  78% {
+    transform: scale(1.04) translate(-3px, 3px);
+  }
+}
+.tiembla {
+  animation: ctiembla 1s linear infinite;
+}
+@keyframes ctiembla {
+  0%,
+  100% {
+    transform: scale(1.03);
+  }
+  20% {
+    transform: scale(1.03) translate(1.6px, -1px);
+  }
+  40% {
+    transform: scale(1.03) translate(-1.4px, 1px);
+  }
+  60% {
+    transform: scale(1.03) translate(1px, 1.4px);
+  }
+  80% {
+    transform: scale(1.03) translate(-1.6px, -0.6px);
+  }
+}
+.impacto {
+  animation: cimpacto 3s linear infinite;
+}
+@keyframes cimpacto {
+  0%,
+  48%,
+  64%,
+  100% {
+    transform: scale(1.03);
+  }
+  51% {
+    transform: scale(1.03) translate(3px, 3px);
+  }
+  54% {
+    transform: scale(1.03) translate(-3px, -2px);
+  }
+  57% {
+    transform: scale(1.03) translate(2px, -2px);
+  }
+  60% {
+    transform: scale(1.03) translate(-1px, 1px);
+  }
+}
+.an-vuelo {
+  animation: vuelo 6s ease-in-out infinite;
+}
+@keyframes vuelo {
+  0%,
+  100% {
+    transform: translate(-22px, 10px) rotate(-1.5deg);
+  }
+  50% {
+    transform: translate(24px, -14px) rotate(1.8deg);
+  }
+}
+.an-pesa {
+  animation: pesa 3s cubic-bezier(0.6, 0, 1, 0.6) infinite;
+}
+@keyframes pesa {
+  0%,
+  30% {
+    transform: none;
+  }
+  50%,
+  60% {
+    transform: translateY(60px);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+.an-bandera {
+  transform-origin: 0 30% !important;
+  animation: bandera 1s ease-in-out infinite;
+}
+@keyframes bandera {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: skewY(5deg) scaleX(0.94);
+  }
+  65% {
+    transform: skewY(-4deg) scaleX(1.03);
+  }
+}
+.an-brisa {
+  transform-origin: 0 30% !important;
+  animation: brisa 6s ease-in-out infinite;
+}
+@keyframes brisa {
+  50% {
+    transform: skewY(4deg) scaleX(0.93);
+  }
+}
+.an-luz {
+  opacity: 0;
+  animation: luz 6s linear infinite;
+}
+@keyframes luz {
+  0%,
+  40%,
+  46%,
+  72%,
+  100% {
+    opacity: 0;
+  }
+  43% {
+    opacity: 0.16;
+  }
+  75% {
+    opacity: 0.1;
+  }
+}
+.juego .cartela {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  width: fit-content;
+  max-width: calc(100% - 16px);
+  margin: 0 !important;
+  background: #e4e4e4;
+  color: #0b0b0b;
+  border: 2px solid #0b0b0b;
+  padding: 3px 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+.vista .juego h2.cartela {
+  font-size: 1.2rem;
+  padding: 5px 12px;
+}
+.juego .panel .cap {
+  background: #111;
+  padding: 1.5rem 0.9rem 1.1rem;
+}
+.juego .panel .cap:has(.cartela) {
+  padding: 0;
+  border: 0 !important;
+  background: none;
+}
+.juego .habla {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: fit-content;
+  max-width: 90%;
+  filter: drop-shadow(0 0 1px #0b0b0b);
+}
+.juego .habla + .habla {
+  margin-top: 1.15rem;
+}
+.juego .habla.der {
+  margin-left: auto;
+}
+.juego .globo {
+  display: block;
+  background: #fff;
+  color: #0b0b0b;
+  border-radius: 24px;
+  padding: 0.6rem 1.05rem 0.7rem;
+  line-height: 1.38;
+  font-size: 1rem;
+  font-weight: 500;
+}
+.juego .globo b {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #555;
+}
+.juego .habla::before {
+  content: '';
+  position: absolute;
+  top: -24px;
+  left: 34px;
+  width: 26px;
+  height: 28px;
+  background: #fff;
+  clip-path: polygon(15% 0, 100% 100%, 20% 100%);
+}
+.juego .habla.der::before {
+  left: auto;
+  right: 34px;
+  clip-path: polygon(85% 0, 80% 100%, 0 100%);
+}
+.juego .habla.radio::before {
+  top: -27px;
+  width: 30px;
+  height: 31px;
+  clip-path: polygon(0 0, 62% 34%, 44% 46%, 100% 100%, 42% 100%, 20% 52%, 38% 40%);
+}
+.juego .habla.grito .globo {
+  border-radius: 0;
+  padding: 1.15rem 1.5rem 1.2rem;
+  font-weight: 800;
+  font-size: 1.06rem;
+  clip-path: polygon(
+    0% 10px,
+    6.667% 0,
+    13.333% 10px,
+    20% 0,
+    26.667% 10px,
+    33.333% 0,
+    40% 10px,
+    46.667% 0,
+    53.333% 10px,
+    60% 0,
+    66.667% 10px,
+    73.333% 0,
+    80% 10px,
+    86.667% 0,
+    93.333% 10px,
+    100% 0,
+    100% 20%,
+    calc(100% - 10px) 40%,
+    100% 60%,
+    calc(100% - 10px) 80%,
+    100% 100%,
+    93.333% calc(100% - 10px),
+    86.667% 100%,
+    80% calc(100% - 10px),
+    73.333% 100%,
+    66.667% calc(100% - 10px),
+    60% 100%,
+    53.333% calc(100% - 10px),
+    46.667% 100%,
+    40% calc(100% - 10px),
+    33.333% 100%,
+    26.667% calc(100% - 10px),
+    20% 100%,
+    13.333% calc(100% - 10px),
+    6.667% 100%,
+    0% calc(100% - 10px),
+    10px 80%,
+    0 60%,
+    10px 40%,
+    0 20%
+  );
+}
+.juego .habla.piensa .globo {
+  border-radius: 0;
+  border: 14px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) center/calc(100% - 14px) calc(100% - 14px) no-repeat,
+    radial-gradient(circle at center, #fff 6.6px, transparent 7.3px) 0 0/14px 14px round no-repeat,
+    radial-gradient(circle at center, #fff 6.6px, transparent 7.3px) 0 100%/14px 14px round no-repeat,
+    radial-gradient(circle at center, #fff 6.6px, transparent 7.3px) 0 0/14px 14px no-repeat round,
+    radial-gradient(circle at center, #fff 6.6px, transparent 7.3px) 100% 0/14px 14px no-repeat round;
+  background-origin: border-box;
+  background-clip: border-box;
+  padding: 0.2rem 0.5rem;
+}
+.juego .habla.piensa::before,
+.juego .habla.piensa.der::before {
+  top: -20px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  clip-path: none;
+  box-shadow: 9px 12px 0 2px #fff;
+}
+.juego .ask {
+  background: none;
+  padding: 0 !important;
+  font-weight: 700;
+}
+.juego .ask .habla {
+  max-width: 100%;
+}
+.juego .ask .globo {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.juego .ask .habla::before {
+  top: auto;
+  bottom: -24px;
+  transform: scaleY(-1);
+}
+.juego .elige {
+  display: block;
+  margin-top: 1.1rem;
+  border: 1.5px solid #f5f5f5;
+  border-radius: 999px;
+  text-align: center;
+  font-weight: 700;
+  padding: 0.55rem;
+  color: #f5f5f5;
+}
+.juego .op.yes .elige {
+  background: #f5f5f5;
+  color: #0b0b0b;
+}
+.juego .op.no .elige {
+  display: none;
+}
+.juego .ocho {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+  margin: 1rem 0 2rem;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+  font-size: 13px;
+}
+.juego .ocho li {
+  margin: 0;
+  border: 1.5px solid #6b6b6b;
+  border-radius: 8px;
+  padding: 5px 0;
+  line-height: 1.25;
+}
+.juego .ocho b {
+  display: block;
+  font-size: 1.15rem;
+}
+.juego .ocho .si {
+  background: #f5f5f5;
+  color: #0b0b0b;
+  font-weight: 700;
+}
+.leida .habla:first-of-type {
+  margin-top: 1.6rem;
+}
+.an-grito {
+  transform-box: view-box;
+  animation: grito 1s steps(2) infinite;
+}
+@keyframes grito {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.an-cinetica {
+  animation: cinetica 1.5s ease-out infinite;
+}
+@keyframes cinetica {
+  0% {
+    opacity: 0;
+  }
+  25%,
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.an-signo {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: signo 2s ease-in-out infinite;
+}
+@keyframes signo {
+  0%,
+  100% {
+    transform: scale(1) rotate(-4deg);
+  }
+  50% {
+    transform: scale(1.13) rotate(5deg);
+  }
+}
+.juego .panel {
+  position: relative;
+}
+@media (max-width: 619px) {
+  .juego {
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .juego > .panel,
+  .juego > .two,
+  .historia,
+  .fin {
+    margin-inline: -14px;
+  }
+  .comparar .panel {
+    margin-inline: -10px;
+  }
+}
+@media (min-width: 900px) {
+  .juego .two {
+    gap: 1.4rem;
+  }
+}
+.juego .bits {
+  grid-template-columns: 80px repeat(8, minmax(0, 1fr));
+}
+.juego .cartela.franja {
+  position: static;
+  max-width: none;
+  width: auto;
+  margin: 8px !important;
+}
+.an-cara2,
+.an-cara3,
+.an-fase2,
+.an-fase3,
+.an-chichon,
+.an-roto1,
+.an-roto2 {
+  opacity: 0;
+}
+.an-cara1,
+.an-fase1 {
+  animation: f1 6s linear infinite;
+}
+@keyframes f1 {
+  0%,
+  37.9% {
+    opacity: 1;
+  }
+  38%,
+  99.9% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+.an-cara2,
+.an-fase2 {
+  animation: f2 6s linear infinite;
+}
+@keyframes f2 {
+  0%,
+  37.9% {
+    opacity: 0;
+  }
+  38%,
+  65.9% {
+    opacity: 1;
+  }
+  66%,
+  100% {
+    opacity: 0;
+  }
+}
+.an-cara3,
+.an-fase3 {
+  animation: f3 6s linear infinite;
+}
+@keyframes f3 {
+  0%,
+  65.9% {
+    opacity: 0;
+  }
+  66%,
+  99.8% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.an-caida {
+  animation: caida 6s linear infinite;
+}
+@keyframes caida {
+  0%,
+  20% {
+    transform: none;
+    opacity: 1;
+  }
+  22%,
+  26%,
+  30% {
+    transform: translateX(-1.5px) rotate(-2deg);
+  }
+  24%,
+  28%,
+  32% {
+    transform: translateX(1.5px) rotate(2deg);
+  }
+  33% {
+    transform: none;
+    opacity: 1;
+  }
+  37.9% {
+    transform: translateY(18px);
+    opacity: 1;
+  }
+  38%,
+  96% {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+  96.1% {
+    transform: translateY(-40px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+.an-roto1 {
+  animation: roto1 6s ease-out infinite;
+}
+@keyframes roto1 {
+  0%,
+  37.9% {
+    opacity: 0;
+    transform: none;
+  }
+  38% {
+    opacity: 1;
+    transform: none;
+  }
+  46% {
+    opacity: 1;
+    transform: translate(-44px, -22px) rotate(-150deg);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(-70px, 110px) rotate(-420deg);
+  }
+}
+.an-roto2 {
+  animation: roto2 6s ease-out infinite;
+}
+@keyframes roto2 {
+  0%,
+  37.9% {
+    opacity: 0;
+    transform: none;
+  }
+  38% {
+    opacity: 1;
+    transform: none;
+  }
+  46% {
+    opacity: 1;
+    transform: translate(34px, -26px) rotate(170deg);
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: translate(62px, 110px) rotate(460deg);
+  }
+}
+.juego .panel g.an-chichon {
+  transform-origin: 50% 100%;
+  animation: chichon 6s ease-out infinite;
+}
+@keyframes chichon {
+  0%,
+  40% {
+    opacity: 0;
+    transform: scale(1, 0);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.1, 0.3);
+  }
+  50% {
+    transform: scale(0.9, 1.25);
+  }
+  55%,
+  98% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1, 0);
+  }
+}
+.juego .panel g.an-golpazo {
+  transform-origin: 50% 100%;
+  animation: golpazo 6s linear infinite;
+}
+@keyframes golpazo {
+  0%,
+  37.9% {
+    transform: none;
+  }
+  39% {
+    transform: scale(1.05, 0.86);
+  }
+  42% {
+    transform: scale(0.97, 1.05);
+  }
+  45% {
+    transform: scale(1.02, 0.98) rotate(1.5deg);
+  }
+  50% {
+    transform: rotate(-1.8deg);
+  }
+  56% {
+    transform: rotate(1.6deg);
+  }
+  62% {
+    transform: rotate(-1.2deg);
+  }
+  66%,
+  100% {
+    transform: none;
+  }
+}
+.orbita {
+  offset-path: path('M66 60a56 17 0 1 0 112 0a56 17 0 1 0 -112 0');
+  offset-rotate: 0deg;
+  animation: orbita 2s linear infinite;
+}
+@keyframes orbita {
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.vista .juego .fin h2.cartela {
+  position: static;
+  margin: 8px !important;
+  width: auto;
+  max-width: none;
+}
+.vista .juego .capitulo {
+  font-size: 1.5rem;
+  text-align: center;
+  padding-top: 0.6rem;
+}
+.juego .nota {
+  color: #d4d4d4;
+  margin: 1.1rem 0 0 !important;
+  font-size: 1rem;
+}
+.juego .problema {
+  list-style: none;
+  counter-reset: p;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.7rem;
+  color: #ededed;
+}
+.juego .problema li {
+  counter-increment: p;
+  margin: 0;
+  display: block;
+  position: relative;
+  padding-left: 2.6rem;
+  min-height: 2rem;
+}
+.juego .problema li::before {
+  content: counter(p);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #0b0b0b;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.9rem;
+}
+.juego .riesgo {
+  border: 2px dashed #f5f5f5;
+  border-radius: 12px;
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1.7rem !important;
+  font-weight: 700;
+}
+.juego .panel g.an-antena {
+  transform-origin: 37% 82%;
+  animation: antena 6s linear infinite;
+}
+@keyframes antena {
+  0%,
+  8%,
+  24% {
+    transform: rotate(-3deg);
+  }
+  4%,
+  16%,
+  30% {
+    transform: rotate(4deg);
+  }
+  34% {
+    transform: rotate(9deg);
+  }
+  37.9% {
+    transform: rotate(16deg);
+  }
+  42% {
+    transform: translate(26px, -14px) rotate(60deg);
+  }
+  50% {
+    transform: translate(96px, 20px) rotate(150deg);
+  }
+  56%,
+  97% {
+    transform: translate(120px, 62px) rotate(196deg);
+  }
+  100% {
+    transform: rotate(-3deg);
+  }
+}
+.luz {
+  animation: luces 1.5s steps(1) infinite;
+}
+@keyframes luces {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.juego .portada + .cap .nota,
+.juego .cover .nota {
+  margin: 0 !important;
+  text-align: center;
+}
+.juego .cover .cap {
+  padding: 0.9rem 1rem !important;
+}
+.juego .ask .habla {
+  margin-top: 1rem;
+}
+.juego .ask .habla.piensa::before {
+  display: none;
+}
+.juego .ask .habla.piensa .globo {
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+.juego .decide {
+  display: block;
+  background: #f5f5f5;
+  color: #0b0b0b;
+  border-radius: 14px;
+  padding: 0.8rem 1rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+.juego .pan {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1.3rem;
+  border: 2px dashed #8a8a8a;
+  border-radius: 14px;
+  padding: 0.6rem 0.9rem;
+  color: #ededed;
+  line-height: 1.35;
+}
+.juego .pan svg {
+  width: 54px !important;
+  height: 46px !important;
+  flex: none;
+  background: #f5f5f5;
+  border-radius: 10px;
+  padding: 3px;
+}
+.juego .pan b {
+  display: block;
+  font-size: 0.85rem;
+  color: #bdbdbd;
+}
+.juego .chips button b {
+  display: block;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.pan-luna {
+  animation: giropan 6s ease-in-out infinite;
+}
+@keyframes giropan {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.06);
+  }
+}
+.juego .libreta {
+  background: #f5f5f5;
+  color: #0b0b0b;
+  border-radius: 6px;
+  padding: 0.8rem 1rem 0.9rem;
+  margin: 1.2rem 0 1.9rem;
+  border-left: 12px double #0b0b0b;
+}
+.juego .libreta ul {
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.juego .libreta li {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.7rem;
+}
+.juego .libreta code {
+  border: 0;
+  font-weight: 700;
+  background: none;
+  color: inherit;
+  padding: 0;
+  letter-spacing: 0.06em;
+}
+.juego .libreta p {
+  font-size: 0.92rem;
+  color: #444;
+}
+.juego .ronca {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.14em;
+  font-weight: 900;
+  line-height: 1.2;
+}
+.juego .ronca i {
+  font-style: italic;
+  display: inline-block;
+}
+.juego .ronca i:nth-child(2) {
+  font-size: 1.25em;
+}
+.juego .ronca i:nth-child(3) {
+  font-size: 1.5em;
+}
+.juego .ronca i:nth-child(4) {
+  font-size: 1.95em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .juego .ronca i {
+    animation: ronca 3s ease-in-out infinite;
+  }
+  .juego .ronca i:nth-child(2) {
+    animation-delay: 0.25s;
+  }
+  .juego .ronca i:nth-child(3) {
+    animation-delay: 0.5s;
+  }
+  .juego .ronca i:nth-child(4) {
+    animation-delay: 0.75s;
+  }
+}
+@keyframes ronca {
+  0%,
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(-4px) rotate(-6deg);
+    opacity: 0.45;
+  }
+}
+.juego .plop {
+  border-top: 2px solid #fff;
+}
+.an-vuela,
+.an-golpeletra,
+.an-vaiven {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.an-vaiven {
+  transform: scale(1.03);
+  animation: vaiven 6s ease-out infinite;
+}
+@keyframes vaiven {
+  0% {
+    transform: scale(1.18);
+  }
+  5% {
+    transform: scale(1.03) translateY(7px);
+  }
+  8% {
+    transform: scale(1.03) translateY(-5px);
+  }
+  11% {
+    transform: scale(1.03) translateY(3px);
+  }
+  14% {
+    transform: scale(1.03);
+  }
+  92% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1.18);
+  }
+}
+.an-vuela {
+  animation: vuela 3s ease-in-out infinite;
+}
+@keyframes vuela {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(6deg);
+  }
+}
+.an-golpeletra {
+  animation: golpeletra 6s ease-out infinite;
+}
+@keyframes golpeletra {
+  0%,
+  3% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+  8% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+  12%,
+  96% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+.juego .salto {
+  display: block;
+  margin: 1.1rem 0 1.6rem;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.juego .salto svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.an-mece {
+  transform-box: view-box;
+  transform-origin: 42% 0;
+  animation: mece 3s ease-in-out infinite;
+}
+@keyframes mece {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: translateY(5px) rotate(6deg);
+  }
+}
+.an-lejos {
+  animation: lejos 6s ease-in infinite;
+}
+@keyframes lejos {
+  0% {
+    transform: translate(-40px, 14px);
+  }
+  100% {
+    transform: translate(135px, -30px);
+  }
+}
+.an-mastica {
+  transform-box: fill-box;
+  transform-origin: 100% 50%;
+  animation: mastica 0.9s ease-in-out infinite;
+}
+@keyframes mastica {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translate(7px, 1px) rotate(5deg);
+  }
+}
+.an-migas {
+  animation: migas 1.8s ease-in infinite;
+}
+@keyframes migas {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px);
+    opacity: 0;
+  }
+}
+.an-picotea {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: picotea 0.9s ease-in-out infinite;
+}
+@keyframes picotea {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+
+.vistas[data-vista='visual'] .vista-juego,
+.vistas[data-vista='analitica'] .vista-juego,
+.vistas[data-vista='juego'] .vista-visual,
+.vistas[data-vista='juego'] .vista-analitica {
+  display: none;
+}
+.selector-vistas.tres {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.selector-vistas.tres button {
+  padding: 4px 6px;
+  line-height: 1.15;
+}
+.selector-vistas.tres small {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+}
+.juego .oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.juego .portada svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.juego .op .cap {
+  display: block;
+}
+.juego .two {
+  margin-top: 14px;
+}
+.juego .historia > * + *,
+.juego .final > * + *,
+.juego .cierres > * + *,
+.juego .diferencia > * + * {
+  margin-top: 1rem !important;
+}
+.juego .comparar .chips + p,
+.juego .diferencia {
+  margin-top: 14px;
+}
+.juego .diferencia {
+  border-top: 1px solid #3a3a3a;
+  padding-top: 12px;
+}
+.juego .cap > h3 + .bits {
+  margin-top: 10px;
+}
+.juego .bits + p,
+.juego .matrix + p,
+.juego .leida p {
+  margin-top: 10px;
+}
+.juego .matriz .matrix,
+.juego .leida,
+.juego .row {
+  margin-top: 12px;
+}
+.juego .leida:empty,
+.juego > div:empty {
+  display: none;
+}
+.juego summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+}
+.juego summary ~ p {
+  margin-top: 8px;
+}
+.tabla-finales {
+  overflow-x: auto;
+}
+.tabla-finales table {
+  border-collapse: collapse;
+  min-width: 620px;
+  width: 100%;
+}
+.tabla-finales caption {
+  text-align: left;
+  padding-bottom: 0.6rem;
+}
+.tabla-finales th,
+.tabla-finales td {
+  border: 1px solid #333;
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+.juego .nota + .habla {
+  margin-top: 2.4rem;
+}
