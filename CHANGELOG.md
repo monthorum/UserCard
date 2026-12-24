@@ -2,6 +2,12 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.8.0] - 2026-12-23
+
+### Nuevo
+
+- Dos cursos nuevos de IA en el perfil, los certificados en 3D y el CV: "Claude Code in action" (Anthropic), con enlace de verificación, e "Introducción a la IA con Python" (Domestika). El CV sigue en 2 páginas ([#114](https://github.com/monthorum/UserCard/pull/114)).
+
 ## [1.7.0] - 2026-12-23
 
 ### Nuevo

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22",
+  "updatedAt": "2026-12-23",
   "name": "Manuel Mendoza Tapia",
   "title": "QA Automation Engineer · Analista QA Senior",
   "location": "Santiago, Chile · Remoto o híbrido",
@@ -184,6 +184,29 @@
       "image": "certificados/claude-101.webp",
       "width": 2200,
       "height": 1612
+    },
+    {
+      "name": "Claude Code in action",
+      "type": "curso",
+      "issuer": "Anthropic",
+      "year": "2026",
+      "date": "2026-12-23",
+      "code": "6b81d604189b763f33e56a396379441a",
+      "url": "https://academy.claude.com/verify/6b81d604189b763f33e56a396379441a",
+      "image": "certificados/claude-code-in-action.webp",
+      "width": 2200,
+      "height": 1612
+    },
+    {
+      "name": "Introducción a la IA con Python",
+      "type": "curso",
+      "issuer": "Domestika",
+      "year": "2024",
+      "date": "2024-01-14",
+      "code": "f7ecbdb91324bce3a5cd10939c33b8f5",
+      "image": "certificados/ia-con-python.webp",
+      "width": 2200,
+      "height": 1555
     },
     {
       "name": "Performance Testing en NodeJS con k6",
