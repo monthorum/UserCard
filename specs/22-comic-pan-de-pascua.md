@@ -1,6 +1,6 @@
 # SPEC 22 — Artículo con cómic interactivo: ¿Y el pan de Pascua?
 
-> **Estado:** Aprobado
+> **Estado:** Implementado
 > **Aprobado por:** Manuel Mendoza Tapia, en el chat el 2026-12-24 a las 08:36
 > **Depende de:** SPEC 08 (blog), SPEC 16 (imagen para compartir, `src/styles/blog-diagramas.css`), SPEC 17 (vistas Visual y Analítica)
 > **Fecha:** 2026-12-24
@@ -122,12 +122,12 @@ Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender d
 
 ## Criterios de aceptación
 
-- [ ] El artículo se lee completo en la vista Analítica.
-- [ ] La sección "Cómo se hizo" nombra las soluciones evaluadas, el método, las herramientas y los límites, y se entiende sin abrir el juego.
-- [ ] Los 17 caminos llegan a 17 finales distintos, a 390 y 1000 px, sin scroll horizontal ni errores en consola.
-- [ ] Las probabilidades del juego coinciden con las del artículo.
-- [ ] Ninguna imagen del cómic se descarga antes de abrir la vista Juego.
-- [ ] Sin violaciones de CSP ni estilos en línea en el HTML servido.
-- [ ] Se completa un camino entero solo con teclado.
-- [ ] Los artículos anteriores no cambian.
-- [ ] Cobertura de 100 %, sin archivos excluidos; lint y build sin errores.
+- [x] El artículo se lee completo en la vista Analítica.
+- [x] La sección "Cómo se hizo" nombra las soluciones evaluadas, el método, las herramientas y los límites, y se entiende sin abrir el juego.
+- [x] Los 17 caminos llegan a 17 finales distintos, a 390 y 1000 px, sin scroll horizontal ni errores en consola.
+- [x] Las probabilidades del juego coinciden con las del artículo.
+- [x] Ninguna imagen del cómic se descarga antes de abrir la vista Juego.
+- [x] Sin violaciones de CSP ni estilos en línea en el HTML servido.
+- [x] Se completa un camino entero solo con teclado.
+- [x] Los artículos anteriores no cambian.
+- [x] Cobertura de 100 %, sin archivos excluidos; lint y build sin errores.
