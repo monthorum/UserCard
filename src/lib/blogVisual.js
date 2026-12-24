@@ -1,15 +1,15 @@
 // Spec 17: the "Visual" view of a post, built from the `visual` field of its frontmatter. The same post
 // keeps its Markdown body as the "Analytical" view; both go in the HTML and a small script switches them.
 // This module validates the field, counts reading time and renders the view; it runs only at build time.
+import { renderReport, reportText, validateReport } from './blogReport.js';
+import { isText, objectList, textList } from './blogRules.js';
 import { escapeHtml } from './privacy.js';
 
 /** Reading speed for the time shown on each view's button (spec 17). */
 export const WORDS_PER_MINUTE = 200;
 
-const isText = (value) => typeof value === 'string' && value.trim().length > 0;
-const textList = (list, min, max) => Array.isArray(list) && list.length >= min && list.length <= max && list.every(isText);
-const objectList = (list, min, max, check) =>
-  Array.isArray(list) && list.length >= min && list.length <= max && list.every((x) => x && check(x));
+/** Spec 21: a view told as a test report. Without `tipo`, the view of spec 17. */
+const isReport = (visual) => visual.tipo === 'informe';
 
 const RULES = [
   ['resumen', 'de 2 a 4 cifras con cifra y texto', (v) => objectList(v, 2, 4, (r) => isText(String(r.cifra ?? '')) && isText(r.texto))],
@@ -50,11 +50,14 @@ const RULES = [
 /** The errors of a post's `visual` field, in Spanish. Every key is required. */
 export function validateVisual(visual, file) {
   if (!visual || typeof visual !== 'object' || Array.isArray(visual)) return [`${file}: "visual" debe ser un objeto`];
+  if (isReport(visual)) return validateReport(visual, file);
+  if (visual.tipo !== undefined) return [`${file}: "visual.tipo" solo admite "informe"`];
   return RULES.filter(([key, , ok]) => !ok(visual[key])).map(([key, rule]) => `${file}: "visual.${key}" debe tener ${rule}`);
 }
 
 /** Every text of a (valid) visual view, joined: for the banned words and the reading time. */
 export function visualText(visual) {
+  if (isReport(visual)) return reportText(visual);
   return [
     ...visual.resumen.flatMap((r) => [r.cifra, r.texto]),
     ...visual.reparto.agente,
@@ -77,6 +80,7 @@ const list = (items, render) => items.map(render).join('\n');
 
 /** The Visual view's HTML (markup only: the styles live in src/styles/blog-diagramas.css). */
 export function renderVisual(visual) {
+  if (isReport(visual)) return renderReport(visual);
   const resumen = list(visual.resumen, (r) => `<li><strong>${e(r.cifra)}</strong><span>${e(r.texto)}</span></li>`);
   const casos = list(
     visual.casos,

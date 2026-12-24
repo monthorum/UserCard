@@ -548,7 +548,7 @@ ${post.aiAssisted ? `<p class="ai-note muted" data-testid="ai-note">${AI_NOTE}</
 ${post.review ? reportLink(post, '', 'Reportar un error en este artículo') : ''}</article>
 ${nav ? `<nav class="post-nav" aria-label="Más artículos">${nav}</nav>` : ''}
 <footer class="muted"><a href="${blogFolder}">Todos los artículos</a> · <a href="${relative(dir, '')}">Volver al portafolio</a> · ${versionFooter(dir)}</footer>
-</main>${interactive}${post.visual ? `\n<script src="${blogFolder}vistas.js" defer></script>` : ''}`;
+</main>${interactive}${post.visual ? `\n<script src="${blogFolder}vistas.js" defer></script>` : ''}${post.visual?.lista ? `\n<script src="${blogFolder}lista.js" defer></script>` : ''}`;
   const articleMeta = post.review
     ? [
         `<meta property="article:published_time" content="${post.date}" />`,
