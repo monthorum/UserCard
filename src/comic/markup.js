@@ -54,18 +54,32 @@ export function shell() {
 
 export const startButton = () => '<p><button type="button" class="btn" data-action="begin">Empezar a decidir</button></p>';
 
-const optionButton = (option, index, chosen) => {
-  const state = chosen ? (chosen === option.code ? ' yes' : ' no') : '';
-  return `<button type="button" class="panel op${state}" data-action="choose" data-index="${index}" data-code="${option.code}"${chosen ? ' disabled' : ''}>${optionScene(option.code)}<span class="cap">${option.lines
+const optionButton = (option, index) =>
+  `<button type="button" class="panel op" data-action="choose" data-index="${index}" data-code="${option.code}">${optionScene(option.code)}<span class="cap">${option.lines
     .map((line) => balloon(line, { voice: 'radio' }))
-    .join('')}<span class="elige">${chosen === option.code ? 'Elegiste' : 'Elegir'}: ${option.name.toLowerCase()}</span></span></button>`;
-};
+    .join('')}<span class="elige">Elegir: ${option.name.toLowerCase()}</span></span></button>`;
 
-/** A decision, open or already taken. `undo` adds the button to go back to it. */
-export function decision(index, chosen, undo) {
+const nameOf = (code, i) => DECISIONS[i].options.find((option) => option.code === code).name;
+
+/** How far the reader is. While playing, the last answer can be changed; at the end, the whole path is listed. */
+export function trail(codes, open) {
+  const names = codes.map(nameOf);
+  const steps = DECISIONS.map((_, i) => `<i${i < codes.length ? ' class="ya"' : ''}></i>`).join('');
+  const undo = names.length ? `<button type="button" class="undo" data-action="undo">Cambiar: ${names.at(-1).toLowerCase()}</button>` : '';
+  const head = open ? `<p><b>Decisión ${codes.length + 1} de ${DECISIONS.length}</b>${undo}</p>` : '<p><b>Tu camino</b></p>';
+  const list = open ? '' : `<ol>${names.map((name) => `<li>${name}</li>`).join('')}</ol>`;
+  return `<div class="camino">${head}<div class="pasos" aria-hidden="true">${steps}</div>${list}</div>`;
+}
+
+/** The open decision: who decides, what they think and the two cards. */
+export function decision(codes) {
+  const index = codes.length;
   const { who, thought, options } = DECISIONS[index];
-  return `<section data-question="${index}"><h2 class="ask" tabindex="-1"><span class="decide">¿Qué decisión crees que debería tomar ${NAMES[who]}?</span>${balloon({ who, text: thought, kind: 'piensa' })}</h2>
-<div class="two">${options.map((option) => optionButton(option, index, chosen)).join('')}</div>${undo ? '<button type="button" class="undo" data-action="undo">Cambiar esta decisión</button>' : ''}</section>`;
+  const tabs = options
+    .map(({ name }, i) => `<button type="button" data-action="show" data-order="${i}" aria-pressed="${i === 0}">${name}</button>`)
+    .join('');
+  return `<section class="decision" data-question="${index}">${trail(codes, true)}<h2 class="ask" tabindex="-1"><span class="decide">¿Qué decisión crees que debería tomar ${NAMES[who]}?</span>${balloon({ who, text: thought, kind: 'piensa' })}</h2>
+<div class="cartas">${options.map((option) => optionButton(option, index)).join('')}</div><div class="turnos" role="group" aria-label="Ver una opción">${tabs}</div></section>`;
 }
 
 const row = (name, reading, reference) =>

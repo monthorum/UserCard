@@ -51,6 +51,38 @@ test.describe('Artículo con cómic (spec 22)', () => {
     expect(problems).toEqual([]);
   });
 
+  test('cada decisión ocupa poco más de una pantalla, y la respondida deja su lugar a la siguiente', async ({ page }) => {
+    await page.goto(`${URL_POST}#juego`);
+    await page.getByRole('button', { name: 'Empezar a decidir' }).click();
+    const question = page.locator('[data-question]');
+    for (const code of 'HDPFS') {
+      await expect(question).toHaveCount(1);
+      expect((await question.boundingBox()).height).toBeLessThan(900);
+      await page.locator(`[data-code="${code}"]`).click();
+    }
+    await expect(question).toHaveCount(0);
+    await expect(page.locator('.camino li')).toHaveCount(5);
+    const [ink, paper] = await page.locator('.fin h2').evaluate((el) => {
+      const { color, backgroundColor } = getComputedStyle(el);
+      return [color, backgroundColor].map((value) => Number(value.match(/\d+/)[0]));
+    });
+    expect(paper - ink, 'el título del final se lee: tinta oscura sobre papel claro').toBeGreaterThan(150);
+  });
+
+  test('en el celular las cartas se deslizan y el botón de abajo marca la que se ve', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 760 });
+    await page.goto(`${URL_POST}#juego`);
+    await page.getByRole('button', { name: 'Empezar a decidir' }).click();
+    const other = page.getByRole('button', { name: 'Bajar caminando', exact: true });
+    await expect(page.locator('[data-code="X"]')).not.toBeInViewport({ ratio: 0.5 });
+    await other.click();
+    await expect(page.locator('[data-code="X"]')).toBeInViewport({ ratio: 0.5 });
+    await expect(other).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.cartas').evaluate((el) => el.scrollTo({ left: 0 }));
+    await expect(other).toHaveAttribute('aria-pressed', 'false');
+    await noOverflow(page);
+  });
+
   test('se juega completo con el teclado y el foco pasa a cada parte nueva', async ({ page }) => {
     await page.goto(`${URL_POST}#juego`);
     await expect(page.getByTestId('vista-juego')).toBeVisible();
@@ -59,6 +91,14 @@ test.describe('Artículo con cómic (spec 22)', () => {
     for (let i = 0; i < 5; i++) {
       await expect(page.locator(`[data-question="${i}"] h2`)).toBeFocused();
       await page.keyboard.press('Tab');
+      // Some browsers stop first at the row of cards, because it scrolls.
+      if (
+        !(await page
+          .locator('.op')
+          .first()
+          .evaluate((el) => el === document.activeElement))
+      )
+        await page.keyboard.press('Tab');
       await page.keyboard.press('Enter');
     }
     await expect(page.locator('.fin h2')).toBeFocused();

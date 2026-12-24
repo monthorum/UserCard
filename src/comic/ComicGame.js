@@ -1,19 +1,22 @@
 // Spec 22: the comic on the page. It keeps the reader's choices in memory (nothing is stored or sent), and
 // draws the next part after each one. Every button says what it does in data-action.
+import { Cards } from './Cards.js';
 import { Motion } from './Motion.js';
 import { KEYS, Path } from './Path.js';
-import { cellText, closing, compare, decision, endingPage, matrix, shell, startButton } from './markup.js';
+import { cellText, closing, compare, decision, endingPage, matrix, shell, startButton, trail } from './markup.js';
 
 export class ComicGame {
   #root;
   #motion;
+  #cards;
   #choices = [];
   #seen = new Set();
   #picked = null;
   #actions = Object.freeze({
     pause: (button) => this.#pause(button),
     begin: () => this.#ask(),
-    choose: ({ dataset }) => this.#choose(Number(dataset.index), dataset.code),
+    choose: (card) => this.#choose(card),
+    show: ({ dataset }) => this.#cards.show(Number(dataset.order)),
     undo: () => this.#undo(),
     pick: ({ dataset }) => this.#pick(Number(dataset.index)),
     guess: ({ dataset }) => this.#guess(dataset.guess),
@@ -26,6 +29,7 @@ export class ComicGame {
   constructor(root, win) {
     this.#root = root;
     this.#motion = new Motion(root, win);
+    this.#cards = new Cards(root, this.#motion.still);
   }
 
   /** Replaces the table that works without JavaScript with the comic. */
@@ -53,11 +57,14 @@ export class ComicGame {
     button.setAttribute('aria-pressed', String(paused));
   }
 
-  #choose(index, code) {
-    this.#choices = [...this.#choices.slice(0, index), code];
-    if (!this.#path) return this.#ask();
-    this.#seen.add(this.#path.key);
-    this.#finish();
+  /** The chosen card leaves and its place is for the next decision. */
+  #choose(card) {
+    this.#motion.leave(card, () => {
+      this.#choices = [...this.#choices, card.dataset.code];
+      if (!this.#path) return this.#ask();
+      this.#seen.add(this.#path.key);
+      this.#finish();
+    });
   }
 
   #undo() {
@@ -71,26 +78,17 @@ export class ComicGame {
     this.#ask();
   }
 
-  /** Draws the decisions taken so far and, if the path goes on, the next one. */
-  #drawStory() {
-    const taken = this.#choices.length;
-    const open = this.#path === null;
-    const questions = this.#choices.map((code, i) => decision(i, code, open && i === taken - 1));
-    if (open) questions.push(decision(taken, null, false));
-    this.#place('story').innerHTML = questions.join('');
-  }
-
   #ask() {
-    this.#drawStory();
+    this.#place('story').innerHTML = decision(this.#choices);
     for (const name of ['ending', 'matrix', 'closing']) this.#place(name).innerHTML = '';
     this.#motion.refresh();
-    this.#motion.goTo(this.#root.querySelector(`[data-question="${this.#choices.length}"]`));
+    this.#motion.goTo(this.#root.querySelector('[data-question]'));
   }
 
   #finish() {
     const path = this.#path;
     this.#picked = null;
-    this.#drawStory();
+    this.#place('story').innerHTML = trail(this.#choices, false);
     this.#place('ending').innerHTML = endingPage(path);
     this.#place('closing').innerHTML = closing(path);
     this.#drawCompare();
