@@ -2,6 +2,16 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.10.0] - 2026-12-24
+
+### Nuevo
+
+- El cómic "¿Y el pan de Pascua?" muestra una sola decisión a la vez, en dos cartas que se deslizan en el celular. La carta elegida sale y entran las dos siguientes, con menos scroll. Arriba se ve el avance y se puede cambiar la respuesta anterior ([#121](https://github.com/monthorum/UserCard/pull/121)).
+
+### Correcciones
+
+- Issue #120: el título de cada final del cómic no se leía, gris claro sobre gris claro. Ahora es tinta oscura sobre papel claro ([#121](https://github.com/monthorum/UserCard/pull/121)).
+
 ## [1.9.0] - 2026-12-24
 
 ### Nuevo
