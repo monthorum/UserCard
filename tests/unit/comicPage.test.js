@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { KEYS, Path } from '../../src/comic/Path.js';
 import { startComic } from '../../src/comic/start.js';
-import { balloon, cellText, closing, compare, decision, endingPage, matrix, shell } from '../../src/comic/markup.js';
+import { balloon, cellText, closing, compare, decision, endingPage, matrix, shell, trail } from '../../src/comic/markup.js';
 import { ENDINGS } from '../../src/comic/story.js';
 
 const HTML = '<button data-vista-boton="juego"></button><div data-comic><p>tabla</p></div>';
@@ -24,7 +24,11 @@ class FakeObserver {
 
 const $ = (selector) => document.querySelector(selector);
 const click = (selector) => $(selector).click();
-const choose = (codes) => [...codes].forEach((code, i) => click(`[data-index="${i}"][data-code="${code}"]`));
+const choose = (codes) =>
+  [...codes].forEach((code) => {
+    click(`[data-code="${code}"]`);
+    vi.runAllTimers();
+  });
 
 function open({ reduced = false, hash = '' } = {}) {
   document.body.innerHTML = HTML;
@@ -72,17 +76,53 @@ describe('El cómic en la página (spec 22)', () => {
     expect($('.fin h2').textContent).toBe(`Final ${KEYS.indexOf(key) + 1}: ${ENDINGS[key].title}`);
     expect($('.matriz').textContent).toContain('Has visto 1 de 17 finales');
     expect(document.activeElement).toBe($('.fin h2'));
-    expect(document.querySelectorAll('[data-action="choose"]:not(:disabled)')).toHaveLength(0);
+    expect($('[data-question]')).toBeNull();
+    expect(document.querySelectorAll('.camino li')).toHaveLength(key === 'X' ? 1 : 5);
   });
 
-  it('se puede cambiar la última decisión antes de terminar', () => {
+  it('hay una sola decisión en pantalla y se puede cambiar la anterior', () => {
     click('[data-vista-boton="juego"]');
     click('[data-action="begin"]');
+    expect($('[data-action="undo"]')).toBeNull();
     choose('HD');
-    expect($('[data-question="2"]')).not.toBeNull();
+    expect(document.querySelectorAll('[data-question]')).toHaveLength(1);
+    expect($('[data-question="2"] .camino').textContent).toBe('Decisión 3 de 5Cambiar: batería adentro');
     click('[data-action="undo"]');
     expect($('[data-question="2"]')).toBeNull();
     expect(document.activeElement).toBe($('[data-question="1"] h2'));
+  });
+
+  it('la carta elegida sale antes de que entre la siguiente decisión, y un segundo toque no cuenta', () => {
+    click('[data-vista-boton="juego"]');
+    click('[data-action="begin"]');
+    click('[data-code="H"]');
+    expect($('.sale .elegida').dataset.code).toBe('H');
+    click('[data-code="X"]');
+    expect($('[data-question="0"]')).not.toBeNull();
+    vi.runAllTimers();
+    expect($('[data-question="1"]')).not.toBeNull();
+    expect($('.fin')).toBeNull();
+  });
+
+  it('las cartas se deslizan: los botones llevan a cada una y marcan la que está al frente', () => {
+    click('[data-vista-boton="juego"]');
+    click('[data-action="begin"]');
+    const deck = $('.cartas');
+    const pressed = () => [...document.querySelectorAll('[data-action="show"]')].map((tab) => tab.getAttribute('aria-pressed'));
+    deck.scrollTo = vi.fn();
+    Object.defineProperty(deck.children[1], 'offsetLeft', { value: 300 });
+    expect(pressed()).toEqual(['true', 'false']);
+    click('[data-order="1"]');
+    expect(deck.scrollTo).toHaveBeenCalledWith({ left: 300, behavior: 'smooth' });
+    expect(pressed()).toEqual(['false', 'true']);
+    Object.defineProperties(deck, { scrollWidth: { value: 600 }, clientWidth: { value: 300 } });
+    deck.dispatchEvent(new Event('scroll'));
+    expect(pressed()).toEqual(['true', 'false']);
+    deck.scrollLeft = 200;
+    deck.dispatchEvent(new Event('scroll'));
+    expect(pressed()).toEqual(['false', 'true']);
+    $('.cover').dispatchEvent(new Event('scroll'));
+    expect(pressed()).toEqual(['false', 'true']);
   });
 
   it('compara con otro final, lo suma a la matriz y permite leerlo', () => {
@@ -135,17 +175,21 @@ describe('El cómic en la página (spec 22)', () => {
     screen.callback([{ target: drawing, isIntersecting: false }]);
     expect(drawing.classList.contains('fuera')).toBe(true);
 
-    // The option panels already shown are not animated again when the page is redrawn.
+    // A panel already shown does not come in again when the page is redrawn, until the story starts over.
+    const again = () => {
+      click('[data-action="pick"][data-index="4"]');
+      click('[data-guess="igual"]');
+      return $('.diferencia .panel').classList.contains('espera');
+    };
     click('[data-action="begin"]');
-    const option = $('[data-code="H"]');
-    entrance.callback([{ target: option, isIntersecting: true }]);
+    choose('HDPCS');
+    expect(again()).toBe(true);
+    entrance.callback([{ target: $('.diferencia .panel'), isIntersecting: true }]);
     vi.runAllTimers();
-    choose('HD');
-    click('[data-action="undo"]');
-    expect($('[data-code="D"]').classList.contains('espera')).toBe(true);
-    expect(entrance.targets.has(option)).toBe(false);
-    click('[data-action="undo"]');
-    expect($('[data-code="H"]').dataset.lista).toBe('');
+    expect(again()).toBe(false);
+    click('[data-action="again"]');
+    choose('HDPCS');
+    expect(again()).toBe(true);
   });
 
   it('con movimiento reducido las viñetas aparecen quietas', () => {
@@ -154,6 +198,11 @@ describe('El cómic en la página (spec 22)', () => {
     click('[data-action="begin"]');
     expect($('.espera')).toBeNull();
     expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' });
+    $('.cartas').scrollTo = vi.fn();
+    click('[data-order="0"]');
+    expect($('.cartas').scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'auto' });
+    click('[data-code="H"]');
+    expect($('[data-question="1"]')).not.toBeNull();
   });
 
   it('los retrasos de la animación los pone el script, no el HTML', () => {
@@ -166,7 +215,8 @@ describe('El cómic en la página (spec 22)', () => {
 describe('El HTML del cómic', () => {
   const pages = () => [
     shell(),
-    ...[0, 1, 2, 3, 4].map((i) => decision(i, null, false)),
+    ...[0, 1, 2, 3, 4].map((i) => decision([...'HDPC'].slice(0, i))),
+    trail([...'HDPCS'], false),
     ...KEYS.flatMap((key) => {
       const path = new Path(key);
       return [endingPage(path), closing(path), cellText(key), matrix(path, new Set(KEYS)), compare(path, 1, 'igual')];

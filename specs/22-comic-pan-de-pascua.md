@@ -67,6 +67,17 @@ Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender d
 - Cierre con el ¡PLOP! y la reflexión sobre las pruebas.
 - Las probabilidades se calculan en el código sobre los 70 mensajes posibles. No van escritas a mano.
 
+### 2.1. Decisiones como cartas (mejora del 2026-12-24)
+
+Pedida por Manuel en el chat el 2026-12-24 a las 16:45, con la 1.9.0 ya publicada: que las opciones sean cartas que se mueven y no ocupen tanto espacio, que haya menos scroll y que la respondida se oculte para dejar su lugar a las dos siguientes.
+
+- Hay una sola decisión en pantalla. Al elegir, la carta sale y entran las dos de la decisión siguiente.
+- En el celular las dos cartas van en una fila que se desliza. La segunda asoma por el borde, y dos botones con el nombre de cada opción llevan a su carta.
+- En una pantalla ancha se ven las dos a la vez.
+- Arriba queda el avance (`Decisión 2 de 5`) y un botón para cambiar la anterior. Al final se lista el camino completo.
+- Con `prefers-reduced-motion` las cartas cambian sin animación.
+- Medido a 390 px de ancho: cada decisión pasa de entre 1.232 y 1.736 px de alto a entre 706 y 858 px, y ya no se acumulan.
+
 ### 3. Tono
 
 - Clintongs, el hermano mayor, habla en serio y no nota el sarcasmo. Wilssoons, el menor, es quien bromea y quien pregunta por el pan de Pascua.
@@ -130,4 +141,6 @@ Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender d
 - [x] Sin violaciones de CSP ni estilos en línea en el HTML servido.
 - [x] Se completa un camino entero solo con teclado.
 - [x] Los artículos anteriores no cambian.
+- [x] Las decisiones van de a una, en cartas que se deslizan en el celular, y la respondida deja su lugar a la siguiente (mejora 2.1).
+- [x] El título de cada final se lee: tinta oscura sobre papel claro.
 - [x] Cobertura de 100 %, sin archivos excluidos; lint y build sin errores.
