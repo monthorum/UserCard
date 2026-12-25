@@ -72,7 +72,8 @@ Pedida por Manuel el 2026-12-24. Va escrita en texto y en tablas, sin depender d
 Pedida por Manuel en el chat el 2026-12-24 a las 16:45, con la 1.9.0 ya publicada: que las opciones sean cartas que se mueven y no ocupen tanto espacio, que haya menos scroll y que la respondida se oculte para dejar su lugar a las dos siguientes.
 
 - Hay una sola decisión en pantalla. Al elegir, la carta sale y entran las dos de la decisión siguiente.
-- En el celular las dos cartas van en una fila que se desliza. La segunda asoma por el borde, y dos botones con el nombre de cada opción llevan a su carta.
+- En el celular las dos cartas van en una fila que se desliza. La segunda asoma por el borde, y dos botones debajo sirven para ver una carta y, cuando ya está al frente, para elegirla. También se elige tocando la carta.
+- En el celular, el botón «Elegir» de adentro de la carta no se muestra, porque repetía los de abajo (pedido por Manuel en el chat el 2026-12-24 a las 21:30). En una pantalla ancha se mantiene.
 - En una pantalla ancha se ven las dos a la vez.
 - Arriba queda el avance (`Decisión 2 de 5`) y un botón para cambiar la anterior. Al final se lista el camino completo.
 - Con `prefers-reduced-motion` las cartas cambian sin animación.

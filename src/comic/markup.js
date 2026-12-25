@@ -1,5 +1,6 @@
 // Spec 22: the HTML of the comic. Pure functions from the script (story.js) and a path to markup; the texts
 // are ours, so they can carry a <b>. No style attributes: the site's CSP does not allow them.
+import { tabLabel } from './Cards.js';
 import { DECISIONS, ENDINGS, CLOSINGS, FACTS, INTRO, MORAL, NAMES, NOTEBOOK, PROLOGUE } from './story.js';
 import { KEYS, Path, SENT, WALK } from './Path.js';
 import { BREAD } from './ink.js';
@@ -76,10 +77,13 @@ export function decision(codes) {
   const index = codes.length;
   const { who, thought, options } = DECISIONS[index];
   const tabs = options
-    .map(({ name }, i) => `<button type="button" data-action="show" data-order="${i}" aria-pressed="${i === 0}">${name}</button>`)
+    .map(
+      ({ name }, i) =>
+        `<button type="button" data-action="show" data-order="${i}" data-name="${name}" aria-current="${i === 0}">${tabLabel(name, i === 0)}</button>`,
+    )
     .join('');
   return `<section class="decision" data-question="${index}">${trail(codes, true)}<h2 class="ask" tabindex="-1"><span class="decide">¿Qué decisión crees que debería tomar ${NAMES[who]}?</span>${balloon({ who, text: thought, kind: 'piensa' })}</h2>
-<div class="cartas">${options.map((option) => optionButton(option, index)).join('')}</div><div class="turnos" role="group" aria-label="Ver una opción">${tabs}</div></section>`;
+<div class="cartas">${options.map((option) => optionButton(option, index)).join('')}</div><div class="turnos" role="group" aria-label="Ver o elegir una opción">${tabs}</div></section>`;
 }
 
 const row = (name, reading, reference) =>
