@@ -1,5 +1,10 @@
-// Spec 22: the two cards of a decision. On a phone they slide sideways, one at a time; the tabs above say which
-// one is in front and take the reader to the other. On a wide screen both are visible and nothing slides.
+// Spec 22: the two cards of a decision. On a phone they slide sideways, one at a time; the two buttons
+// below bring a card to the front and, once it is there, choose it. On a wide screen both cards are visible, nothing
+// slides and each card has its own button.
+
+/** What the button of a card says: the one in front is chosen, the other one is looked at. */
+export const tabLabel = (name, front) => `${front ? 'Elegir' : 'Ver'}: ${name.toLowerCase()}`;
+
 export class Cards {
   #root;
   #still;
@@ -15,12 +20,13 @@ export class Cards {
     });
   }
 
-  /** Brings a card to the front. */
+  /** Brings a card to the front. If it is already there, returns it: the reader is choosing it. */
   show(order) {
     const deck = this.#root.querySelector('.cartas');
+    if (order === this.#front(deck)) return deck.children[order];
     const [first] = deck.children;
     deck.scrollTo({ left: deck.children[order].offsetLeft - first.offsetLeft, behavior: this.#still ? 'auto' : 'smooth' });
-    this.#mark(order);
+    return null;
   }
 
   #front({ scrollLeft, scrollWidth, clientWidth }) {
@@ -28,6 +34,9 @@ export class Cards {
   }
 
   #mark(order) {
-    this.#root.querySelectorAll('[data-action="show"]').forEach((tab, i) => tab.setAttribute('aria-pressed', String(i === order)));
+    this.#root.querySelectorAll('[data-action="show"]').forEach((tab, i) => {
+      tab.setAttribute('aria-current', String(i === order));
+      tab.textContent = tabLabel(tab.dataset.name, i === order);
+    });
   }
 }

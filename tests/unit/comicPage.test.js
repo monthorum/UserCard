@@ -104,25 +104,27 @@ describe('El cómic en la página (spec 22)', () => {
     expect($('.fin')).toBeNull();
   });
 
-  it('las cartas se deslizan: los botones llevan a cada una y marcan la que está al frente', () => {
+  it('las cartas se deslizan: el botón de abajo trae la carta y, si ya está al frente, la elige', () => {
     click('[data-vista-boton="juego"]');
     click('[data-action="begin"]');
     const deck = $('.cartas');
-    const pressed = () => [...document.querySelectorAll('[data-action="show"]')].map((tab) => tab.getAttribute('aria-pressed'));
+    const labels = () => [...document.querySelectorAll('[data-action="show"]')].map((tab) => tab.textContent);
     deck.scrollTo = vi.fn();
     Object.defineProperty(deck.children[1], 'offsetLeft', { value: 300 });
-    expect(pressed()).toEqual(['true', 'false']);
-    click('[data-order="1"]');
-    expect(deck.scrollTo).toHaveBeenCalledWith({ left: 300, behavior: 'smooth' });
-    expect(pressed()).toEqual(['false', 'true']);
     Object.defineProperties(deck, { scrollWidth: { value: 600 }, clientWidth: { value: 300 } });
-    deck.dispatchEvent(new Event('scroll'));
-    expect(pressed()).toEqual(['true', 'false']);
+    expect(labels()).toEqual(['Elegir: golpear el hielo', 'Ver: bajar caminando']);
+    click('[data-order="1"]');
+    vi.runAllTimers();
+    expect(deck.scrollTo).toHaveBeenCalledWith({ left: 300, behavior: 'smooth' });
+    expect($('[data-question="0"]')).not.toBeNull();
     deck.scrollLeft = 200;
     deck.dispatchEvent(new Event('scroll'));
-    expect(pressed()).toEqual(['false', 'true']);
     $('.cover').dispatchEvent(new Event('scroll'));
-    expect(pressed()).toEqual(['false', 'true']);
+    expect(labels()).toEqual(['Ver: golpear el hielo', 'Elegir: bajar caminando']);
+    expect($('[data-order="1"]').getAttribute('aria-current')).toBe('true');
+    click('[data-order="1"]');
+    vi.runAllTimers();
+    expect($('.camino li').textContent).toBe('Bajar caminando');
   });
 
   it('compara con otro final, lo suma a la matriz y permite leerlo', () => {
@@ -199,9 +201,9 @@ describe('El cómic en la página (spec 22)', () => {
     expect($('.espera')).toBeNull();
     expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'auto', block: 'start' });
     $('.cartas').scrollTo = vi.fn();
-    click('[data-order="0"]');
+    click('[data-order="1"]');
     expect($('.cartas').scrollTo).toHaveBeenCalledWith({ left: 0, behavior: 'auto' });
-    click('[data-code="H"]');
+    click('[data-order="0"]');
     expect($('[data-question="1"]')).not.toBeNull();
   });
 
