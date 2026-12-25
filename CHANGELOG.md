@@ -2,6 +2,12 @@
 
 Todas las versiones del portafolio. La versión de `package.json` es la única fuente, y este archivo, la etiqueta `vX.Y.Z`, el Release de GitHub, el pie de la página y `/version.json` dicen lo mismo (spec 06). Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), [SemVer](https://semver.org/lang/es/).
 
+## [1.10.1] - 2026-12-24
+
+### Correcciones
+
+- En el celular, las cartas del cómic ya no repiten el botón «Elegir». Los dos botones de abajo traen una carta y, cuando está al frente, la eligen. En una pantalla ancha no cambia nada ([#124](https://github.com/monthorum/UserCard/pull/124)).
+
 ## [1.10.0] - 2026-12-24
 
 ### Nuevo
