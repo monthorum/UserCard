@@ -69,18 +69,31 @@ test.describe('Artículo con cómic (spec 22)', () => {
     expect(paper - ink, 'el título del final se lee: tinta oscura sobre papel claro').toBeGreaterThan(150);
   });
 
-  test('en el celular las cartas se deslizan y el botón de abajo marca la que se ve', async ({ page }) => {
+  test('en el celular se elige con los botones de abajo, y la carta no repite el suyo', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 760 });
     await page.goto(`${URL_POST}#juego`);
     await page.getByRole('button', { name: 'Empezar a decidir' }).click();
-    const other = page.getByRole('button', { name: 'Bajar caminando', exact: true });
-    await expect(page.locator('[data-code="X"]')).not.toBeInViewport({ ratio: 0.5 });
-    await other.click();
-    await expect(page.locator('[data-code="X"]')).toBeInViewport({ ratio: 0.5 });
-    await expect(other).toHaveAttribute('aria-pressed', 'true');
+    const card = page.locator('[data-code="X"]');
+    const below = page.locator('[data-order="1"]');
+    expect((await page.locator('.cartas .elige').first().boundingBox()).height).toBeLessThanOrEqual(1);
+    await expect(card).not.toBeInViewport({ ratio: 0.5 });
+    await expect(below).toHaveText('Ver: bajar caminando');
+    await below.click();
+    await expect(card).toBeInViewport({ ratio: 0.5 });
+    await expect(below).toHaveText('Elegir: bajar caminando');
     await page.locator('.cartas').evaluate((el) => el.scrollTo({ left: 0 }));
-    await expect(other).toHaveAttribute('aria-pressed', 'false');
+    await expect(below).toHaveText('Ver: bajar caminando');
     await noOverflow(page);
+    await page.locator('[data-order="0"]').click();
+    await expect(page.locator('[data-question="1"]')).toBeVisible();
+  });
+
+  test('en una pantalla ancha cada carta conserva su botón', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 760 });
+    await page.goto(`${URL_POST}#juego`);
+    await page.getByRole('button', { name: 'Empezar a decidir' }).click();
+    expect((await page.locator('.cartas .elige').first().boundingBox()).height).toBeGreaterThan(30);
+    await expect(page.locator('.turnos')).toBeHidden();
   });
 
   test('se juega completo con el teclado y el foco pasa a cada parte nueva', async ({ page }) => {

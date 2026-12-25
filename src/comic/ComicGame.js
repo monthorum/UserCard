@@ -16,7 +16,7 @@ export class ComicGame {
     pause: (button) => this.#pause(button),
     begin: () => this.#ask(),
     choose: (card) => this.#choose(card),
-    show: ({ dataset }) => this.#cards.show(Number(dataset.order)),
+    show: ({ dataset }) => this.#show(Number(dataset.order)),
     undo: () => this.#undo(),
     pick: ({ dataset }) => this.#pick(Number(dataset.index)),
     guess: ({ dataset }) => this.#guess(dataset.guess),
@@ -55,6 +55,11 @@ export class ComicGame {
     const paused = this.#root.classList.toggle('quieta');
     button.textContent = paused ? 'Reanudar' : 'Pausar';
     button.setAttribute('aria-pressed', String(paused));
+  }
+
+  #show(order) {
+    const chosen = this.#cards.show(order);
+    if (chosen) this.#choose(chosen);
   }
 
   /** The chosen card leaves and its place is for the next decision. */
